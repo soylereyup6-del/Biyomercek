@@ -1,0 +1,75 @@
+---
+import Ortak from "../components/Ortak.astro";
+import Surgu from "../components/Surgu.astro";
+import { donemler } from "../data/zaman";
+const tarih = (n: number) => n === 0 ? "günümüz" : n >= 1000 ? `${(n / 1000).toLocaleString("tr")} milyar yıl önce` : `${n.toLocaleString("tr")} milyon yıl önce`;
+const fosil: Record<string, string> = { hadeen: "Fosil yok; kanıt zirkon gibi minerallerden gelir.", arkeen: "Stromatolitler ve tartışmalı mikrofosiller.", proterozoyik: "Akritarklar, Bangiomorpha, Ediakara izleri.", kambriyen: "Burgess ve Chengjiang yumuşak doku yatakları, trilobitler.", ordovisiyen: "Graptolitler, brakiyopodlar, ilk bitki sporları.", siluriyen: "Cooksonia, deniz akrepleri, erken çeneli balıklar.", devoniyen: "Tiktaalik, zırhlı balıklar, Archaeopteris gövdeleri.", karbonifer: "Kömür damarları, Lepidodendron kabukları, Meganeura.", permiyen: "Dimetrodon iskeletleri, Glossopteris yaprakları.", triyas: "Coelophysis toplu yatakları, ilk dinozor iskeletleri.", jura: "Archaeopteryx (Solnhofen), Morrison dinozorları.", kretase: "Amberdeki böcekler, T. rex, K–Pg iridyum tabakası.", paleojen: "Pakicetus, erken at ve primat fosilleri.", neojen: "Australopithecus kalıntıları, Laetoli ayak izleri.", kuvaterner: "Donmuş mamutlar, Homo kalıntıları, polen kayıtları." };
+const sahne: Record<string, string> = { kambriyen: "a0", karbonifer: "a4", jura: "a8" };
+---
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Evrimsel Zaman Yolculuğu | BiyoMercek</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Kıtaların zaman içindeki hareketi." />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;600&display=swap" />
+</head>
+<body>
+  <div id="dunya"></div>
+  <nav><a href="/">← BiyoMercek</a><a href="/soyagaci">Evrim soy ağacı</a><select id="atla" aria-label="Döneme git">{donemler.map((d) => <option value={d.id}>{d.ad}</option>)}</select></nav>
+  <div id="sayac"><strong id="yas">4,54 milyar yıl önce</strong><span id="not"></span>
+    <div><button type="button" id="oynat">▶ Kıtaların hareketini oynat</button><input id="kaydir" style="--serit: linear-gradient(90deg, #f2f91d 0 8.8%, #67c5ca 8.8% 33.6%, #99c08d 33.6% 71.8%, #f73563 71.8% 100%)" type="range" min="0" max="750" value="0" aria-label="Kıtalar için zaman, milyon yıl önce" /></div>
+  </div>
+  <main>
+    <section class="acilis"><h1>Dünya’nın geçmişine yolculuk</h1><p>Aşağı kaydır: zaman ilerlesin, kıtalar bugünkü yerlerine doğru hareket etsin. Küreyi sürükleyerek döndürebilirsin.</p></section>
+    {donemler.map((d) => (
+      <section id={d.id} data-bas={d.bas} data-bit={d.bit}>
+        <article>
+          <p class="t">{tarih(d.bas)} – {tarih(d.bit)}</p><h2>{d.ad}</h2><p class="ozet">{d.ozet}</p>
+          <p>{d.dunya} {d.iklim}</p><p><b>Canlılar:</b> {d.canlilar}</p>
+          <ul>{d.olaylar.map(([ne, m]) => <li><b>{ne}</b> {m}</li>)}</ul>
+          <p><b>Fosil kaydı:</b> {fosil[d.id]}</p>
+          {d.yok && <p class="yok">✦ {d.yok}</p>}
+          <p><b>Evrimsel önemi:</b> {d.onem}</p>
+          {sahne[d.id] && <a href={`/sahne#${sahne[d.id]}`}>▶ Canlı sahneyi izle</a>}
+        </article>
+      </section>
+    ))}
+    <p class="t">Kıtalar: PALEOMAP levha modeli (C. R. Scotese; rgplates paketi, CC BY 4.0) ve Natural Earth kıyıları (kamu malı). Bugünkü kıyı çizgileri levha hareketiyle geriye döndürülmüştür; geçmişin kıyıları ve sığ denizleri farklıydı.</p>
+  </main>
+  <script>import "../scripts/dunya";</script>
+  <style is:global>
+    body { margin: 0; background: #070b14; color: #e6ebf5; font: 16px/1.6 Inter, system-ui, sans-serif; }
+    #dunya { position: fixed; inset: 0 34% 0 0; cursor: grab; touch-action: pan-y; }
+    nav { position: fixed; top: 12px; left: 12px; z-index: 2; display: flex; gap: 8px; }
+    nav a, select, button { padding: 8px 12px; border: 1px solid #2e3a52; border-radius: 6px; background: #0e1626dd; color: #e6ebf5; font: 14px Inter, sans-serif; text-decoration: none; cursor: pointer; }
+    #sayac { position: fixed; left: 24px; bottom: 16px; width: min(440px, 56vw); z-index: 2; }
+    #sayac strong { display: block; font: 500 34px/1.1 Fraunces, Georgia, serif; }
+    #sayac span { display: block; min-height: 20px; font-size: 12px; color: #a7b1c8; }
+    #sayac input { width: 100%; accent-color: #3fd0c9; }
+    main { margin-left: 66%; padding: 0 24px 60px 0; }
+    section { display: flex; align-items: center; min-height: 110vh; }
+    .acilis { display: block; min-height: 75vh; padding-top: 22vh; }
+    h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; line-height: 1.1; }
+    h1 { font-size: clamp(34px, 4vw, 56px); }
+    h2 { margin: 0; font-size: 40px; }
+    article { padding: 20px 0 20px 20px; border-left: 2px solid #3fd0c9; }
+    .t, .acilis p { color: #a7b1c8; font-size: 13px; }
+    .ozet { font-size: 19px; color: #3fd0c9; }
+    ul { padding: 0; list-style: none; }
+    li { margin: 8px 0; }
+    li b { display: block; font-size: 13px; color: #a7b1c8; }
+    a { color: #3fd0c9; }
+    .yok { color: #f0a070; }
+    @media (max-width: 800px) {
+      #dunya { inset: 0 0 52% 0; }
+      #sayac { bottom: auto; top: calc(48vh - 96px); left: 12px; width: calc(100% - 24px); }
+      #sayac strong { font-size: 22px; }
+      main { position: relative; z-index: 3; margin: 50vh 0 0; padding: 0 16px; background: #070b14; }
+      section { min-height: 60vh; }
+    }
+  </style>
+  <Surgu />
+  <Ortak />
+</body>
+</html>

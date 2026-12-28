@@ -1,0 +1,114 @@
+---
+const w = (d: string, n = 1000) => `https://commons.wikimedia.org/wiki/Special:FilePath/${d}?width=${n}`;
+const moss = "Plagiomnium_affine_laminazellen.jpeg", tem = "Chloroplast_in_leaf_of_Anemone_sp_TEM_85000x.png", dna = "DNA_orbit_animated.gif";
+// [ad, dosya, başlık, açıklama, büyüklük, nasıl görülür, kaynak, hedef, düğme]
+const duraklar = [
+  ["Orman", "Amazon_Manaus_forest.jpg", "Binlerce canlı, tek bir ağ", "Ekosistem; canlılar ile cansız çevrenin etkileşimidir.", "kilometreler", "Gözle", "Phil P Harris, CC BY-SA 2.5", "#konular", "Konu alanları"],
+  ["Yaprak", "Leaf_1_web.jpg", "Güneşi yakalayan organ", "Damarlar su taşır ve üretilen şekeri dağıtır.", "santimetreler", "Gözle", "Jon Sullivan, kamu malı", "#anatomi", "Fotosenteze git"],
+  ["Hücre", moss, "Yaşamın en küçük birimi", "Karayosunu yaprağında hücreler ve yeşil kloroplastlar.", "10–100 µm", "Işık mikroskobu", "Kristian Peters, CC BY-SA 3.0", "#mikroskop", "Mikroskoba geç"],
+  ["Kloroplast", tem, "Hücredeki güneş atölyesi", "Üst üste dizili tilakoitler granumları oluşturur.", "yaklaşık 5–10 µm", "Elektron mikroskobu", "Wikimedia Commons, CC BY-SA 3.0", "#hucre", "Organelleri incele"],
+  ["DNA", dna, "Kalıtsal bilgi", "Kloroplastın da kendine ait DNA’sı vardır.", "çapı yaklaşık 2 nm", "Model (fotoğraf değil)", "Zephyris, CC BY-SA 3.0", "#dna", "Molekülleri izle"],
+];
+const kapilar = [
+  ["mikroskop", "Sanal mikroskop", "Lamı seç, netle, yapıyı bul.", "https://raw.githubusercontent.com/Shenggan/BCCD_Dataset/master/BCCD/JPEGImages/BloodImage_00000.jpg"],
+  ["hucre", "Hücre", "Organelleri tek tek keşfet.", w(tem, 600)],
+  ["dna", "Moleküller", "DNA’dan proteine adım adım.", w(dna, 500)],
+  ["bolunme", "Hücre bölünmesi", "Mitoz ve mayozun evreleri.", ""],
+  ["anatomi", "Fotosentez", "Işıktan besine.", w(moss, 600)],
+];
+---
+<header id="ana">
+  <div id="gozlem">
+    <div class="metin">
+      <h1>Ölçek Gözlemevi</h1>
+      {duraklar.map((d, i) => (
+        <div class="bilgi" hidden={i > 0}>
+          <h2>{d[2]}</h2>
+          <p>{d[3]}</p>
+          <dl><dt>Büyüklük</dt><dd>{d[4]}</dd><dt>Görüntü</dt><dd>{d[5]}</dd></dl>
+          <a class="dugme" href={d[7]}>{d[8]}</a>
+          <a class="kaynak" href={`https://commons.wikimedia.org/wiki/File:${d[1]}`}>Görsel: {d[6]}</a>
+        </div>
+      ))}
+      <button type="button" id="tur">Yolculuğu oynat</button>
+    </div>
+    <div class="halka"><div class="goz">
+      {duraklar.map((d, i) => <img src={w(d[1])} alt="" class={i ? "" : "acik"} />)}
+    </div></div>
+    <ol class="cetvel">
+      {duraklar.map((d, i) => <li><button type="button" data-durak={i}><b>{d[0]}</b><span>{d[4]}</span></button></li>)}
+    </ol>
+  </div>
+  <h2 class="kapi-baslik">Nereden başlamak istersin?</h2>
+  <div class="kapilar">
+    {kapilar.map((k) => (
+      <a href={`#${k[0]}`}>
+        {k[3] && <img src={k[3]} alt="" loading="lazy" />}
+        <span><b>{k[1]}</b>{k[2]}</span>
+      </a>
+    ))}
+  </div>
+</header>
+
+<script>
+  const kutu = document.getElementById("gozlem")!;
+  const resimler = kutu.querySelectorAll(".goz img"), bilgiler = kutu.querySelectorAll<HTMLElement>(".bilgi");
+  const dugmeler = kutu.querySelectorAll<HTMLButtonElement>("[data-durak]");
+  const tur = document.getElementById("tur")!;
+  let n = 0, saat = 0;
+  function sec(yeni: number) {
+    n = yeni;
+    resimler.forEach((r, i) => r.classList.toggle("acik", i === n));
+    bilgiler.forEach((b, i) => (b.hidden = i !== n));
+    dugmeler.forEach((d, i) => d.setAttribute("aria-pressed", String(i === n)));
+  }
+  function durdur() { clearInterval(saat); saat = 0; tur.textContent = "Yolculuğu oynat"; }
+  tur.addEventListener("click", () => {
+    if (saat) return durdur();
+    sec((n + 1) % 5);
+    tur.textContent = "Durdur";
+    saat = window.setInterval(() => sec((n + 1) % 5), 4500);
+  });
+  dugmeler.forEach((d, i) => d.addEventListener("click", () => { durdur(); sec(i); }));
+  addEventListener("hashchange", durdur);
+  sec(0);
+</script>
+
+<style>
+  @import "../styles/temel.css";
+  header { padding: 20px 0 40px; }
+  #gozlem { display: grid; grid-template-columns: 1fr 1.25fr; gap: 24px; align-items: center; padding: 32px; border-radius: 28px; color: #e6ebf5; background: radial-gradient(circle at 72% 40%, #243763, #0a0f1c 70%); }
+  h1 { font-size: 18px; color: #3fd0c9; }
+  .bilgi h2 { font-size: clamp(30px, 4vw, 46px); margin: 8px 0; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 16px; font-size: 14px; }
+  dt { color: #a7b1c8; } dd { margin: 0; }
+  .dugme { background: #3fd0c9; color: #0b1220; }
+  .kaynak { display: block; margin: 8px 0; font-size: 12px; color: #a7b1c8; }
+  #tur, .cetvel button { color: #e6ebf5; border: 1px solid #52648c; }
+  #tur { padding: 0 18px; }
+  .halka { aspect-ratio: 1; padding: 18px; border-radius: 50%; background: repeating-conic-gradient(#3fd0c9aa 0 .5deg, transparent .5deg 6deg); }
+  .goz { position: relative; height: 100%; border-radius: 50%; overflow: hidden; background: #060912; border: 10px solid #0a0f1c; box-shadow: 0 0 60px #3fd0c955; }
+  .goz img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(.55); transition: opacity .9s, transform 1.2s; }
+  .goz img.acik { opacity: 1; transform: none; }
+  .cetvel { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); list-style: none; margin: 0; padding: 14px 0 0; border-top: 2px solid #52648c; }
+  .cetvel button { width: 100%; height: 100%; border: 0; border-radius: 10px; }
+  .cetvel b, .cetvel span { display: block; }
+  .cetvel span { font-size: 12px; opacity: .75; }
+  .cetvel button[aria-pressed="true"] { background: #a78bfa; color: #0b1220; }
+  .kapi-baslik { margin: 40px 0 16px; }
+  .kapilar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .kapilar a { grid-column: span 2; position: relative; min-height: 190px; overflow: hidden; border-radius: 20px; color: #fff; text-decoration: none; background: linear-gradient(135deg, #4c3a8f, #14615f); }
+  .kapilar a:nth-child(-n+2) { grid-column: span 3; min-height: 260px; }
+  .kapilar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+  .kapilar a:hover img, .kapilar a:focus-visible img { transform: scale(1.08); }
+  .kapilar span { position: absolute; inset: auto 0 0; padding: 40px 18px 14px; background: linear-gradient(transparent, #070b14f2 60%); }
+  .kapilar b { display: block; font-size: 21px; }
+  @media (max-width: 760px) {
+    #gozlem { grid-template-columns: 1fr; padding: 18px; }
+    .halka { grid-row: 1; }
+    .cetvel { grid-template-columns: 1fr; }
+    .cetvel button { display: flex; justify-content: space-between; align-items: center; padding: 0 12px; }
+    .kapilar a, .kapilar a:nth-child(-n+2) { grid-column: 1 / -1; min-height: 180px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .goz img, .kapilar img { transition: none; transform: none; } .kapilar a:hover img { transform: none; } }
+</style>

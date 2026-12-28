@@ -1,0 +1,21 @@
+---
+import { SOZLUK } from "../data/sozluk";
+---
+<section id="sozluk">
+  <h2>Sözlük</h2>
+  <input id="terim-ara" type="search" placeholder="Terim ara" aria-label="Terim ara" />
+  <dl class="terimler">
+    {SOZLUK.map(([ad, tanim]) => <div><dt><strong>{ad}</strong></dt><dd>{tanim}</dd></div>)}
+  </dl>
+</section>
+<script>
+  const ara = document.getElementById("terim-ara") as HTMLInputElement;
+  const kucuk = (s: string) => s.toLocaleLowerCase("tr");
+  ara.addEventListener("input", () => document.querySelectorAll<HTMLElement>("#sozluk dl > div").forEach((d) => (d.hidden = !kucuk(d.textContent!).includes(kucuk(ara.value)))));
+</script>
+
+<style>
+  @import "../styles/temel.css";
+  #terim-ara { min-height: 44px; width: 100%; max-width: 360px; padding: 0 12px; font-size: 16px; border-radius: 10px; border: 2px solid var(--vurgu); background: var(--yuzey); color: var(--metin); }
+  .terimler { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; } .terimler > div { padding: 12px 16px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--yuzey); } .terimler > div[hidden] { display: none; } dd { margin: 4px 0 0; }
+</style>

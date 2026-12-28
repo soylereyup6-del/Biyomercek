@@ -1,0 +1,35 @@
+---
+// Sitedeki bütün sürgülerin ortak görünümü. data-serit="..." verilen sürgüde iz o renk şeridini gösterir.
+---
+<script>
+  // Seçili konumu --p değişkenine yazar; değer koddan değiştirilse de güncellenir
+  const yerli = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+  document.querySelectorAll<HTMLInputElement>('input[type="range"]').forEach((s) => {
+    const boya = () => {
+      const alt = Number(s.min || 0), ust = Number(s.max || 100);
+      s.style.setProperty("--p", `${((Number(yerli.get!.call(s)) - alt) / (ust - alt || 1)) * 100}%`);
+    };
+    Object.defineProperty(s, "value", { get: () => yerli.get!.call(s), set: (v) => { if (String(v) === yerli.get!.call(s)) return; yerli.set!.call(s, v); boya(); } });
+    s.addEventListener("input", boya);
+    boya();
+  });
+</script>
+
+<style is:global>
+  html input[type="range"] { -webkit-appearance: none; appearance: none; min-width: 200px; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; --p: 0%;
+    --iz: var(--serit, linear-gradient(90deg, #2fb8b2, #5ee0c8 45%, #a78bfa)); }
+  html input[type="range"]::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; border: 1px solid #ffffff26;
+    background: linear-gradient(90deg, transparent var(--p), #0b1224a8 var(--p)), var(--iz); box-shadow: inset 0 1px 3px #0009, 0 0 14px #3fd0c926; }
+  html input[type="range"]::-moz-range-track { height: 10px; border-radius: 99px; border: 1px solid #ffffff26; background: linear-gradient(90deg, transparent var(--p), #0b1224a8 var(--p)), var(--iz); }
+  /* tutamak: BiyoMercek merceği */
+  html input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -9px; border-radius: 50%; border: 3px solid #e9fffb;
+    background: radial-gradient(circle, #a78bfa 0 3px, #0a1122 4px 6px, #3fd0c9 7px 8px, #0a1122 9px); box-shadow: 0 0 0 1px #0a1122, 0 0 16px #3fd0c9aa; transition: transform .18s, box-shadow .18s; }
+  html input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #e9fffb; background: radial-gradient(circle, #a78bfa 0 3px, #0a1122 4px); box-shadow: 0 0 16px #3fd0c9aa; }
+  html input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.12); }
+  html input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.22); box-shadow: 0 0 0 6px #3fd0c933, 0 0 22px #3fd0c9; cursor: grabbing; }
+  html input[type="range"]:focus-visible { outline: 2px solid #3fd0c9; outline-offset: 4px; border-radius: 99px; }
+  /* aynı dilde ince kaydırma çubukları */
+  * { scrollbar-width: thin; scrollbar-color: #3fd0c966 transparent; }
+  @media (forced-colors: active) { html input[type="range"] { -webkit-appearance: auto; appearance: auto; } }
+  @media (prefers-reduced-motion: reduce) { html input[type="range"]::-webkit-slider-thumb { transition: none; } }
+</style>

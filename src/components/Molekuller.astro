@@ -1,0 +1,48 @@
+    <section id="dna">
+      <h2>Santral dogma: DNA → RNA → Protein</h2>
+      <div class="secim">
+        <button data-surec="replikasyon">1. Replikasyon (DNA → DNA)</button>
+        <button data-surec="transkripsiyon">2. Transkripsiyon (DNA → RNA)</button>
+        <button data-surec="translasyon">3. Translasyon (RNA → Protein)</button>
+      </div>
+      <div id="ders">
+        <div class="tahta"><div class="cerceve">
+          <canvas id="helis" role="img" aria-label="Moleküler süreç animasyonu"></canvas>
+          <canvas id="kalem" aria-hidden="true"></canvas>
+        </div></div>
+        <div id="cubuk"><span></span></div>
+        <div id="noktalar">{[1,2,3,4,5,6].map((n) => <button data-adim={n - 1}>{n}</button>)}</div>
+        <div id="anlatim" aria-live="polite"><h3 id="adim-ad"></h3><p id="adim-bilgi"></p></div>
+        <div class="secim">
+          <button id="geri">← Geri</button>
+          <button id="oynat">▶ Oynat</button>
+          <button id="ileri">İleri →</button>
+          <button id="ses" aria-pressed="false">🔊 Sesli anlatım</button>
+          <button id="ciz" aria-pressed="false">✏️ Kalem</button>
+          <button id="sil">Temizle</button>
+          <button id="tam">⛶ Tam ekran modu</button>
+        </div>
+      </div>
+      <small>Basitleştirilmiş ökaryot modeli; diziler örnektir ve enzimlerin tamamı gösterilmez.</small>
+
+      <article class="atolye">
+        <h3>🧬 Gen atölyesi</h3>
+        <p>Bir mutasyon seç ya da DNA harfine dokunup değiştir. Değişen kodonlar turuncu çerçeveli.</p>
+        <div class="secim">
+          <button data-ornek="TACGGATTCAAGACT">Özgün gen</button>
+          <button data-ornek="TACGGGTTCAAGACT">Sessiz</button>
+          <button data-ornek="TACGGACTCAAGACT">Yanlış anlamlı</button>
+          <button data-ornek="TACGGAATCAAGACT">Erken dur</button>
+          <button data-ornek="TACGATTCAAGACT">Çerçeve kayması</button>
+        </div>
+        <label for="kalip">DNA kalıp zinciri (3’ → 5’)</label>
+        <input id="kalip" value="TACGGATTCAAGACT" maxlength="60" autocomplete="off" />
+        <div id="kodonlar"></div>
+        <p>Protein: <strong id="protein"></strong></p>
+        <p id="sonuc" aria-live="polite"></p>
+      </article>
+    </section>
+
+<style>
+  @import "../styles/temel.css";
+</style>

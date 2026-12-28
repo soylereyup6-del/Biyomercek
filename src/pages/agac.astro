@@ -1,0 +1,187 @@
+---
+import Ortak from "../components/Ortak.astro";
+import Surgu from "../components/Surgu.astro";
+import Atmosfer from "../components/Atmosfer.astro";
+import EvrimMenu from "../components/EvrimMenu.astro";
+// Soy ağacı: [ad, ayrılma (milyon yıl, yaklaşık), ortak ata / ayırt edici özellik, alt dallar]
+const A = ["Son evrensel ortak ata (LUCA)", 4000, "Bugünkü tüm canlıların son ortak atası.", [["Bakteriler", 0, "Peptidoglikan duvarlı prokaryotlar."], ["Arkeler ve ökaryotlar", 3000, "Bu çatal bir birleşme değil, ortak ata demektir: ikisinin bilgi işleme sistemleri (RNA polimeraz, histon, protein sentezinin başlaması) birbirine benzer.", [["Diğer arkeler", 0, "Kendine özgü zar lipitleri."], ["Ökaryotlar", 1800, "Güçlü kanıtlara göre konak hücre Asgard arkeleri soyundandı; mitokondri, içe alınan bir alfaproteobakteriden köken aldı.", [["Bitkiler ve algler", 1500, "Siyanobakteri kökenli kloroplast.", [["Kırmızı algler", 0, "Fikobilin pigmentleri."], ["Yeşil bitkiler", 1000, "Klorofil a ve b.", [["Yeşil algler", 0, "Çoğu sucul."], ["Kara bitkileri", 470, "Korunan embriyo.", [["Karayosunları", 0, "Gerçek iletim demeti yok."], ["Damarlı bitkiler", 430, "Ksilem ve floem.", [["Eğreltiler", 0, "Sporla ürer."], ["Tohumlu bitkiler", 360, "Tohum.", [["Açık tohumlular", 0, "Kozalaklılar ve akrabaları."], ["Çiçekli bitkiler", 0, "Çiçek ve meyve."]]]]]]]]]]], ["SAR grubu", 0, "Diatomlar, siliyatlar, foraminiferler. Kitaptan daha yeni bir gruplama."], ["Mantar ve hayvan soyu", 1100, "Hareketli hücrelerde tek arka kamçı.", [["Mantarlar", 0, "Besini dışarıda sindirip emer."], ["Hayvanlar ve koanoflagellatlar", 900, "Hayvanların yaşayan en yakın akrabaları mantarlar değil, koanoflagellatlardır.", [["Koanoflagellatlar", 0, "Tek hücreli ya da koloni kuran, yakalı kamçılı canlılar."], ["Hayvanlar", 750, "Çok hücreli, besini yutan canlılar. İlk ayrılan dalın süngerler mi taraklılar mı olduğu tartışmalı.", [["Süngerler", 0, "Gerçek dokuları yok."], ["Taraklılar", 0, "Silli taraklarla yüzer."], ["Knidliler", 0, "Yakıcı hücreler."], ["İki yanlılar", 600, "Sağ-sol simetri ve üç germ tabakası. İki büyük kola ayrılır.", [["İlk ağızlılar", 580, "Protostomlar.", [["Lofotrokozoa", 560, "Molekül verisine dayanan grup.", [["Yassı solucanlar", 0, "Geleneksel ağaçta en erken dallardan sayılırdı; DNA verisi onları buraya yerleştirir."], ["Halkalı solucanlar", 0, "Bölmeli gövde."], ["Yumuşakçalar", 0, "Salyangoz, midye, ahtapot."]]], ["Deri değiştirenler", 560, "Ecdysozoa: dış örtülerini değiştirerek büyür.", [["Yuvarlak solucanlar", 0, "Nematodlar."], ["Eklembacaklılar", 0, "Böcek, örümcek, kabuklu."]]]]], ["İkincil ağızlılar", 570, "Döterostomlar.", [["Derisidikenliler", 0, "Denizyıldızı, denizkestanesi."], ["Kordalılar", 550, "Notokord, sırt sinir kordonu, yutak yarıkları.", [["Tulumlular", 0, "Larvasında kordalı özellikleri."], ["Başı kordalılar", 0, "Amfiyoksus."], ["Omurgalılar", 520, "Omurga ve kafatası.", [["Çenesiz balıklar", 0, "Taşemen ve bofa balığı."], ["Çeneliler", 450, "Çene.", [["Kıkırdaklı balıklar", 0, "Köpek balıkları."], ["Kemikli omurgalılar", 430, "Kemik iskelet.", [["Işın yüzgeçliler", 0, "Balıkların çoğu."], ["Lob yüzgeçliler", 415, "Etli, kemik destekli yüzgeç.", [["Akciğerli balıklar", 0, "Dört üyelilerin yaşayan en yakın akrabaları."], ["Dört üyeliler", 390, "Dört üye.", [["Amfibiler", 0, "Kurbağa, semender."], ["Amniyotlar", 320, "Amniyon zarlı yumurta.", [["Sürüngen soyu", 280, "Sauropsida.", [["Kertenkele ve yılanlar", 0, "Pullu deri."], ["Kaplumbağalar", 0, "Kabuk."], ["Timsah–kuş soyu", 250, "Arkozor atası.", [["Timsahlar", 0, "Dört odacıklı kalp."], ["Kuşlar", 0, "Yaşayan dinozorlar."]]]]], ["Memeliler", 180, "Kıl ve süt.", [["Tek delikliler", 0, "Yumurtlar."], ["Keseliler", 0, "Yavru kesede gelişir."], ["Plasentalılar", 90, "Plasenta ile uzun gelişim.", [["Kemiriciler", 0, "Fare, sincap."], ["İnsan ve şempanze soyu", 7, "İkisi ortak bir atadan ayrıldı; biri diğerinden türemedi.", [["Şempanzeler", 0, "İnsanın en yakın akrabalarından."], ["İnsan", 0, "İki ayak üzerinde yürüme, büyük beyin."]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];
+const LAT = {
+ "Hayvanlar ve koanoflagellatlar":["Choanozoa",""],
+ "Koanoflagellatlar":["Choanoflagellata","Choanoflagellate"],
+ "Lofotrokozoa":["Lophotrochozoa",""],
+ "Yassı solucanlar":["Platyhelminthes","Flatworm"],
+ "Halkalı solucanlar":["Annelida","Earthworm"],
+ "Yumuşakçalar":["Mollusca","Octopus"],
+ "Deri değiştirenler":["Ecdysozoa",""],
+ "Yuvarlak solucanlar":["Nematoda","Caenorhabditis_elegans"],
+ "Eklembacaklılar":["Arthropoda","Butterfly"],
+ "Kordalılar":["Chordata",""],
+ "Tulumlular":["Urochordata","Tunicate"],
+ "Başı kordalılar":["Cephalochordata","Lancelet"],
+ "Çenesiz balıklar":["Cyclostomata","Lamprey"],
+ "Çeneliler":["Gnathostomata",""],
+ "Lob yüzgeçliler":["Sarcopterygii",""],
+ "Akciğerli balıklar":["Dipnoi","Lungfish"],
+ "Kemiriciler":["Rodentia","Mouse"],
+ "İnsan ve şempanze soyu":["Hominini",""],
+ "Son evrensel ortak ata (LUCA)":["LUCA","Last_universal_common_ancestor"],
+ "Bakteriler":["Bacteria","Bacteria"],
+ "Arkeler ve ökaryotlar":["Archaea + Eukaryota",""],
+ "Diğer arkeler":["Archaea","Archaea"],
+ "Ökaryotlar":["Eukaryota","Eukaryote"],
+ "Bitkiler ve algler":["Archaeplastida","Archaeplastida"],
+ "Kırmızı algler":["Rhodophyta","Red_algae"],
+ "Yeşil bitkiler":["Viridiplantae","Viridiplantae"],
+ "Yeşil algler":["Chlorophyta","Chlorophyta"],
+ "Kara bitkileri":["Embryophyta","Embryophyte"],
+ "Karayosunları":["Bryophyta","Moss"],
+ "Damarlı bitkiler":["Tracheophyta","Vascular_plant"],
+ "Eğreltiler":["Polypodiopsida","Fern"],
+ "Tohumlu bitkiler":["Spermatophyta","Seed_plant"],
+ "Açık tohumlular":["Gymnospermae","Pinus_sylvestris"],
+ "Çiçekli bitkiler":["Angiospermae","Flowering_plant"],
+ "SAR grubu":["SAR","Diatom"],
+ "Mantar ve hayvan soyu":["Opisthokonta",""],
+ "Mantarlar":["Fungi","Amanita_muscaria"],
+ "Hayvanlar":["Animalia","Animal"],
+ "Süngerler":["Porifera","Sponge"],
+ "Taraklılar":["Ctenophora","Ctenophora"],
+ "Knidliler":["Cnidaria","Jellyfish"],
+ "İki yanlılar":["Bilateria",""],
+ "İlk ağızlılar":["Protostomia","Butterfly"],
+ "İkincil ağızlılar":["Deuterostomia",""],
+ "Derisidikenliler":["Echinodermata","Starfish"],
+ "Omurgalılar":["Vertebrata",""],
+ "Kıkırdaklı balıklar":["Chondrichthyes","Great_white_shark"],
+ "Kemikli omurgalılar":["Osteichthyes",""],
+ "Işın yüzgeçliler":["Actinopterygii","Atlantic_salmon"],
+ "Dört üyeliler":["Tetrapoda",""],
+ "Amfibiler":["Amphibia","Common_frog"],
+ "Amniyotlar":["Amniota",""],
+ "Sürüngen soyu":["Sauropsida",""],
+ "Kertenkele ve yılanlar":["Squamata","Green_iguana"],
+ "Kaplumbağalar":["Testudines","Turtle"],
+ "Timsah–kuş soyu":["Archosauria",""],
+ "Timsahlar":["Crocodilia","Nile_crocodile"],
+ "Kuşlar":["Aves","Bird"],
+ "Memeliler":["Mammalia",""],
+ "Tek delikliler":["Monotremata","Platypus"],
+ "Keseliler":["Marsupialia","Kangaroo"],
+ "Plasentalılar":["Placentalia",""],
+ "Şempanzeler":["Pan troglodytes","Chimpanzee"],
+ "İnsan":["Homo sapiens","Human"],
+};
+// yerleşim: yatay konum ayrılma yaşına, dikey konum yaprak sırasına göre
+const dugum = []; let sira = 0;
+const SAG = 1200; // yaşayan grupların hizası
+const x = (der) => 180 + der * 60;
+const RENK = { "Bakteriler":"#e7c46a", "Diğer arkeler":"#ff8a6b", "Bitkiler ve algler":"#6fe08a", "SAR grubu":"#c9a2ff", "Mantarlar":"#ffb347", "Hayvanlar":"#3fd0c9", "Sürüngen soyu":"#7fb8ff", "Memeliler":"#ff8fc0" };
+const kur = (d, ust, renk, der = 0) => {
+  const n = { id: dugum.length, ust: ust ? ust.id : -1, tr: d[0], ma: d[1], bilgi: d[2], lat: LAT[d[0]][0], wiki: LAT[d[0]][1], renk: RENK[d[0]] || renk, alt: [] };
+  dugum.push(n);
+  n.alt = (d[3] || []).map((c) => kur(c, n, n.renk, der + 1));
+  n.y = n.alt.length ? (n.alt[0].y + n.alt[n.alt.length - 1].y) / 2 : 34 + sira++ * 50;
+  n.x = n.alt.length ? x(der) : SAG;
+  return n;
+};
+kur(A, null, "#a7b1c8");
+const boy = 34 + sira * 50;
+const veriler = dugum.map(({ alt, ...n }) => ({ ...n, yaprak: !alt.length }));
+---
+<html lang="tr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Evrimsel Soy Ağacı · BiyoMercek</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Latince ve Türkçe adlarla etkileşimli evrimsel soy ağacı." />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap" rel="stylesheet" /></head>
+<body>
+<Atmosfer sabit="evrim" />
+<EvrimMenu etkin="/agac" />
+<main>
+  <h1>Arbor vitae <span>· Yaşam ağacı</span></h1>
+  <p>Her çatal bir ayrılma noktasıdır. Bir dala dokun; iki canlıyı art arda seçersen son ortak atalarını gösterir. Boşluğa dokunmak seçimi kaldırır.</p>
+  <label>Yakınlaştır <input id="buyuklik" type="range" min="100" max="220" value="100" /></label>
+  <div class="tuval">
+    <svg id="dallar" viewBox={`0 0 1420 ${boy}`}>
+      {dugum.filter((n) => n.ust >= 0).map((n) => <path data-id={n.id} style={`--r:${n.renk}`} d={`M${dugum[n.ust].x} ${dugum[n.ust].y}V${n.y}H${n.x}`} />)}
+      {dugum.map((n) => <g class={n.alt.length ? "dugum ic" : "dugum"} data-id={n.id} style={`--r:${n.renk}`} tabindex="0" role="button" aria-label={`${n.lat}, ${n.tr}`}>
+        {n.alt.length ? <>
+          <circle cx={n.x} cy={n.y} r="6" />
+          <text class="lat" x={n.x - 9} y={n.y - (6)}>{n.lat}</text>
+          <text class="tr" x={n.x - 9} y={n.y + (15)}>{n.tr.replace("Son evrensel ortak ata (LUCA)", "Ortak ata")} · {n.ma.toLocaleString("tr")} Mn</text>
+        </> : <>
+          <circle class="cerceve" cx={n.x + 22} cy={n.y} r="22" />
+          <text class="harf" x={n.x + 22} y={n.y + 6}>{n.lat[0]}</text>
+          <image data-wiki={n.wiki} x={n.x + 2} y={n.y - 20} width="40" height="40" preserveAspectRatio="xMidYMid slice" />
+          <text class="lat" x={n.x + 52} y={n.y - 3}>{n.lat}</text>
+          <text class="tr" x={n.x + 52} y={n.y + 15}>{n.tr}</text>
+        </>}
+      </g>)}
+    </svg>
+  </div>
+  <aside id="bilgi" aria-live="polite">Soldaki kök, bugün yaşayan tüm canlıların son ortak atasıdır.</aside>
+  <p class="not">Dal uzunlukları zamanı göstermez. Tarihler yaklaşıktır ve aşağıdaki kaynaklardan tek tek doğrulanmadı. Yalnızca seçilmiş, yaşayan gruplar gösterilir. Görseller grubun bir örneğidir (Vikipedi).</p>
+  <ol class="kaynak">
+    <li>Campbell Biyoloji (Türkçe çeviri): üç domain s. 535–537; endosimbiyoz ve domain ilişkileri s. 550–553; ökaryot ağacı s. 554; mantarlar ve hayvanlar s. 619, 631; hayvan filogenisi s. 635–642; kordalılar s. 680–681. Kitabın SAR, Asgard ve bazı yeni dalları içermeyen eski bir baskı olduğunu unutmayın.</li>
+    <li>Arkeler–ökaryotlar: Imachi vd. 2020, Nature 577:519; Eme vd. 2023, Nature 618:992; Zhang vd. 2025, Nature 642:990.</li>
+    <li>İlk hayvan dalı tartışması: Schultz vd. 2023, Nature 618:110 (taraklılar önce). Süngerleri öne alan çalışmalar da vardır; bu yüzden ağaçta çözülmemiş bırakıldı.</li>
+    <li>Koanoflagellat akrabalığı: King vd. 2008, Nature 451:783*. SAR: Adl vd. 2019, J. Eukaryot. Microbiol. 66:4*. Akciğerli balık – dört üyeli akrabalığı: Amemiya vd. 2013, Nature 496:311*. (* bu turda ayrıca kontrol edilmedi)</li>
+  </ol>
+</main>
+<script is:inline define:vars={{ veriler }}>window.AGAC = veriler;</script>
+<script>
+import { yerel } from "../scripts/gorsel";
+const V = (window as any).AGAC as any[];
+const svg = document.getElementById("dallar")!, bilgi = document.getElementById("bilgi")!;
+const yolu = (id: number) => { const l: any[] = []; for (; id >= 0; id = V[id].ust) l.push(V[id]); return l; };
+let onceki: any;
+const BOS = bilgi.innerHTML;
+const temizle = () => { onceki = undefined; svg.classList.remove("secim"); svg.querySelectorAll(".on").forEach((e) => e.classList.remove("on")); bilgi.innerHTML = BOS; };
+document.addEventListener("click", (e) => { if (!(e.target as Element).closest("g.dugum, #bilgi, label")) temizle(); });
+addEventListener("keydown", (e) => e.key === "Escape" && temizle());
+const sec = (n: any) => {
+  if (onceki === n) return temizle();
+  const benim = yolu(n.id); let isaret = benim;
+  const resim = svg.querySelector(`g[data-id="${n.id}"] image`)?.getAttribute("href");
+  let m = `${resim ? `<img src="${resim}" alt="">` : ""}<h2><i>${n.lat}</i> · ${n.tr}</h2><p>${n.bilgi}</p>`;
+  if (!n.yaprak) m += `<p>Alt dalların ayrılması: yaklaşık ${n.ma.toLocaleString("tr")} milyon yıl önce.</p>`;
+  if (n.yaprak && onceki?.yaprak && onceki !== n) {
+    const o = yolu(onceki.id), ata = benim.find((a) => o.includes(a));
+    m += `<p><b>${onceki.tr} + ${n.tr}</b> → son ortak ata: <i>${ata.lat}</i> (${ata.tr}), ~${ata.ma.toLocaleString("tr")} milyon yıl önce.</p>`;
+    isaret = [...benim, ...o];
+  }
+  bilgi.innerHTML = m + `<p class="not">${benim.map((a) => a.lat).reverse().join(" → ")}</p>`;
+  const idler = new Set(isaret.map((a) => String(a.id)));
+  svg.querySelectorAll<SVGElement>("[data-id]").forEach((el) => el.classList.toggle("on", idler.has(el.dataset.id!)));
+  svg.classList.add("secim"); onceki = n;
+};
+svg.querySelectorAll<SVGGElement>("g.dugum").forEach((g) => {
+  g.addEventListener("click", () => sec(V[+g.dataset.id!]));
+  g.addEventListener("keydown", (e) => e.key === "Enter" && sec(V[+g.dataset.id!]));
+});
+svg.querySelectorAll<SVGImageElement>("image").forEach(async (i) => {
+  const y = await yerel(i.dataset.wiki!);
+  if (y) return i.setAttribute("href", y[0]);
+  try { const v = await (await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${i.dataset.wiki}`)).json(); if (v.thumbnail) i.setAttribute("href", v.thumbnail.source); } catch {}
+});
+(document.getElementById("buyuklik") as HTMLInputElement).oninput = (e) => (svg.style.width = (e.target as HTMLInputElement).value + "%");
+</script>
+<style is:global>
+  body { margin: 0; background: #070b16; color: #e6ebf5; font: 15px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width: 1250px; margin: auto; padding: 64px 16px 24px; }
+  h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 400; } h1 { font-size: clamp(28px, 4vw, 44px); margin: 0; font-style: italic; } h1 span { font-style: normal; color: #3fd0c9; }
+  .tuval { overflow: auto; } #dallar { display: block; width: 100%; min-width: 1100px; }
+  .eksen line { stroke: #ffffff14; stroke-dasharray: 3 5; } .eksen text { fill: #7e8aa8; font-size: 12px; text-anchor: middle; }
+  #dallar path { fill: none; stroke: var(--r); stroke-width: 2.5; stroke-linejoin: round; transition: opacity .4s, stroke-width .4s; }
+  .dugum { cursor: pointer; transition: opacity .4s; } .dugum circle { fill: var(--r); } .dugum .cerceve { fill: #111a30; stroke: var(--r); stroke-width: 2; }
+  .dugum image { clip-path: circle(50%); }
+  .dugum text { fill: #e6ebf5; paint-order: stroke; stroke: #070b16; stroke-width: 4px; } .dugum .lat { font-style: italic; font-size: 14px; font-weight: 600; } .dugum .tr { font-size: 12px; fill: #a7b1c8; }
+  .dugum.ic text { text-anchor: end; } .dugum .harf { text-anchor: middle; font: italic 18px Fraunces, serif; fill: var(--r); stroke: none; }
+  #dallar.secim path:not(.on), #dallar.secim .dugum:not(.on) { opacity: .22; } #dallar path.on { stroke-width: 5; }
+  #bilgi { position: sticky; bottom: 0; max-height: 36vh; overflow: auto; padding: 12px 18px; border-radius: 16px 16px 0 0; border-top: 2px solid #3fd0c9; background: #111a30f2; }
+  #bilgi img { float: right; width: 110px; height: 110px; object-fit: cover; border-radius: 12px; margin-left: 12px; } #bilgi h2 { margin: 0; font-size: 22px; } #bilgi p { margin: 6px 0; }
+  .not { font-size: 12px; color: #a7b1c8; } .kaynak { font-size: 10px; line-height: 1.5; color: #7e8aa8; padding-left: 18px; }
+</style>
+  <Surgu />
+  <Ortak />
+</body>
+</html>

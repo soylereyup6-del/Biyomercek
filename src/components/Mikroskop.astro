@@ -1,0 +1,37 @@
+    <section id="mikroskop">
+      <div class="bas"><span>BiyoMercek Laboratuvarı</span><h2>Sanal mikroskop</h2><p>Lamı seç, objektifi çevir, netle ve yapıları bul.</p></div>
+      <div id="preparatlar" aria-label="Preparat kutusu"></div>
+      <div id="lab">
+        <div id="sol">
+          <div id="goz"><div id="sahne"><img id="kesit" alt="" draggable="false" /></div><div id="durum-yazi" aria-live="polite"></div><div id="artilar"></div><div id="olcek"><i></i><b></b></div></div>
+          <output id="buyutme"></output>
+          <p id="kunye"></p>
+        </div>
+        <div id="panel">
+          <h3>Revolver (objektif)</h3>
+          <div id="objektif"></div>
+          <input id="xayar" type="range" min="40" max="1000" step="10" value="100" aria-label="Büyütme" />
+          <h3>Odaklama vidaları</h3>
+          <label>Makrovida <input id="kaba" type="range" min="0" max="100" value="30" /></label>
+          <label>Mikrovida <input id="ince" type="range" min="-10" max="10" step="0.5" value="0" /></label>
+          <label>Işık kaynağı <input id="lamba" type="range" min="40" max="150" value="100" /></label>
+          <div class="secim"><button id="oto">Otomatik odakla</button><button id="arti">Oküler artı çizgisi</button></div>
+          <h3>Yapıyı bul</h3>
+          <div class="secim" id="yapilar"></div>
+          <p id="yapi-bilgi" aria-live="polite"></p>
+          <input id="etiket" placeholder="Kendi işaretin: ad yaz, görüntüye dokun" aria-label="İşaret adı" />
+          <div class="secim"><button id="geri-al">Son işareti sil</button><button id="lab-tam">⛶ Tam ekran modu</button></div>
+        </div>
+      </div>
+      <div id="ara-satir">
+        <input id="ara" type="search" placeholder="İnternette gerçek kesit ara: soğan, kas, karaciğer…" aria-label="Kesit ara" />
+        <button id="ara-dugme">🔍 Ara</button>
+        <label class="yukle">📁 Kendi görüntünü aç<input id="dosya" type="file" accept="image/*" hidden /></label>
+      </div>
+      <div id="sonuclar"></div>
+      <figure id="karsi"></figure>
+    </section>
+
+<style>
+  @import "../styles/temel.css";
+</style>

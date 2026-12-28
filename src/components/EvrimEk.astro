@@ -1,0 +1,97 @@
+---
+import { EK } from "../data/evrim-ek";
+const { ad, yas } = Astro.props;
+const e = EK[ad];
+const asama = yas > 470 ? 0 : yas > 299 ? 1 : yas > 100 ? 2 : 3;
+---
+{e && <Fragment>
+  <div class="ek-bilgi">
+    <div class="egemen" aria-label="Bitki dünyasında öne çıkan grup">{["Algler", "Sporlu", "Açık tohumlu", "Çiçekli"].map((x, i) => <span class={i === asama ? "on" : ""}>{x}</span>)}</div>
+    {e.b && <div class="kutu bitki"><h3>Bitkiler ve fotosentez yapanlar</h3><p>{e.b}</p></div>}
+    {e.h && <div class="kutu"><h3>Hayvanlar</h3><p>{e.h}</p></div>}
+  </div>
+  <div class="sekmeler" role="group" aria-label="Bilgi türü">
+    <button type="button" aria-pressed="true">Olay ve kanıtlar</button>
+    <button type="button" aria-pressed="false">Canlılar ve bitkiler</button>
+  </div>
+</Fragment>}
+
+<style is:global>
+  /* sekmeler başlığın altında durur */
+  #yol article:has(.sekmeler) { display: flex; flex-direction: column; }
+  #yol article:has(.sekmeler) > * { order: 3; flex-shrink: 0; }
+  #yol article:has(.sekmeler) > :is(.yil, .basamak, h2) { order: 1; }
+  #yol article > .sekmeler { order: 2; display: flex; gap: 4px; margin: 8px 0; border-bottom: 1px solid #ffffff22; }
+  .sekmeler button { flex: 1; min-height: 36px; border: 0; border-bottom: 3px solid transparent; background: none; color: #a7b1c8; font: inherit; font-size: 13px; cursor: pointer; }
+  .sekmeler button[aria-pressed="true"] { border-color: #3fd0c9; color: #fff; }
+  #yol article > .ek-bilgi { display: none; }
+  #yol article.canli-sekme > .ek-bilgi { display: block; }
+  #yol article.canli-sekme > :not(.yil, .basamak, h2, .sekmeler, .ek-bilgi) { display: none; }
+  .ek-bilgi .kutu { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #ffffff0d; }
+  .ek-bilgi .kutu.bitki { background: #5ee08a17; }
+  .ek-bilgi h3 { margin: 0; font-size: 13px; color: #8ee6a0; }
+  .ek-bilgi p { margin: 2px 0 0; }
+  .egemen { display: flex; gap: 2px; margin: 6px 0; }
+  .egemen span { flex: 1; text-align: center; font-size: 10px; padding: 2px; border-bottom: 3px solid #ffffff22; color: #a7b1c8; }
+  .egemen span.on { border-color: #8ee6a0; color: #e6ebf5; }
+  .canlilar .atif { position: absolute; top: 4px; right: 6px; max-width: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 9px; padding: 1px 6px; border-radius: 6px; background: #000a; color: #dfe8ff; }
+  @media (min-width: 801px) {
+    /* Dünya ortada kalır; yazı ve kartlar iki yanındaki boşluğa sığar */
+    #yol .canlilar { width: calc(50vw - var(--kure, 250px) - 4vw - 64px); max-width: none; min-width: 0; margin-left: auto; margin-right: -2.5vw; }
+    #yol .canlilar figure:nth-child(even) { margin-right: 0; }
+    html #yol section article { box-sizing: border-box; width: calc(50vw - var(--kure, 250px) - 4vw - 16px); max-width: 390px; min-width: 0; }
+    #yol .canlilar figcaption { font-size: 12px; left: 8px; gap: 6px; }
+    #yol .canlilar:has(figure:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: center; max-width: none; }
+    #yol .canlilar:has(figure:nth-child(4)) figure { margin-right: 0; }
+    #yol .canlilar:has(figure:nth-child(4)) figure > div { height: min(17vh, 170px); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".sekmeler").forEach((s) => s.querySelectorAll("button").forEach((b, i) => b.addEventListener("click", () => {
+    s.parentElement!.classList.toggle("canli-sekme", i === 1);
+    s.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  })));
+  // Her görselin altına Wikimedia Commons'taki sahibini ve lisansını yazar
+  const temiz = (h = "") => new DOMParser().parseFromString(h, "text/html").body.textContent!.trim();
+  async function atif(img: HTMLImageElement) {
+    const fig = img.closest("figure")!;
+    if (fig.querySelector(".atif")) return;
+    const not = document.createElement("span");
+    not.className = "atif";
+    fig.append(not);
+    try {
+      const dosya = decodeURIComponent(img.currentSrc.split("/").filter((p) => /\.(jpe?g|png|svg|gif|tiff?)$/i.test(p))[0] ?? "");
+      const url = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=File:${encodeURIComponent(dosya)}`;
+      let y = await fetch(url);
+      for (let k = 1; k <= 3 && y.status === 429; k++) { await new Promise((r) => setTimeout(r, k * 1500)); y = await fetch(url); }
+      if (!y.ok) throw new Error(String(y.status));
+      const sayfa = Object.values((await y.json()).query.pages)[0] as any;
+      const m = sayfa.imageinfo?.[0]?.extmetadata;
+      if (!m?.LicenseShortName) {
+        // Commons’ta serbest lisansı bulunmayan yeni görsel gösterilmez
+        if (fig.hasAttribute("data-ek")) fig.remove();
+        else not.textContent = "Lisans: kaynak sayfasında";
+        return;
+      }
+      not.textContent = `${temiz(m.Artist?.value) || "Sahibi kaynak sayfasında"} · ${m.LicenseShortName.value}`;
+      not.title = not.textContent;
+    } catch {
+      // bağlantı sorunu görseli silmez
+      not.textContent = "Lisans: kaynak sayfasında";
+    }
+  }
+  document.querySelectorAll<HTMLImageElement>("#yol .canlilar img").forEach((img) => {
+    img.addEventListener("load", () => atif(img));
+    if (img.complete && img.src) atif(img);
+  });
+</script>
+
+<style is:global>
+  #etiketler .etiket.su { border: 0; background: none; font-style: italic; font-weight: 500; font-size: 12px; color: #bfe9ff; }
+</style>
+
+<style is:global>
+  /* görselin tamamı görünsün: kırpma ve yakınlaştırma yok */
+  #yol .canlilar img { object-fit: contain; animation: none; }
+</style>

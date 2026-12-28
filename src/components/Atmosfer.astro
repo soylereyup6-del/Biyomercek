@@ -1,0 +1,124 @@
+---
+const { sabit = "" } = Astro.props;
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+const klasor = join(process.cwd(), "public", "atmosfer");
+const yereller = existsSync(klasor) ? readdirSync(klasor).filter((f) => /\.(mp4|jpg)$/i.test(f)) : [];
+const ilk = sabit || "ana";
+---
+<div id="atmosfer" data-sabit={sabit} data-yerel={yereller.join()} aria-hidden="true"><div class="katman"></div><div class="katman"></div><i class="huzme"></i><i class="perde"></i><canvas></canvas></div>
+{yereller.includes(`${ilk}.jpg`) && <link rel="preload" as="image" href={`/atmosfer/${ilk}.jpg`} />}
+<a id="atmosfer-kaynak" target="_blank" rel="noopener"></a>
+
+<script>
+// anahtar: [Commons dosyası, yazar/lisans, parçacık rengi, dikey hız, yedek renk, filtre]
+const A: Record<string, [string, string, string, number, string, string?]> = {
+  ana:    ["Sun_getting_through_fog_in_the_New_Zealand_bush,_Bryant_Range.jpg", "CC BY-SA 4.0", "#f6e7a1", -.18, "#0f2a1c"],
+  hucre:  ["HEK_293.jpg", "Wikimedia Commons", "#9ff5d0", -.12, "#06242a"],
+  molekul:["HEK_293.jpg", "Wikimedia Commons", "#9fd4ff", -.3, "#0b1638", "hue-rotate(70deg) blur(2px)"],
+  bitki:  ["Plagiomnium_affine_laminazellen.jpeg", "Kristian Peters, CC BY-SA 3.0", "#e6f59a", -.15, "#163016"],
+  sualti: ["Coral_Outcrop_Flynn_Reef.jpg", "Wikimedia Commons", "#c8f6ff", -.55, "#04303c"],
+  orman:  ["Dülmen,_Umland,_Sonnenaufgang_--_2012_--_8069.jpg", "Wikimedia Commons", "#ffd98a", -.1, "#24301a"],
+  kanopi: ["Amazon_Manaus_forest.jpg", "Phil P Harris, CC BY-SA 2.5", "#d7ffd0", -.08, "#0d2a18"],
+  evrim:  ["Grand_Canyon_South_Rim_at_Sunset.jpg", "Mgimelfarb, Wikimedia Commons", "#ffc08a", .08, "#2a1a14"],
+};
+const BOLUM: Record<string, keyof typeof A> = {
+  ana: "ana", "evrim-kapisi": "evrim", zaman: "evrim", olcekler: "orman", alanlar: "bitki", vitrin: "hucre", lablar: "hucre",
+  canlilar: "sualti", konular: "kanopi", mikro: "hucre", mikroskop: "hucre", hucre: "bitki", hayvan: "hucre", uc: "bitki", fark: "bitki",
+  dna: "molekul", bolunme: "molekul", anatomi: "bitki", "kesif-yazi": "sualti", karsilastir: "molekul", "kesif-haritasi": "kanopi", devam: "orman", sozluk: "orman", hakkinda: "orman",
+};
+const kok = document.getElementById("atmosfer")!, kaynak = document.getElementById("atmosfer-kaynak") as HTMLAnchorElement;
+const katman = [...kok.querySelectorAll<HTMLElement>(".katman")], tuval = kok.querySelector("canvas")!, c = tuval.getContext("2d")!;
+const az = matchMedia("(prefers-reduced-motion: reduce)").matches, tel = innerWidth < 800;
+let su = "", on = 0;
+
+// public/atmosfer içine <anahtar>.mp4 ya da .jpg koyarsan onu kullanır; yoksa Commons fotoğrafı
+const YEREL = new Set((kok.dataset.yerel || "").split(","));
+const adres = (k: string) => YEREL.has(`${k}.jpg`) ? `/atmosfer/${k}.jpg` : `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(A[k][0])}?width=${tel ? 960 : 1280}`;
+const bellek: Record<string, Promise<HTMLImageElement | null>> = {};
+// görsel çözülmeden ekrana konmaz; her dosya bir kez yüklenir
+const resim = (k: string) => (bellek[k] ||= new Promise((tamam) => {
+  const i = new Image(); i.alt = ""; i.decoding = "async";
+  i.onload = () => i.decode().catch(() => {}).then(() => tamam(i));
+  i.onerror = () => { delete bellek[k]; tamam(null); };
+  i.src = adres(k);
+}));
+const goster = (medya: Node | null, renk: string) => {
+  const yeni = katman[(on = 1 - on)];
+  yeni.style.backgroundColor = renk; yeni.replaceChildren(...(medya ? [medya] : []));
+  katman.forEach((x, i) => x.classList.toggle("acik", i === on));
+};
+async function degistir(k: string) {
+  if (k === su) return; const ilkMi = !su; su = k;
+  const [dosya, yazar, , , renk, filtre] = A[k];
+  kok.dataset.k = k;
+  const yerel = YEREL.has(`${k}.jpg`) || YEREL.has(`${k}.mp4`);
+  kaynak.textContent = yerel ? "" : `Arka plan: ${yazar}`;
+  kaynak.href = `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(dosya)}`;
+  if (ilkMi) goster(null, renk); // hemen renkli zemin, fotoğraf hazır olunca yumuşakça gelir
+  let medya: HTMLElement | null;
+  if (!az && YEREL.has(`${k}.mp4`)) medya = Object.assign(document.createElement("video"), { src: `/atmosfer/${k}.mp4`, muted: true, loop: true, autoplay: true, playsInline: true });
+  else medya = (await resim(k))?.cloneNode() as HTMLElement | null;
+  if (k !== su) return; // bu arada başka bölüme geçildiyse vazgeç
+  if (medya && !YEREL.has(`${k}.jpg`) && filtre) medya.style.filter = filtre;
+  goster(medya, renk);
+}
+// sayfa boşta kalınca diğer arka planları önceden indir
+const onYukle = () => Object.keys(A).forEach((k, i) => setTimeout(() => resim(k), i * 350));
+if (!kok.dataset.sabit) addEventListener("load", () => setTimeout(onYukle, 800));
+function bul() {
+  if (kok.dataset.sabit) return degistir(kok.dataset.sabit);
+  const orta = innerHeight * .5;
+  const b = [...document.querySelectorAll<HTMLElement>("body header[id], body section[id]")].find((x) => { const r = x.getBoundingClientRect(); return r.height > 0 && r.top <= orta && r.bottom >= orta; });
+  if (b && BOLUM[b.id]) degistir(BOLUM[b.id]);
+  else if (!su) degistir("ana");
+}
+addEventListener("scroll", bul, { passive: true }); addEventListener("hashchange", () => setTimeout(bul, 60)); setInterval(bul, 700); bul();
+
+// Süzülen polen, kabarcık ve parçacıklar; imlecin yakınındakiler parlar
+let g = 0, y = 0, fx = -999, fy = -999;
+const boy = () => { g = tuval.width = innerWidth; y = tuval.height = innerHeight; };
+addEventListener("resize", boy); boy();
+const tanecik = Array.from({ length: tel ? 24 : 60 }, () => ({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7, f: Math.random() * 6.3 }));
+addEventListener("pointermove", (e) => {
+  fx = e.clientX; fy = e.clientY;
+  if (!az) { kok.style.setProperty("--px", `${(.5 - fx / g) * 22}px`); kok.style.setProperty("--py", `${(.5 - fy / y) * 16}px`); }
+}, { passive: true });
+function ciz(ms: number) {
+  c.clearRect(0, 0, g, y);
+  const [, , renk, hiz] = A[su || "ana"];
+  c.fillStyle = c.strokeStyle = renk;
+  for (const p of tanecik) {
+    const px = p.x * g + Math.sin(ms / 2600 + p.f) * 28 * p.z, py = ((((p.y + (ms / 26000) * hiz * p.z * 2) % 1) + 1) % 1) * y;
+    const yakin = Math.max(0, 1 - Math.hypot(px - fx, py - fy) / 150), r = p.z * p.z * 3.2 + yakin * 4;
+    c.globalAlpha = .18 + p.z * .35 + yakin * .5;
+    c.beginPath(); c.arc(px, py, r, 0, 7);
+    if (su === "sualti") c.stroke(); else c.fill();
+    c.globalAlpha *= .18; c.beginPath(); c.arc(px, py, r * 4, 0, 7); c.fill();
+  }
+  if (!az) requestAnimationFrame(ciz);
+}
+requestAnimationFrame(ciz);
+</script>
+
+<style is:global>
+  #atmosfer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #07130f; }
+  #atmosfer .katman { position: absolute; inset: -40px; opacity: 0; transition: opacity .8s; transform: translate(var(--px, 0), var(--py, 0)); }
+  #atmosfer .katman.acik { opacity: 1; }
+  #atmosfer .katman > * { width: 100%; height: 100%; object-fit: cover; animation: nefes 34s ease-in-out infinite alternate; }
+  @keyframes nefes { from { scale: 1.02; translate: -1% 0; } to { scale: 1.16; translate: 1.5% -1.5%; } }
+  #atmosfer canvas, #atmosfer .perde, #atmosfer .huzme { position: absolute; inset: 0; }
+  #atmosfer .perde { background: linear-gradient(100deg, #04100ccc 0%, #04100c8c 55%, #04100c66 100%); }
+  #atmosfer .huzme { opacity: 0; mix-blend-mode: screen; transition: opacity 1.4s; background: repeating-linear-gradient(112deg, transparent 0 9%, #fff2b81f 12%, transparent 16% 23%); animation: huzme 16s ease-in-out infinite alternate; }
+  #atmosfer[data-k="ana"] .huzme, #atmosfer[data-k="orman"] .huzme, #atmosfer[data-k="sualti"] .huzme { opacity: 1; }
+  @keyframes huzme { from { translate: -5% 0; } to { translate: 5% 0; } }
+  #atmosfer[data-sabit="evrim"] .perde { background: #070b16e0; }
+  #atmosfer-kaynak { position: fixed; right: 8px; bottom: 4px; z-index: 1; margin: 0; font-size: 10px; color: #ffffff99; text-shadow: 0 1px 3px #000; text-decoration: none; }
+  :root:not([data-tema="acik"]) { --zemin: #0a1815; --yuzey: #0f2420e0; --cizgi: #2d4d46; }
+  :root[data-tema="acik"] #atmosfer .perde { background: #f4f7f3d6; }
+  body > nav, body nav.ust { background: color-mix(in srgb, var(--zemin) 72%, transparent) !important; }
+  body nav.ust { box-sizing: border-box; padding: 0 14px; border: 1px solid var(--cizgi); border-radius: 16px; backdrop-filter: blur(10px); }
+  body header h1, body section > h2 { text-shadow: 0 2px 18px #0009; }
+  :root[data-tema="acik"] body header h1, :root[data-tema="acik"] body section > h2 { text-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { #atmosfer *, #atmosfer .katman { animation: none !important; transition: none; transform: none; } }
+</style>

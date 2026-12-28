@@ -1,0 +1,14 @@
+---
+const { etkin } = Astro.props;
+---
+<nav class="evrim-menu" aria-label="Evrim bölümü">
+  <a href="/" aria-label="BiyoMercek ana sayfa">← <span>BiyoMercek</span></a>
+  {[["/evrim","Zaman Yolculuğu"],["/agac","Soy Ağacı"],["/sahne","3D Sahneler"]].map(([u, ad]) => <a href={u} aria-current={u === etkin ? "page" : undefined}>{ad}</a>)}
+  <button type="button" data-ara aria-label="Sitede ara" style="min-height:36px;padding:0 12px;border:0;border-radius:99px;background:none;color:#e6ebf5;cursor:pointer;font-size:16px">⌕</button>
+</nav>
+<style>
+  .evrim-menu { position: fixed; z-index: 6; top: 6px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: #0a1122e6; backdrop-filter: blur(10px); border: 1px solid #ffffff1f; white-space: nowrap; max-width: calc(100vw - 12px); overflow-x: auto; }
+  a { display: flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 99px; color: #e6ebf5; text-decoration: none; font: 600 13px Inter, system-ui, sans-serif; }
+  a[aria-current] { background: #3fd0c9; color: #04060d; }
+  @media (max-width: 600px) { a { padding: 0 9px; font-size: 12px; } span { display: none; } }
+</style>

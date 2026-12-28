@@ -1,0 +1,537 @@
+---
+import Ortak from "../components/Ortak.astro";
+import Surgu from "../components/Surgu.astro";
+import EvrimMenu from "../components/EvrimMenu.astro";
+import EvrimEk from "../components/EvrimEk.astro";
+import { EK } from "../data/evrim-ek";
+// [milyon yıl önce, dönem, başlık, olay, fosil kaydı, soy hatları, lav, okyanus, yeşil, buz, çeşitlilik]
+const D = [
+ [4540,"Hadeen","Ateşten bir gezegen","Dünya oluştu; yüzey büyük ölçüde ergimişti, gök cisimleri çarpıyordu.","Canlı fosili yok; en eski mineraller zirkon kristalleri (~4,4 milyar yıl).","—",1,0,0,0,0],
+ [4000,"Hadeen–Arkeen","Okyanuslar","Yüzey soğudu, sıvı su birikti. Yaşamı hazırlayan kimyasal tepkimeler için ortam oluştu.","Kesin kabul gören canlı izi henüz yok.","—",.15,1,0,0,0],
+ [3500,"Arkeen","İlk yaşam izleri","Tek hücreli prokaryotlar mikrop örtüleri oluşturdu.","Stromatolitler (~3,48 milyar yıl).","Bakteriler · Arkeler",0,1,0,0,1],
+ [2400,"Proterozoik","Büyük Oksijenlenme","Siyanobakterilerin fotosenteziyle atmosferde oksijen birikti.","Bantlı demir oluşumları ve kayaçların kimyası.","Siyanobakteriler",0,1,0,.3,1],
+ [1650,"Proterozoik","Karmaşık hücre","Çekirdekli (ökaryot) hücreler; mitokondri, içe alınan bir bakteriden köken aldı.","Büyük, süslü duvarlı mikrofosiller.","Ökaryotlar",0,1,0,0,2],
+ [700,"Kriyojen","Kartopu Dünya","Buzullar çok düşük enlemlere kadar indi.","Buzul çökelleri, mikrofosiller ve moleküler izler.","Algler · erken hayvan soyları",0,1,0,1,2],
+ [570,"Ediyakaran","İlk büyük canlılar","Gözle görülebilen, yumuşak gövdeli canlılar yayıldı.","Dickinsonia, Charnia.","Erken hayvanlar",0,1,0,0,2],
+ [520,"Kambriyen","Kambriyen çeşitlenmesi","Bugünkü hayvan şubelerinin çoğu fosil kaydında belirdi; avcılık ve sert kabuklar yaygınlaştı.","Trilobitler, Anomalocaris, Burgess Şeyli.","Eklembacaklılar · Yumuşakçalar · Kordalılar",0,1,0,0,5],
+ [470,"Ordovisyen","Karaya ilk adım","Bitkiler karaya yerleşmeye başladı.","Erken kara bitkisi sporları.","Kara bitkileri",0,1,.2,0,7],
+ [465,"Ordovisyen","Zırhlı çenesiz balıklar","İlk omurgalılar Kambriyen’de belirmişti; Ordovisyen’de kemik zırhlı çenesiz balıklar görülür.","Arandaspis, Sacabambaspis.","Omurgalılar",0,1,.2,0,7],
+ [445,"","Ordovisyen sonu yok oluşu","Kısa süreli bir buzullaşma, deniz seviyesinin düşmesi ve okyanus kimyasındaki değişimler deniz canlılarını vurdu.","Brakiyopod, trilobit ve graptolit kayıpları.","—",0,1,0,0,3],
+ [430,"","Damarlı bitkiler ve çeneli balıklar","İletim demetli ilk bitkiler karada yayıldı; denizlerde çeneli balıklar çeşitlendi.","Cooksonia, erken çeneli balıklar.","Damarlı bitkiler · Çeneli omurgalılar",0,1,0.3,0,7],
+ [375,"Devoniyen","Sudan karaya","Lob yüzgeçli balıklardan dört üyeliler gelişiyordu; ormanlar yayıldı.","Tiktaalik, Archaeopteris.","Balıklar · erken dört üyeliler",0,1,.55,0,7],
+ [372,"","Geç Devoniyen yok oluşu","Art arda gelen krizlerde denizlerde oksijen azaldı; özellikle resif toplulukları büyük zarar gördü.","Resif yapıcıların kaybı.","—",0,1,0.6,0,4],
+ [315,"Karbonifer","Kömür ormanları","Dev ormanlar; amniyon yumurtası kurak karada üremeyi sağladı.","Lepidodendron, Hylonomus.","Amfibiler · Amniyotlar · Böcekler",0,1,1,.35,7],
+ [252,"Permiyen sonu","En büyük yok oluş","Deniz türlerinin çoğu kayboldu; kıtalar Pangea’da toplanmıştı.","Son trilobitler bu dönemin sonunda kayboldu.","Sinapsidler · Sürüngenler",.25,1,.3,0,3],
+ [245,"Triyas","Tetis Denizi oluşuyor","Karaların çoğu tek bir dev kıtaydı: Pangea. Güney kenarından ince kara parçaları koptu ve kuzeye kaydı. Arkalarında açılan yeni okyanusa Neotetis (Tetis) denir.","Tetis denizel çökelleri; ammonitler.","Deniz sürüngenleri · Ammonitler",0,1,0.4,0,4],
+ [230,"Triyas","İlk dinozorlar","Dinozorlar ortaya çıktı.","Eoraptor, Herrerasaurus.","Dinozorlar",0,1,.6,0,5],
+ [201.5,"","Triyas sonu yok oluşu","Pangea parçalanırken büyük volkanik püskürmeler iklimi ve okyanus kimyasını değiştirdi.","Konodontların sonu.","—",0,1,0.5,0,3],
+ [200,"Geç Triyas–Erken Jura","İlk memeliler","Küçük, fare benzeri memeliler ve yakın akrabaları ortaya çıktı.","Morganucodon.","Memeli soyu",0,1,.65,0,5],
+ [152,"Jura","Dev dinozorlar","Sauropodlar ve büyük yırtıcılar yayıldı; Pangea parçalanıyordu. İlk kuş benzeri canlılar görüldü.","Brachiosaurus, Stegosaurus, Archaeopteryx.","Dinozorlar · Kuş soyu",0,1,.8,0,7],
+ [130,"Kretase","Çiçekler ve kuşlar","Çiçekli bitkiler yayıldı; kuşlar ve memeliler çeşitlendi.","Archaefructus, Repenomamus.","Kuşlar · Memeliler · Çiçekli bitkiler",0,1,.9,0,9],
+ [66,"Kretase sonu","Asteroit çarpması","Kuş olmayan dinozorlar yok oldu; memelilere yeni nişler açıldı.","İridyumca zengin kil tabakası, Chicxulub krateri.","Kuşlar · Memeliler",.3,1,.4,0,7],
+ [60,"Paleojen · Paleosen","Memeliler yayılıyor","Dinozorlardan boşalan yaşam alanlarında memeliler hızla çeşitlendi.","Purgatorius.","Memeliler · Kuşlar",0,1,0.8,0,7],
+ [55,"Eosen başı","İlk gerçek primatlar","Kavrayan eller ve öne bakan gözlere sahip küçük primatlar ağaçlarda yayıldı.","Teilhardina; daha eski akraba: Purgatorius.","Primatlar",0,1,.8,.1,8],
+ [50,"Paleojen · Eosen","Hindistan Asya’ya çarpıyor","Çarpışma Himalayalar’ın yükselişini başlattı; Tetis daraldı. İlk balina akrabaları sığ kıyılarda yaşıyordu.","Pakicetus.","Balina soyu",0,1,0.9,0,8],
+ [34,"Paleojen · Oligosen","Dünya serinliyor","Antarktika’da büyük buz örtüsü oluştu; açık ve kurak alanlar genişledi.","Paraceratherium.","Toynaklılar",0,1,0.7,0,8],
+ [18,"Neojen · Miyosen","Tetis Denizi kapanıyor","Arabistan kuzeye ilerleyip Asya’ya çarptı ve Tetis’in yolu kapandı. Doğu Akdeniz, bu eski okyanustan kalan parça sayılır. Anadolu’nun bir bölümü o sırada sığ denizlerin altındaydı.","Deinotherium, Proconsul.","Hortumlular · İnsansı maymunlar",0,1,0.8,0,8],
+ [9,"Neojen · Miyosen","Anadolu yükseliyor","Levha hareketleriyle Anadolu platosu kademeli olarak yükseldi; Toroslar’da deniz tortulları sonradan yaklaşık 2 km yüksekliğe taşındı. Kuzey Anadolu Fayı gelişti.","Ankarapithecus, Hipparion.","Atgiller · İnsansı maymunlar",0,1,0.7,0,8],
+ [7,"","İnsan soyunun başlangıcı","İnsan soyu, şempanzelerle ortak atadan yaklaşık 6–7 milyon yıl önce ayrıldı.","Sahelanthropus kafatası (Çad).","İnsan soyu",0,1,0.8,0,8],
+ [5.6,"Neojen · Miyosen (Messiniyen)","Akdeniz tuz krizi","Atlas Okyanusu bağlantısı kısıtlanınca Akdeniz’de büyük ölçüde buharlaşma oldu ve kalın tuz katmanları çöktü.","Deniz tabanı altındaki evaporitler.","Deniz canlılarında kayıp",0,1,0.6,0,7],
+ [3.2,"Neojen · Pliyosen","İki ayak üzerinde","Australopithecus dik yürüyordu; beyni bugünkü insanınkinden çok küçüktü.","“Lucy” iskeleti, Laetoli ayak izleri.","İnsan soyu",0,1,.8,.25,10],
+ [2.4,"","İlk Homo","Beyin hacmi büyümeye başladı; taş alet kullanımı yaygınlaştı. En eski aletler Homo’dan da eskidir.","Homo habilis; Oldowan aletleri.","İnsan soyu",0,1,0.8,0,8],
+ [1.8,"Kuvaterner · Pleyistosen","Homo Afrika dışında","Homo erectus ve yakın akrabaları Afrika’dan Avrasya’ya yayıldı.","Dmanisi kafatasları (Gürcistan).","İnsan soyu",0,1,0.7,0.3,10],
+ [0.3,"","Homo sapiens","Türümüz Afrika’da ortaya çıktı; sonra dünyaya yayılırken Neandertal ve Denisova insanlarıyla karıştı.","Jebel Irhoud fosilleri (Fas).","İnsan soyu",0,1,0.7,0,10],
+ [0.021,"Kuvaterner · Pleyistosen","Son Buzul Maksimumu","Kuzeyde dev buz örtüleri vardı ve deniz seviyesi bugünden yaklaşık 120 m alçaktı.","Yünlü mamut, Smilodon.","Büyük memeliler · Homo sapiens",0,1,0.5,1,9],
+ [0,"Kuvaterner · Holosen","Bugünkü Dünya","İnsan etkisiyle çeşitlilik hızla azalıyor. Dünya’yı sürükleyerek çevirebilirsin.","Yaşayan tüm türler.","Tüm güncel soylar",0,1,.8,.3,10],
+ [0,"","Altıncı yok oluş mu?","İnsan etkisiyle tür kayıpları doğal arka plan hızının çok üzerinde. Birçok bilim insanı altıncı kitlesel yok oluşun başladığını savunuyor; henüz Büyük Beşli ölçeğine ulaşmadığını söyleyenler de var.","Habitat kaybı, aşırı kullanım, iklim değişikliği, kirlilik, istilacı türler.","—",0,1,0.7,0,7],
+];
+// dönem -> [ortam, "Görünen ad|Vikipedi maddesi"]
+const C = {
+ "Altıncı yok oluş mu?":["kor","Dodo|Dodo","Altın kurbağa|Golden_toad","Yangtze yunusu|Baiji"],
+ "Triyas sonu yok oluşu":["kor","Konodont|Conodont","Fitozor|Phytosaur"],
+ "Geç Devoniyen yok oluşu":["su","Dunkleosteus|Dunkleosteus"],
+ "Ordovisyen sonu yok oluşu":["kar","Graptolit|Graptolite"],
+ "Homo sapiens":["spor","Homo sapiens|Homo_sapiens","Neandertal|Neanderthal"],
+ "İlk Homo":["spor","Homo habilis|Homo_habilis"],
+ "İnsan soyunun başlangıcı":["spor","Sahelanthropus|Sahelanthropus"],
+ "Damarlı bitkiler ve çeneli balıklar":["su","Cooksonia|Cooksonia","Entelognathus|Entelognathus"],
+ "Son Buzul Maksimumu":["kar","Yünlü mamut|Woolly_mammoth","Smilodon|Smilodon"],
+ "Homo Afrika dışında":["spor","Homo erectus|Homo_erectus"],
+ "Akdeniz tuz krizi":["kor"],
+ "Anadolu yükseliyor":["spor","Ankarapithecus|Ankarapithecus","Hipparion|Hipparion"],
+ "Tetis Denizi kapanıyor":["su","Deinotherium|Deinotherium","Proconsul|Proconsul_(mammal)"],
+ "Dünya serinliyor":["spor","Paraceratherium|Paraceratherium"],
+ "Hindistan Asya’ya çarpıyor":["su","Pakicetus|Pakicetus","Ambulocetus|Ambulocetus"],
+ "Memeliler yayılıyor":["spor","Purgatorius|Purgatorius"],
+ "Tetis Denizi oluşuyor":["su","Ammonit|Ammonoidea","Ichthyosaurus|Ichthyosaurus"],
+ "Ateşten bir gezegen":["kor"], "Okyanuslar":["su"],
+ "İlk yaşam izleri":["su","Stromatolit|Stromatolite"], "Büyük Oksijenlenme":["su","Siyanobakteri|Cyanobacteria","Bantlı demir|Banded_iron_formation"],
+ "Karmaşık hücre":["su","Akritarklar|Acritarch","Kırmızı alg fosili|Bangiomorpha"], "Kartopu Dünya":["kar","Kartopu Dünya|Snowball_Earth"],
+ "İlk büyük canlılar":["su","Dickinsonia|Dickinsonia","Charnia|Charnia"], "Kambriyen çeşitlenmesi":["su","Anomalocaris|Anomalocaris","Trilobit|Trilobite","Haikouichthys|Haikouichthys"],
+ "Karaya ilk adım":["spor"], "Zırhlı çenesiz balıklar":["su","Sacabambaspis|Sacabambaspis","Arandaspis|Arandaspis"],
+ "Sudan karaya":["su","Tiktaalik|Tiktaalik","Dunkleosteus|Dunkleosteus","Ichthyostega|Ichthyostega"], "Kömür ormanları":["spor","Meganeura|Meganeura","Hylonomus|Hylonomus","Lepidodendron|Lepidodendron"],
+ "En büyük yok oluş":["kor","Dimetrodon|Dimetrodon","Inostrancevia|Inostrancevia"], "İlk dinozorlar":["spor","Eoraptor|Eoraptor","Herrerasaurus|Herrerasaurus"],
+ "İlk memeliler":["spor","Morganucodon|Morganucodon"], "Dev dinozorlar":["spor","Brachiosaurus|Brachiosaurus","Stegosaurus|Stegosaurus","Allosaurus|Allosaurus"],
+ "Çiçekler ve kuşlar":["spor","Archaefructus|Archaefructus","Repenomamus|Repenomamus","Velociraptor|Velociraptor"], "Asteroit çarpması":["kor","Tyrannosaurus|Tyrannosaurus","Triceratops|Triceratops"],
+ "İlk gerçek primatlar":["spor","Teilhardina|Teilhardina","Plesiadapis|Plesiadapis"], "İki ayak üzerinde":["spor","Australopithecus|Australopithecus_afarensis"],
+ "Bugünkü Dünya":["spor","İnsan|Human","Şempanze|Chimpanzee"],
+};
+for (const k in EK) C[k]?.push(...(EK[k].g ?? []).filter((x) => !C[k].some((y) => y.split("|")[1] === x.split("|")[1])));
+const bul = (l, m) => (l.find(([alt]) => m >= alt) || [0, ""])[1];
+const EON = [[4000,"Hadeen"],[2500,"Arkeen"],[538.8,"Proterozoik"],[0,"Fanerozoik"]];
+const ERA = [[4000,"—"],[3600,"Eoarkeen"],[3200,"Paleoarkeen"],[2800,"Mezoarkeen"],[2500,"Neoarkeen"],[1600,"Paleoproterozoik"],[1000,"Mezoproterozoik"],[538.8,"Neoproterozoik"],[251.9,"Paleozoik"],[66,"Mezozoik"],[0,"Senozoik"]];
+const DONEM = [[2500,"—"],[2300,"Sideriyen"],[1800,"—"],[1600,"Statheriyen"],[720,"—"],[635,"Kriyojeniyen"],[538.8,"Ediyakaran"],[486.9,"Kambriyen"],[443.1,"Ordovisyen"],[419.6,"Silüriyen"],[358.9,"Devoniyen"],[298.9,"Karbonifer"],[251.9,"Permiyen"],[201.4,"Triyas"],[143.1,"Jura"],[66,"Kretase"],[23,"Paleojen"],[2.58,"Neojen"],[0,"Kuvaterner"]];
+const CAG = [[66,""],[56,"Paleosen"],[33.9,"Eosen"],[23,"Oligosen"],[5.33,"Miyosen"],[2.58,"Pliyosen"],[0.0117,"Pleyistosen"],[0,"Holosen"]];
+// İnsan soyu: [ad, başlangıç, bitiş (milyon yıl), yakın akraba mı]
+const HOMO = [["Sahelanthropus",7,6],["Ardipithecus",5.8,4.4],["Australopithecus",4.2,2],["Homo habilis",2.4,1.4],["Homo erectus",1.9,.11],["H. heidelbergensis",.7,.2],["Neandertal (kuzen)",.4,.04,1],["Homo sapiens",.3,0]];
+const insan = ["İnsan soyunun başlangıcı","İki ayak üzerinde","İlk Homo","Homo Afrika dışında","Homo sapiens"];
+// Kitlesel yok oluşlar: [yaklaşık kaybolan tür yüzdesi, not]
+const YOK = {
+ "Ordovisyen sonu yok oluşu":[86,"Tahmini tür kaybı; çoğunlukla deniz canlıları."],
+ "Geç Devoniyen yok oluşu":[75,"Tahmini tür kaybı; uzun süreye yayıldı."],
+ "En büyük yok oluş":[96,"Üst tahmin. Bazı yeni hesaplar deniz türlerinde yaklaşık %81 veriyor."],
+ "Triyas sonu yok oluşu":[80,"Tahmini tür kaybı."],
+ "Asteroit çarpması":[76,"Tahmini tür kaybı; kuş olmayan dinozorlar dâhil."],
+ "Altıncı yok oluş mu?":[0,"Yaklaşık 8 milyon bitki ve hayvan türünün 1 milyon kadarı yok olma tehdidi altında (IPBES, 2019). Bu, kaybedilmiş tür oranı değildir."],
+};
+
+// Zaman çubuğu: jeolojik zaman renkleri (ICS) ve kitlesel yok oluş çizgileri
+const oran = (i) => (Math.max(0, Math.min(D.length - 1, i)) / (D.length - 1)) * 100;
+const sinir = (ma) => oran(D.findIndex((d) => d[0] < ma) - 0.5);
+const DILIM = [[4000, "#ae027e"], [2500, "#f0047f"], [538.8, "#f73563"], [251.9, "#99c08d"], [66, "#67c5ca"], [-1, "#f2f91d"]];
+const dilimler = DILIM.map(([ma, renk], k) => `${renk} ${k ? sinir(DILIM[k - 1][0]) : 0}% ${k === DILIM.length - 1 ? 100 : sinir(ma)}%`).join(", ");
+const yokCizgi = D.flatMap((d, i) => (d[2] in YOK && d[0] ? [`linear-gradient(90deg, transparent calc(${oran(i)}% - 2px), #ff3b52 calc(${oran(i)}% - 2px) calc(${oran(i)}% + 2px), transparent calc(${oran(i)}% + 2px))`] : []));
+const serit = [...yokCizgi, `linear-gradient(90deg, ${dilimler})`].join(", ");
+---
+<html lang="tr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Evrimsel Zaman Makinesi · BiyoMercek</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Dünya’nın ve yaşamın 4,5 milyar yıllık tarihinde etkileşimli yolculuk." /></head>
+<body>
+<EvrimMenu etkin="/evrim" />
+<canvas id="uzay" aria-label="Temsili Dünya modeli"></canvas>
+<canvas id="ortam" aria-hidden="true"></canvas>
+<main id="yol">
+  {D.map((d) => <section data-ortam={C[d[2]][0]} data-baslik={d[2]} data-yok={d[2] in YOK ? "" : null} data-eon={bul(EON,d[0])} data-era={bul(ERA,d[0])} data-donem={bul(DONEM,d[0])}><article>
+    <p class="yil">{!d[0] ? "Bugün" : d[0] < 1 ? `${Math.round(d[0] * 1000)} bin yıl önce` : `${d[0].toLocaleString("tr")} milyon yıl önce`}</p>
+    <ul class="basamak">{[["Eon",bul(EON,d[0])],["Era",bul(ERA,d[0])],["Dönem",bul(DONEM,d[0])],["Çağ",bul(CAG,d[0])]].filter(([, v]) => v && v !== "—").map(([k, v]) => <li><small>{k}</small>{v}</li>)}</ul><h2>{d[2]}</h2><p>{d[3]}</p>
+    {d[2] in YOK && <div class={YOK[d[2]][0] ? "olum" : "olum simdi"}>
+      <b>{YOK[d[2]][0] ? `%${YOK[d[2]][0]}` : "1 milyon"}</b><span>{YOK[d[2]][0] ? "Kitlesel yok oluş · tür kaybı" : "tür tehdit altında"}</span>
+      <div class="izgara" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i class={i < (YOK[d[2]][0] || 13) ? "kayip" : ""} style={`--n:${i}`}></i>)}</div>
+      <small>{YOK[d[2]][1]}</small></div>}
+    {d[2] === "Altıncı yok oluş mu?" && <p class="ek">Sık sık “Antroposen yok oluşu” ya da “Holosen yok oluşu” denir. Antroposen resmî bir jeolojik çağ değildir: öneri 2024’te Uluslararası Jeoloji Bilimleri Birliği’nce reddedildi, tartışma sürüyor. Resmî olarak Holosen’deyiz.</p>}
+    <dl><dt>{d[2] === "Altıncı yok oluş mu?" ? "Başlıca nedenler" : "Fosil kaydı"}</dt><dd>{d[4]}</dd>{!insan.includes(d[2]) && !(d[2] in YOK) && <Fragment><dt>Soy hatları</dt><dd>{d[5]}</dd><dt>Çeşitlilik (şematik)</dt><dd><i style={`width:${d[10]*10}%`}></i></dd></Fragment>}</dl>
+    {insan.includes(d[2]) && <div class="soy"><b>İnsan soyu · 7 milyon yıl → bugün</b>{HOMO.map(([ad, bas, son, kuzen]) => <div class={d[0] <= bas && d[0] >= son ? "satir on" : "satir"}><span>{ad}</span><i><em class={kuzen ? "kuzen" : ""} style={`left:${(7 - bas) / .07}%;width:${Math.max(1.5, (bas - son) / .07)}%`}></em></i></div>)}<small>Düz bir merdiven değil: bazı türler aynı dönemde yaşadı.</small></div>}
+    <EvrimEk ad={d[2]} yas={d[0]} />
+  </article>
+    <div class="canlilar">{C[d[2]].slice(1).map((x, i) => { const [ad, w] = x.split("|"); return <figure style={`--i:${i}`} data-ek={EK[d[2]]?.g?.includes(x) ? "" : null}><div><img data-wiki={w} alt={ad} /></div><figcaption><b>{ad}</b><a href={`https://en.wikipedia.org/wiki/${w}`} target="_blank" rel="noopener">kaynak</a></figcaption></figure>; })}</div></section>)}
+</main>
+<div id="model-ad" class="etiket"></div><div id="etiketler"></div>
+<div id="serit"><div id="devir">{["Eon","Era","Dönem"].map((a) => <div class="sira"><span>{a}</span><nav></nav></div>)}</div><button id="oynat" type="button">▶ Oynat</button><input id="zaman" style={`--serit: ${serit}`} type="range" min="0" max={D.length - 1} step="0.01" value="0" aria-label="Zaman" /></div>
+<section id="agac-kapi"><h2>Peki bu canlılar nasıl akraba?</h2><a href="/agac">Evrimsel soy ağacını aç →</a></section>
+<script is:inline define:vars={{ D }}>window.VERI = { D };</script>
+<script>
+import * as THREE from "three";
+import { carpmaKur } from "../scripts/carpma";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { yerel } from "../scripts/gorsel";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+const { D } = (window as any).VERI;
+const az = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---- 3D Dünya
+const cizer = new THREE.WebGLRenderer({ canvas: document.getElementById("uzay") as HTMLCanvasElement, antialias: true });
+cizer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); cizer.setClearColor(0x04060d);
+const sahne = new THREE.Scene(), kam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+// kıta lekeleri: yarıçap(°), sonra 750, 500, 250, 90, 0 milyon yıl için [enlem, boylam]
+const K = [
+ [24, 10,-20, 0,-70, 30,-30, 40,-70, 48,-102], [13, 20,-5, 15,-50, 45,-15, 60,-60, 62,-120],
+ [19, -15,-15, -25,-30, -15,-30, -12,-40, -8,-60], [10, -30,-10, -45,-35, -40,-35, -40,-55, -35,-65],
+ [23, -10,15, -35,5, 0,0, 0,15, 8,18], [14, -25,20, -55,10, -20,10, -25,22, -18,25],
+ [13, 30,10, 15,30, 40,5, 45,15, 50,15], [30, 25,30, 5,80, 50,45, 55,80, 52,90],
+ [11, -20,40, -20,45, -40,30, -20,60, 21,79], [16, 5,45, -15,70, -55,70, -50,130, -25,134],
+ [18, -40,30, -65,30, -65,25, -80,40, -85,0], [9, 45,-15, 25,-15, 55,-30, 70,-40, 74,-40]];
+const T = [750,500,250,90,0];
+const yon = (e: number, b: number) => { const f = THREE.MathUtils.degToRad(e), l = THREE.MathUtils.degToRad(b); return new THREE.Vector3(Math.cos(f) * Math.cos(l), Math.sin(f), -Math.cos(f) * Math.sin(l)); };
+const u = { t: { value: 0 }, lav: { value: 1 }, su: { value: 0 }, yesil: { value: 0 }, buz: { value: 0 }, bugun: { value: 0 }, harita: { value: new THREE.TextureLoader().load("/dunya.jpg") },
+  k: { value: K.map(() => new THREE.Vector4()) }, tet: { value: 0 }, deniz: { value: 0 }, yuk: { value: 0 }, tuz: { value: 0 }, buzul: { value: 0 }, kriz: { value: 0 } };
+const ortak = `uniform float yuk;
+ vec3 yn(float e, float b){ e=radians(e); b=radians(b); return vec3(cos(e)*cos(b), sin(e), -cos(e)*sin(b)); }
+ float seg(vec3 q, vec3 a, vec3 b){ vec3 ab=b-a; return length(q-a-ab*clamp(dot(q-a,ab)/dot(ab,ab),0.,1.)); }`;
+const vs = `${ortak} varying vec3 p, n, g; varying vec2 v; void main(){ p = position; v = uv; n = normalize(normalMatrix*normal); vec3 yer = position * (1. + yuk*.035*(1.-smoothstep(.02,.14, seg(normalize(position), yn(38.5,30.), yn(39.,43.))))); vec4 m = modelViewMatrix*vec4(yer,1.); g = -m.xyz; gl_Position = projectionMatrix*m; }`;
+const dunya = new THREE.Mesh(new THREE.SphereGeometry(2, 128, 96), new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: `
+ ${ortak} uniform float t, lav, su, yesil, buz, bugun, tet, deniz, tuz, buzul; uniform vec4 k[12]; uniform sampler2D harita; varying vec3 p, n, g; varying vec2 v;
+ float h(vec3 q){ return fract(sin(dot(q, vec3(127.1,311.7,74.7)))*43758.5453); }
+ float gur(vec3 q){ vec3 i=floor(q), f=fract(q); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x), mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x), f.y), mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x), mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x), f.y), f.z); }
+ float fbm(vec3 q){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=a*gur(q); q*=2.1; a*=.5; } return s; }
+ void main(){ vec3 q = normalize(p); float r = fbm(q*3.), d = -1.;
+  for(int i=0;i<12;i++) d = max(d, k[i].w - acos(clamp(dot(q,k[i].xyz),-1.,1.)));
+  float kara = smoothstep(-.02,.02, d + (fbm(q*5.)-.5)*.55), dag = fbm(q*11.);
+  vec3 toprak = mix(vec3(.36,.24,.16), vec3(.55,.45,.3), dag); toprak = mix(toprak, vec3(.06,.26,.09)*(.6+dag), yesil*smoothstep(.3,.6,r+.1));
+  vec3 kuru = mix(vec3(.13,.09,.08), vec3(.3,.2,.14), dag);
+  vec3 c = mix(kuru, mix(mix(vec3(.01,.06,.17), vec3(.03,.24,.34), smoothstep(-.3,0.,d)), toprak, kara), su);
+  c = mix(c, vec3(.86,.92,.97), smoothstep(.02,-.08, 1.02 - abs(q.y) - buz*.85 + (r-.5)*.4) * step(.01,buz));
+  float isik = max(dot(n, normalize(vec3(-.6,.4,.7))),0.);
+  c = mix(c, texture2D(harita, v).rgb, bugun);
+  float gr = (fbm(q*22.)-.5)*.07; vec3 sig = vec3(.02,.3,.42) + gr; vec3 tt = vec3(.04,.5,.62);
+  float ak = 1.-smoothstep(.07,.11, seg(q, yn(36.,2.), yn(34.,31.)));
+  c = mix(c, vec3(.82,.72,.52) + gr*2., tuz*ak*smoothstep(0.,.06, c.b-c.r));
+  float an = seg(q, yn(38.5,30.), yn(39.,43.));
+  c = mix(c, vec3(.75,.45,.2) + gr*3., yuk*.55*(1.-smoothstep(.04,.11, an + gr)));
+  c += vec3(1.,.55,.15) * yuk * (1.-smoothstep(0.,.012, abs(an - .13))) * (.6+.4*sin(t*3.));
+  c = mix(c, vec3(.88,.93,.98), buzul*smoothstep(-.05,.05, q.y - .8 + gr*2.));
+  c *= .2 + 1.1*isik;
+  float catlak = pow(1.-abs(fbm(q*6. + t*.04)*2.-1.), 9.);
+  c += vec3(1.,.32,.04) * catlak * lav*lav * 1.9 + vec3(.25,.04,0.)*lav*lav;
+  c += vec3(.25,.55,1.) * pow(1.-max(dot(n,normalize(g)),0.),3.) * su;
+  gl_FragColor = vec4(c,1.); }` }));
+const bulut = new THREE.Mesh(new THREE.SphereGeometry(2.17, 64, 48), new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, transparent: true, side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false, fragmentShader: `
+ uniform float lav, kriz; varying vec3 n, g; void main(){ float a = pow(clamp(dot(-n,normalize(g))*2.4,0.,1.),2.); gl_FragColor = vec4(mix(mix(vec3(.25,.55,1.), vec3(1.,.35,.1), lav), vec3(1.,.08,.12), kriz), a*(.7+.3*kriz)); }` }));
+const yildiz = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(4500).map(() => (Math.random() - .5) * 90), 3)), new THREE.PointsMaterial({ size: .08, color: 0xaebfe0 }));
+const carpma = carpmaKur(dunya), gunIsik = new THREE.DirectionalLight(0xfff0dd, 2.5);
+gunIsik.position.set(-3, 2, 4); sahne.add(gunIsik);
+const hedefler: (THREE.Vector3 | null)[] = [null, null, null, null], tur = [-1, -1, -1, -1];
+sahne.add(dunya, bulut, yildiz);
+
+// başlık -> odak [enlem, boylam], kamera uzaklığı, katman şiddetleri, etiketler
+const G: Record<string, any> = {
+  "Altıncı yok oluş mu?": { f: [5, -20], don: 1 },
+  "Homo sapiens": { f: [25, 10], z: 7.5, et: [["Jebel Irhoud", 31.9, -8.9], ["Afrika", 2, 22]] },
+  "İlk Homo": { f: [5, 35], z: 7, et: [["Doğu Afrika", 0, 37]] },
+  "İnsan soyunun başlangıcı": { f: [12, 22], z: 7, et: [["Orta Afrika", 15, 19]] },
+  "Kambriyen çeşitlenmesi": { f: [-20, -10], et: [["Gondwana", 4]] },
+  "İlk büyük canlılar": { f: [-10, -20], et: [["Pannotia (tartışmalı)", 4]] },
+  "Karmaşık hücre": { f: [10, -20], et: [["Columbia (Nuna)", 0]] },
+  "Bugünkü Dünya": { f: [20, 20], don: 1, et: [["Afrika", 5, 20], ["Avrupa", 50, 15], ["Asya", 48, 90], ["Kuzey Amerika", 45, -100], ["Güney Amerika", -12, -60], ["Avustralya", -25, 134], ["Antarktika", -78, 20], ["Pasifik Okyanusu", 0, -150, 1], ["Atlas Okyanusu", 18, -40, 1], ["Hint Okyanusu", -22, 80, 1], ["Kuzey Buz Denizi", 82, 0, 1], ["Güney Okyanusu", -60, 100, 1], ["Akdeniz", 34.5, 18, 1], ["Karadeniz", 43.5, 35, 1], ["Hazar Denizi", 42, 51, 1], ["Kızıldeniz", 20, 38, 1], ["Umman Denizi", 15, 64, 1], ["Güney Çin Denizi", 14, 114, 1], ["Karayip Denizi", 15, -75, 1], ["Bering Denizi", 57, -178, 1]] },
+  "Tetis Denizi kapanıyor": { f: [32, 42], z: 6, tet: .7, deniz: 1, yuk: .15 },
+  "Hindistan Asya’ya çarpıyor": { f: [22, 75], z: 7, tet: 1, et: [["Hindistan", 20, 78], ["Himalayalar", 30, 84]] },
+  "Asteroit çarpması": { f: [15, -30], tet: .6, et: [["Kuzey Amerika", 0], ["Güney Amerika", 2], ["Afrika", 4], ["Avrupa", 6]] },
+  "Dev dinozorlar": { f: [15, 0], tet: 1, et: [["Laurasia", 6], ["Gondwana", 4]] },
+  "İlk dinozorlar": { f: [10, 30], tet: 1, et: [["Pangea", 4]] },
+  "Tetis Denizi oluşuyor": { f: [10, 50], tet: 1, et: [["Pangea", 4]] },
+  "En büyük yok oluş": { f: [5, 10], et: [["Pangea", 4]] },
+  "Kömür ormanları": { f: [0, 0], et: [["Pangea oluşuyor", 4]] },
+  "Kartopu Dünya": { f: [10, -20], et: [["Rodinia parçalanıyor", 0]] },
+  "Memeliler yayılıyor": { f: [20, 45], tet: 1 },
+  "İlk gerçek primatlar": { f: [20, 45], tet: 1 },
+  "Dünya serinliyor": { f: [-55, 30], tet: 1, et: [["Antarktika", -78, 30]] },
+  "Anadolu yükseliyor": { f: [38, 34], z: 4.7, yuk: 1, et: [["Anadolu", 39, 34], ["Toroslar", 36.8, 33], ["Karadeniz", 43.5, 34], ["Akdeniz", 33.5, 28]] },
+  "Akdeniz tuz krizi": { f: [36, 20], z: 5.3, tuz: 1, yuk: .8, et: [["Kuruyan Akdeniz", 35, 18]] },
+  "İki ayak üzerinde": { f: [8, 35], et: [["Doğu Afrika", 5, 38]] },
+  "Homo Afrika dışında": { f: [30, 40], z: 7, et: [["Dmanisi", 41.3, 44.2], ["Afrika", 8, 28]] },
+  "Son Buzul Maksimumu": { f: [52, 10], buzul: 1, et: [["Buz örtüsü", 68, 15]] },
+};
+
+const geo = (i: number) => G[D[i][2]] || {};
+const odak = (i: number) => geo(i).f || [9, 2 - (i - 12) * 14];
+const etKutu = document.getElementById("etiketler")!, etiketler = Array.from({ length: 20 }, () => etKutu.appendChild(Object.assign(document.createElement("span"), { className: "etiket" })));
+// Hareketli modeller: public/modeller içine aynı adla .glb koyarsan ilgili durakta görünür
+const M: Record<string, [string, string]> = {
+  "Dev dinozorlar": ["02_JURA/animals/Brachiosaurus_altithorax", "Brachiosaurus · model: vinish.dev, CC BY 4.0"],
+  "Asteroit çarpması": ["03_KRETASE/animals/Tyrannosaurus_rex", "Tyrannosaurus · model: vinish.dev, CC BY 4.0"],
+};
+const vitrin = new THREE.Scene(), kamM = new THREE.PerspectiveCamera(40, 1, .1, 50); kamM.position.z = 5;
+vitrin.add(new THREE.HemisphereLight(0xdfefff, 0x223044, 2.2));
+const gunes = new THREE.DirectionalLight(0xffffff, 2); gunes.position.set(-3, 4, 6); vitrin.add(gunes);
+const yukleyici = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), modeller: Record<string, any> = {}, podyum = new THREE.Group(); vitrin.add(podyum);
+const modelGetir = (ad: string) => {
+  if (ad in modeller) return modeller[ad];
+  modeller[ad] = null;
+  yukleyici.load(`/modeller/${ad}.glb`, (g) => {
+    const kutu = new THREE.Box3().setFromObject(g.scene), boyut = kutu.getSize(new THREE.Vector3()), o = 1.25 / Math.max(boyut.x, boyut.y, boyut.z);
+    g.scene.scale.setScalar(o); g.scene.position.copy(kutu.getCenter(new THREE.Vector3())).multiplyScalar(-o);
+    const grup = new THREE.Group().add(g.scene), karistir = new THREE.AnimationMixer(g.scene);
+    const klip = g.animations.find((a) => /walk|run|gallop/i.test(a.name)) || g.animations[0];
+    if (klip) karistir.clipAction(klip).play();
+    grup.visible = false; podyum.add(grup); modeller[ad] = { grup, karistir };
+  });
+  return null;
+};
+const modelAd = document.getElementById("model-ad")!;
+const zaman = document.getElementById("zaman") as HTMLInputElement, yol = document.getElementById("yol")!, oynat = document.getElementById("oynat")!;
+let s = 0, oynuyor = false, once = 0, donus = 0, egim = 0, sur: { x: number; y: number } | null = null, bekle = 0;
+const boy = () => { cizer.setSize(innerWidth, innerHeight, false); kam.aspect = innerWidth / innerHeight; kam.updateProjectionMatrix(); };
+addEventListener("resize", boy); boy();
+const git = (i: number, yumusak = false) => scrollTo({ top: i * innerHeight, behavior: yumusak ? "smooth" : "instant" });
+zaman.oninput = () => git(+zaman.value);
+oynat.onclick = () => { oynuyor = !oynuyor; oynat.textContent = oynuyor ? "❚❚ Durdur" : "▶ Oynat"; };
+["wheel", "touchstart"].forEach((o) => addEventListener(o, () => { if (oynuyor) oynat.click(); }, { passive: true }));
+
+cizer.setAnimationLoop((ms) => {
+  const dt = Math.min(.05, (ms - once) / 1000); once = ms;
+  if (oynuyor) { git(Math.min(D.length - 1, scrollY / innerHeight + dt / 4)); if (scrollY / innerHeight >= D.length - 1.01) oynat.click(); }
+  if (scrollY > yol.offsetHeight) return;
+  const hedef = Math.min(D.length - 1, scrollY / innerHeight);
+  s += (hedef - s) * (az ? 1 : .08); zaman.value = String(hedef);
+  const i = Math.floor(s), j = Math.min(i + 1, D.length - 1), f = s - i;
+  const ara = (n: number) => D[i][n] + (D[j][n] - D[i][n]) * f, ma = ara(0);
+  u.t.value = az ? 0 : ms / 1000; u.lav.value = ara(6); u.su.value = ara(7); u.yesil.value = ara(8); u.buz.value = ara(9);
+  u.bugun.value = THREE.MathUtils.smoothstep(-ma, -64, -52);
+  const gi = geo(i), gj = geo(j), kat = (n: string) => (gi[n] || 0) + ((gj[n] || 0) - (gi[n] || 0)) * f;
+  for (const n of ["tet", "deniz", "yuk", "tuz", "buzul"] as const) u[n].value = kat(n);
+  let a = 0; while (a < 3 && ma < T[a + 1]) a++;
+  const o = THREE.MathUtils.clamp((T[a] - ma) / (T[a] - T[a + 1]), 0, 1);
+  K.forEach((l, n) => { const v = yon(l[1 + a * 2], l[2 + a * 2]).lerp(yon(l[3 + a * 2], l[4 + a * 2]), o).normalize(); u.k.value[n].set(v.x, v.y, v.z, THREE.MathUtils.degToRad(l[0]) * Math.min(1, u.su.value)); });
+  const genis = innerWidth > 800;
+  const [e1, b1] = odak(i), [e2, b2] = odak(j), fark = ((b2 - b1 + 540) % 360) - 180, rad = THREE.MathUtils.degToRad;
+  dunya.rotation.set(rad(e1 + (e2 - e1) * f), -Math.PI / 2 - rad(b1 + fark * f) + (az ? 0 : Math.sin(ms / 9000) * .06), 0);
+  // bugün: 7 kıtanın hepsi görünsün diye Dünya kendi ekseninde döner
+  if (geo(Math.round(s)).don) { if (!sur && !az && ms > bekle) donus += dt * .25; }
+  else { donus = Math.atan2(Math.sin(donus), Math.cos(donus)) * .9; egim *= .9; sur = null; }
+  dunya.rotation.y += donus; dunya.rotation.x += egim;
+  dunya.position.set(0, genis ? 0 : 2.1, 0); bulut.position.copy(dunya.position);
+  const zi = gi.z || 9, zj = gj.z || 9;
+  kam.position.z = zi + (zj - zi) * f + (genis ? 0 : 4) - Math.sin(f * Math.PI) * .5;
+  if (genis) {
+    kam.position.z = Math.max(kam.position.z, innerHeight / (0.364 * innerWidth * 0.21));
+    document.documentElement.style.setProperty("--kure", `${Math.round(innerHeight / (0.364 * kam.position.z))}px`);
+  }
+  yildiz.rotation.y = s * .06;
+  // Kretase sonunda tek büyük çarpma (Chicxulub); Hadeen’de art arda küçük çarpmalar
+  const buyukMu = D[Math.round(s)][2] === "Asteroit çarpması", adet = az ? 0 : buyukMu ? 1 : s < .8 ? 4 : 0;
+  const saniye = (window as any).__t ?? ms / 1000;
+  let sarsinti = 0;
+  for (let n = 0; n < 4; n++) {
+    const sure = buyukMu ? 7 : 4.2 + n * .7, x = saniye / sure + n * .29, k = Math.floor(x);
+    if (n >= adet) { hedefler[n] = null; tur[n] = -1; }
+    else if (tur[n] !== k || !hedefler[n]) {
+      tur[n] = k;
+      // nokta o anda kameraya bakan yüzde seçilir, sonra Dünya ile birlikte döner
+      const bakan = new THREE.Vector3(buyukMu ? .42 : (Math.random() - .5) * 1.3, buyukMu ? -.05 : (Math.random() - .5) * 1.2, .8).normalize();
+      hedefler[n] = bakan.applyQuaternion(dunya.quaternion.clone().invert());
+    }
+    const siddet = carpma(n, hedefler[n], x - k, buyukMu ? 2.1 : .8);
+    if (buyukMu && n === 0) sarsinti = siddet;
+  }
+  kam.position.x = Math.sin(saniye * 61) * .05 * sarsinti; kam.position.y = Math.cos(saniye * 47) * .05 * sarsinti;
+  sirala(Math.round(hedef));
+  u.kriz.value += ((tum[Math.round(s)].dataset.yok !== undefined ? 1 : 0) - u.kriz.value) * .04;
+  const n = Math.round(s), yakin = 1 - Math.min(1, Math.abs(s - n) * 3);
+  dunya.updateMatrixWorld(); kam.updateMatrixWorld();
+  etiketler.forEach((el, k) => {
+    const e = geo(n).et?.[k];
+    if (!e) return void (el.style.opacity = "0");
+    const yer = e.length > 2 ? yon(e[1], e[2]) : new THREE.Vector3().copy(u.k.value[e[1]] as any);
+    const v = yer.applyQuaternion(dunya.quaternion), on = v.z > .25;
+    v.multiplyScalar(2.08).add(dunya.position).project(kam);
+    el.textContent = e[0]; el.classList.toggle("su", !!e[3]); el.style.opacity = String(on ? yakin : 0);
+    el.style.left = `${(v.x + 1) * 50}%`; el.style.top = `${(1 - v.y) * 50}%`;
+  });
+  const m = M[D[n][2]], secili = m ? modelGetir(m[0]) : null;
+  podyum.children.forEach((c) => (c.visible = c === secili?.grup));
+  modelAd.textContent = secili && genis ? m![1] : "";
+  podyum.visible = genis;
+  if (secili) {
+    secili.karistir.update(az ? 0 : dt);
+    secili.grup.position.set(.1, -1.0, 0); secili.grup.rotation.y = -1 + (az ? 0 : Math.sin(ms / 4000) * .5);
+    secili.grup.scale.setScalar(yakin * 1.2);
+  }
+  cizer.render(sahne, kam);
+  if (secili && genis) { kamM.aspect = kam.aspect; kamM.updateProjectionMatrix(); cizer.autoClear = false; cizer.clearDepth(); cizer.render(vitrin, kamM); cizer.autoClear = true; }
+});
+
+// ---- Bugünkü Dünya'yı sürükleyerek çevir
+document.querySelectorAll<HTMLElement>("#yol section").forEach((son) => {
+if (!G[son.dataset.baslik!]?.don) return;
+son.classList.add("cevir");
+son.addEventListener("pointerdown", (e) => { if (!(e.target as Element).closest("a, figure, button")) { sur = { x: e.clientX, y: e.clientY }; son.setPointerCapture(e.pointerId); } });
+son.addEventListener("pointermove", (e) => {
+  if (!sur) return;
+  donus += (e.clientX - sur.x) * .008;
+  if (e.pointerType === "mouse") egim = Math.max(-1, Math.min(1, egim + (e.clientY - sur.y) * .006));
+  sur = { x: e.clientX, y: e.clientY };
+});
+["pointerup", "pointercancel"].forEach((o) => son.addEventListener(o, () => { sur = null; bekle = performance.now() + 2500; }));
+});
+
+// ---- Eon, Era, Dönem sıraları: Dönem sırası seçili eona/eraya göre değişir
+const tum = [...document.querySelectorAll<HTMLElement>("#yol section")];
+const siralar = [...document.querySelectorAll<HTMLElement>("#devir nav")];
+let sonSira = -1;
+const KRIZ: Record<string, string> = { Ordovisyen: "Ordovisyen sonu yok oluşu", Devoniyen: "Geç Devoniyen yok oluşu", Permiyen: "En büyük yok oluş", Triyas: "Triyas sonu yok oluşu", Kretase: "Asteroit çarpması", Kuvaterner: "Altıncı yok oluş mu?" };
+const sirala = (n: number) => {
+  if (n === sonSira) return;
+  sonSira = n;
+  const su = tum[n].dataset;
+  (["eon", "era", "donem"] as const).forEach((alan, k) => {
+    const adlar = new Map<string, number>();
+    tum.forEach((b, i) => {
+      const uygun = k === 0 || (k === 1 ? b.dataset.eon === su.eon : b.dataset.era === su.era);
+      const ad = b.dataset[alan]!;
+      if (uygun && ad !== "—" && !adlar.has(ad)) adlar.set(ad, i);
+    });
+    const anahtar = [...adlar.keys()].join();
+    if (siralar[k].dataset.liste !== anahtar) {
+    siralar[k].dataset.liste = anahtar;
+    siralar[k].replaceChildren(...[...adlar].flatMap(([ad, i]) => {
+      const d = document.createElement("button");
+      d.type = "button"; d.textContent = ad; d.onclick = () => git(i);
+      const kriz = k === 2 ? KRIZ[ad] : undefined;
+      if (!kriz) return [d];
+      const y = document.createElement("button");
+      y.type = "button"; y.textContent = "✦"; y.className = "kriz"; y.title = kriz; y.setAttribute("aria-label", "Kitlesel yok oluş: " + kriz);
+      y.onclick = () => git(tum.findIndex((b) => b.dataset.baslik === kriz));
+      return [d, y];
+    }));
+    }
+    siralar[k].querySelectorAll("button:not(.kriz)").forEach((d) => d.setAttribute("aria-current", String(d.textContent === su[alan])));
+    siralar[k].parentElement!.hidden = !adlar.size;
+  });
+};
+
+// ---- Canlı görselleri: önce yaşam canlandırması (restorasyon) aranır, yoksa maddenin ana görseli
+const bolumler = [...document.querySelectorAll<HTMLElement>("#yol section")];
+const kullanilan = new Map<string, string | undefined>();
+const getir = async (img: HTMLImageElement) => {
+  const y = await yerel(img.dataset.wiki!);
+  if (y) { img.src = y[0]; img.closest("figure")!.querySelector("a")!.href = y[1]; return; }
+  // sırayla dört kaynak denenir; ilk açılan görsel kullanılır
+  const madde = img.dataset.wiki!, ad = madde.split("_")[0].toLowerCase();
+  const kaynak = (baslik: string) => "https://commons.wikimedia.org/wiki/" + encodeURIComponent(baslik);
+  const yollar: (() => Promise<[string, string?] | undefined>)[] = [
+    async () => {
+      const l = await al(`https://en.wikipedia.org/api/rest_v1/page/media-list/${madde}`);
+      const uygun = l.items.filter((r: any) => r.type === "image" && r.srcset && !/skelet|skull|head|portrait|tooth|teeth|size|scale|map|clado|chart|\.svg/i.test(r.title) && (kullanilan.get(r.title) ?? madde) === madde);
+      const x = uygun.find((r: any) => r.title.toLowerCase().includes(ad) && /restoration|reconstruction|life|_BW|_NT/i.test(r.title))
+        || uygun.find((r: any) => r.leadImage) || uygun.find((r: any) => r.title.toLowerCase().includes(ad)) || uygun[0];
+      if (!x) return;
+      kullanilan.set(x.title, madde);
+      return ["https:" + x.srcset[0].src, kaynak(x.title)];
+    },
+    async () => [(await al(`https://en.wikipedia.org/api/rest_v1/page/summary/${madde}`)).thumbnail.source],
+    async () => [(Object.values((await al(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=${madde}`)).query.pages)[0] as any).thumbnail.source],
+    async () => {
+      const j = await al(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=500&gsrsearch=${encodeURIComponent(madde.replace(/_/g, " "))}`);
+      const x: any = Object.values(j.query.pages).find((r: any) => /\.(jpe?g|png)$/i.test(r.title) && !kullanilan.has(r.title));
+      return [x.imageinfo[0].thumburl, kaynak(x.title)];
+    },
+  ];
+  for (const yol of yollar) {
+    try {
+      const sonuc = await yol();
+      if (!sonuc) continue;
+      await new Promise((tamam, hata) => { const d = new Image(); d.onload = tamam; d.onerror = hata; d.src = sonuc[0]; });
+      img.src = sonuc[0];
+      if (sonuc[1]) img.closest("figure")!.querySelector("a")!.href = sonuc[1];
+      return;
+    } catch { /* sıradaki kaynağa geç */ }
+  }
+  img.closest("figure")!.classList.add("yok");
+};
+// çok istekte Vikipedi geçici olarak reddedebilir: bekleyip yeniden dene
+const al = async (url: string, hak = 2): Promise<any> => {
+  const y = await fetch(url);
+  if (y.status === 429 && hak) { await new Promise((r) => setTimeout(r, 1500)); return al(url, hak - 1); }
+  if (!y.ok) throw new Error(String(y.status));
+  return y.json();
+};
+const gozcu = new IntersectionObserver((l) => l.forEach((e) => e.target.classList.toggle("gor", e.isIntersecting)), { threshold: .4 });
+const onYukle = new IntersectionObserver((l) => l.forEach((e) => {
+  if (!e.isIntersecting) return;
+  onYukle.unobserve(e.target); e.target.querySelectorAll<HTMLImageElement>("img[data-wiki]").forEach(getir);
+}), { rootMargin: "150% 0px" });
+bolumler.forEach((b) => { gozcu.observe(b); onYukle.observe(b); });
+
+// ---- Ortam parçacıkları: su kabarcığı, spor, kor, kar
+const tuval = document.getElementById("ortam") as HTMLCanvasElement, c = tuval.getContext("2d")!;
+const tanecik = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 3, h: .3 + Math.random() }));
+const TUR: Record<string, [string, number, number]> = { su: ["#8fe6ff", -1, 0], spor: ["#b9f08f", .25, 1], kor: ["#ff9a3c", -2, .6], kar: ["#ffffff", 1.2, .5] };
+const ciz = (ms: number) => {
+  const g = (tuval.width = innerWidth), y = (tuval.height = innerHeight);
+  const b = bolumler[Math.round(scrollY / innerHeight)];
+  if (!b) return;
+  const [renk, hiz, salinim] = TUR[b.dataset.ortam!];
+  c.strokeStyle = c.fillStyle = renk; c.globalAlpha = .45;
+  tanecik.forEach((p, i) => {
+    const py = (((p.y + (ms / 14000) * hiz * p.h) % 1) + 1) % 1;
+    c.beginPath(); c.arc(p.x * g + Math.sin(ms / 1200 + i) * 30 * salinim, py * y, p.r, 0, 7);
+    b.dataset.ortam === "su" ? c.stroke() : c.fill();
+  });
+};
+if (!az) { const don = (ms: number) => { ciz(ms); requestAnimationFrame(don); }; requestAnimationFrame(don); }
+
+</script>
+<style is:global>
+  body { margin: 0; background: #04060d; color: #e6ebf5; font: 16px/1.55 Inter, system-ui, sans-serif; }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 400; }
+  #uzay { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .geri { position: fixed; top: 16px; left: 16px; z-index: 3; color: #e6ebf5; }
+  #yol { position: relative; z-index: 1; } #ortam { position: fixed; inset: 0; pointer-events: none; }
+  #yol section { height: 100vh; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 4vw 200px; overflow: hidden; }
+  #yol article { max-width: 360px; }
+  .canlilar { width: 30vw; max-width: 460px; display: flex; flex-direction: column; gap: 14px; perspective: 900px; }
+  .canlilar figure { position: relative; margin: 0; opacity: 0; transform: translateX(120px) rotateY(-35deg); transition: opacity .7s, transform .9s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--i) * .15s); }
+  .canlilar figure:nth-child(even) { margin-right: 40px; }
+  .gor .canlilar figure { opacity: 1; transform: none; }
+  .canlilar figure > div { height: min(24vh, 230px); overflow: hidden; border-radius: 14px; border: 1px solid #3fd0c977; background: radial-gradient(circle, #24406a, #0a0f1c); box-shadow: 0 18px 50px #000a; animation: suzul 7s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s); }
+  .canlilar img { width: 100%; height: 100%; object-fit: cover; color: transparent; animation: yaklas 14s ease-in-out infinite alternate; }
+  .canlilar figcaption { position: absolute; left: 12px; bottom: 6px; display: flex; gap: 10px; align-items: baseline; text-shadow: 0 1px 6px #000, 0 0 3px #000; }
+  .canlilar figcaption a { color: #9fe9e4; font-size: 12px; padding: 8px 4px; }
+  .canlilar figure.yok img { display: none; }
+  @keyframes suzul { 50% { transform: translateY(-9px) rotate(.6deg); } }
+  @keyframes yaklas { from { transform: scale(1); } to { transform: scale(1.16) translate(-3%, -2%); } }
+  @media (prefers-reduced-motion: reduce) { .canlilar * { animation: none !important; } .canlilar figure { transition: none; } }
+  .yil { margin: 0; font: 400 clamp(26px, 4vw, 48px) Fraunces, serif; color: #3fd0c9; }
+  h2 { margin: 4px 0; font-size: clamp(24px, 3vw, 36px); }
+  dl { font-size: 14px; border-top: 1px solid #2e3a52; } dt { color: #a7b1c8; margin-top: 8px; } dd { margin: 0; }
+  dd i { display: block; height: 6px; background: linear-gradient(90deg, #5ee0a0, #a78bfa); }
+  #serit { position: fixed; z-index: 2; bottom: 0; left: 0; right: 0; display: flex; gap: 12px; padding: 14px 16px; background: #04060dcc; }
+  .basamak { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 6px 0; padding: 0; }
+  .basamak li { padding: 3px 10px; border: 1px solid #2e3a52; border-radius: 6px; font-size: 14px; font-weight: 600; background: #0a0f1ccc; }
+  .basamak small { display: block; font-size: 10px; font-weight: 400; color: #3fd0c9; }
+  .soy { font-size: 12px; border-top: 1px solid #2e3a52; padding-top: 6px; } .satir { display: grid; grid-template-columns: 118px 1fr; gap: 8px; align-items: center; color: #a7b1c8; }
+  .satir i { position: relative; height: 8px; background: #ffffff0d; } .satir em { position: absolute; top: 0; bottom: 0; background: #52648c; } .satir em.kuzen { background: repeating-linear-gradient(90deg, #a78bfa 0 3px, transparent 3px 5px); }
+  .satir.on { color: #fff; font-weight: 700; } .satir.on em { background: #3fd0c9; }
+  .sira { display: flex; gap: 8px; align-items: center; width: 100%; } .sira[hidden] { display: none; } .sira span { width: 52px; font-size: 12px; color: #3fd0c9; }
+  .sira nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; } #devir .sira button { min-height: 36px; padding: 0 10px; white-space: nowrap; border-color: #2e3a52; }
+  #devir .sira button[aria-current="true"] { background: #3fd0c9; border-color: #3fd0c9; color: #04060d; font-weight: 700; }
+  .cevir { touch-action: pan-y; cursor: grab; user-select: none; }
+  /* kısa ekranlarda metin ve çizelge sığsın */
+  #yol section { padding-top: 58px; padding-bottom: 176px; }
+  #yol article { font-size: clamp(12px, 1.9vh, 16px); line-height: 1.4; } #yol article p { margin: 4px 0; }
+  #yol .yil { font-size: clamp(22px, 4.6vh, 42px); } #yol h2 { font-size: clamp(19px, 3.6vh, 32px); margin: 2px 0; }
+  #yol .basamak { margin: 2px 0; gap: 4px; } .basamak li { padding: 1px 8px; font-size: 12px; } .basamak small { display: inline; margin-right: 4px; }
+  #yol dl { margin: 4px 0 0; font-size: inherit; } #yol dt { margin-top: 3px; }
+  .soy { line-height: 1.25; margin-top: 4px; padding-top: 4px; font-size: 11px; }
+  #yol .canlilar figure > div { height: min(17vh, 230px); }
+  #serit { padding: 6px 12px; gap: 6px 10px; } #devir .sira button { min-height: 32px; font-size: 12px; } #oynat { min-height: 36px; }
+  @media (max-width: 800px) { #yol section { padding-bottom: 180px; } #yol article { max-height: 46vh; overflow-y: auto; } #yol .canlilar figure > div { height: 13vh; } #yol .cevir .canlilar { display: none; } }
+  #yol article { max-height: calc(100vh - 230px); overflow-y: auto; max-width: 390px; padding: 16px 20px; border: 1px solid #ffffff17; border-radius: 20px; background: linear-gradient(150deg, #101b38d9, #060a16b3); backdrop-filter: blur(12px); box-shadow: 0 24px 60px #0008; transition: border-color .6s, box-shadow .6s; }
+  #yol article > * { opacity: 0; transform: translateY(18px); filter: blur(6px); transition: opacity .7s, transform .8s cubic-bezier(.2,.8,.2,1), filter .7s; }
+  #yol .gor article > * { opacity: 1; transform: none; filter: none; }
+  #yol .gor article > :nth-child(2) { transition-delay: .08s; } #yol .gor article > :nth-child(3) { transition-delay: .16s; } #yol .gor article > :nth-child(n+4) { transition-delay: .26s; }
+  #yol .yil { background: linear-gradient(90deg, #5ee0c8, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #yol .basamak { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  #yol .basamak li { border: 0; border-radius: 99px; padding: 3px 11px; background: #3fd0c91f; }
+  #yol .basamak li:nth-child(2) { background: #a78bfa2b; } #yol .basamak li:nth-child(3) { background: #5ee0a024; } #yol .basamak li:nth-child(4) { background: #e7c46a24; }
+  #yol .basamak li + li::before { content: "›"; margin-right: 6px; color: #a7b1c8; }
+  #yol section[data-yok] article { border-color: #ff4d5e77; box-shadow: 0 0 70px #ff2d4533; }
+  #yol section[data-yok] .yil { background-image: linear-gradient(90deg, #ff6b6b, #ffb36b); }
+  .olum { margin: 6px 0; } .olum b { font: 400 clamp(30px, 7vh, 58px) Fraunces, serif; color: #ff6b6b; margin-right: 10px; } .olum.simdi b { color: #ffb347; } .olum small { display: block; color: #a7b1c8; }
+  .izgara { display: grid; grid-template-columns: repeat(25, 1fr); gap: 2px; margin: 4px 0 6px; }
+  .izgara i { aspect-ratio: 1; border-radius: 2px; background: #5ee0c8; transition: background .5s, transform .5s; }
+  .gor .izgara i.kayip { background: #7a2632; transform: scale(.65); transition-delay: calc(.6s + var(--n) * 16ms); } .gor .simdi .izgara i.kayip { background: #ffb347; transform: none; }
+  .ek { font-size: .92em; color: #c3cbdd; }
+  #serit { background: linear-gradient(transparent, #04060df2 24%); }
+  #devir .sira button { border-radius: 99px; border-color: transparent; background: #ffffff0d; transition: background .45s, color .45s, transform .2s; }
+  #devir .sira button:hover { transform: translateY(-2px); background: #ffffff1f; }
+  #devir .sira button[aria-current="true"] { background: linear-gradient(90deg, #3fd0c9, #7fd8e8); }
+  #devir .sira button.kriz { color: #ff6b6b; background: #ff4d5e24; min-width: 32px; padding: 0; }
+  @media (prefers-reduced-motion: reduce) { #yol article > *, .izgara i { transition: none !important; filter: none; } }
+  .sahneler { position: fixed; top: 16px; right: 16px; z-index: 3; color: #04060d; background: #3fd0c9; padding: 8px 14px; border-radius: 99px; font-weight: 600; text-decoration: none; }
+  #agac-kapi { position: relative; z-index: 4; padding: 80px 16px 260px; text-align: center; background: #0a0f1c; } #agac-kapi a { display: inline-block; padding: 12px 24px; border-radius: 99px; background: #3fd0c9; color: #04060d; font-weight: 600; text-decoration: none; }
+  .etiket { position: fixed; z-index: 1; pointer-events: none; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
+  #etiketler .etiket { transform: translate(-50%, -50%); padding: 2px 8px; border: 1px solid #ffffff99; border-radius: 4px; background: #04060daa; transition: opacity .3s; }
+  #model-ad { bottom: 200px; left: 0; right: 0; text-align: center; }
+  #serit { flex-wrap: wrap; } #devir { display: grid; gap: 4px; width: 100%; }
+  #serit input { flex: 1; accent-color: #3fd0c9; }
+  button { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid #3fd0c9; background: none; color: #e6ebf5; }
+  .not { font-size: 13px; color: #a7b1c8; }
+  @media (max-width: 800px) { #yol section { flex-direction: column-reverse; justify-content: flex-start; gap: 8px; padding: 0 12px 200px; }
+    .canlilar { width: 100%; max-width: none; flex-direction: row; overflow-x: auto; } .canlilar figure { flex: 0 0 62%; } .canlilar figure > div { height: 17vh; animation: none; } #yol article { padding: 12px; background: #04060dd9; font-size: 14px; } dl { font-size: 13px; } }
+</style>
+  <Surgu />
+  <Ortak />
+</body>
+</html>

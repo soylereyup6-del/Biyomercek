@@ -1,0 +1,133 @@
+---
+import Ortak from "../components/Ortak.astro";
+import Surgu from "../components/Surgu.astro";
+import Atmosfer from "../components/Atmosfer.astro";
+import "../styles/genel.css";
+import { siteAdi } from "../data/site";
+import Menu from "../components/Menu.astro";
+import Giris from "../components/Giris.astro";
+import Mikroskop from "../components/Mikroskop.astro";
+import BitkiHucresi from "../components/BitkiHucresi.astro";
+import UcBoyut from "../components/UcBoyut.astro";
+import HayvanHucresi from "../components/HayvanHucresi.astro";
+import Farklar from "../components/Farklar.astro";
+import Molekuller from "../components/Molekuller.astro";
+import Bolunme from "../components/Bolunme.astro";
+import Fotosentez from "../components/Fotosentez.astro";
+import Laboratuvarlar from "../components/Laboratuvarlar.astro";
+import Konular from "../components/Konular.astro";
+import Sozluk from "../components/Sozluk.astro";
+import Hakkinda from "../components/Hakkinda.astro";
+import "../styles/anasayfa.css";
+import Olcekler from "../components/Olcekler.astro";
+import Alanlar from "../components/Alanlar.astro";
+import Vitrin from "../components/Vitrin.astro";
+import Canlilar from "../components/Canlilar.astro";
+import Mikro from "../components/Mikro.astro";
+import Zaman from "../components/Zaman.astro";
+import GununKesfi from "../components/GununKesfi.astro";
+import Karsilastirma from "../components/Karsilastirma.astro";
+import Harita from "../components/Harita.astro";
+import Devam from "../components/Devam.astro";
+import AltBilgi from "../components/AltBilgi.astro";
+import EvrimKapisi from "../components/EvrimKapisi.astro";
+---
+
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteAdi}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="BiyoMercek: mikroskoptan evrim ağacına, biyolojiyi görerek ve deneyerek keşfet." />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script is:inline>
+      try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}
+    </script>
+  </head>
+  <body>
+    <Atmosfer />
+    <Menu />
+    <div id="alt-menu">
+      <a href="#hucre">Bitki</a>
+      <a href="#hayvan">Hayvan</a>
+      <a href="#uc">3D</a>
+      <a href="#fark">Farklar</a>
+      <span id="sayac"></span>
+    </div>
+
+    <Giris />
+    <EvrimKapisi />
+    <Olcekler />
+    <Alanlar />
+    <Vitrin />
+    <Canlilar />
+    <Mikro />
+    <Zaman />
+    <GununKesfi />
+    <Karsilastirma />
+    <Harita />
+    <Devam />
+
+    <Mikroskop />
+
+    <BitkiHucresi />
+
+    <UcBoyut />
+
+    <HayvanHucresi />
+
+    <Farklar />
+
+    <Molekuller />
+
+    <Bolunme />
+
+    <Fotosentez />
+
+    <Laboratuvarlar />
+    <Konular />
+    <Sozluk />
+    <Hakkinda />
+    <script is:inline>
+      document.getElementById("tema").addEventListener("click", () => {
+        const kok = document.documentElement;
+        const acik = kok.dataset.tema !== "acik";
+        kok.dataset.tema = acik ? "acik" : "koyu";
+        try { localStorage.setItem("tema", kok.dataset.tema); } catch {}
+      });
+    </script>
+    <AltBilgi />
+    <script>
+      import "../scripts/anasayfa";
+    </script>
+    <Surgu />
+  <Ortak />
+</body>
+</html>
+
+<script>
+  import "../scripts/hucre-secimi";
+</script>
+<script>
+  import "../scripts/uc-boyut";
+</script>
+<script>
+  import "../scripts/organel-ayrinti";
+</script>
+<script>
+  import "../scripts/menu-ve-molekuller";
+</script>
+<script>
+  import "../scripts/bolunme";
+</script>
+<script>
+  import "../scripts/mikroskop";
+</script>
+<script>
+  import "../scripts/fotosentez";
+</script>
+
+<style>
+  @import "../styles/temel.css";
+</style>

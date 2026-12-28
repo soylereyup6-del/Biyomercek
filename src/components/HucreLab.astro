@@ -1,0 +1,84 @@
+<section id="hucrelab">
+  <h2>Hücre</h2>
+  <p class="giris">Canlılığın temel birimini üç örnek üzerinden incele.</p>
+  <div id="lab-tur">
+    <fieldset><legend>Ökaryot</legend>
+      <button type="button" data-tur="hayvan" aria-pressed="true"><svg viewBox="0 0 48 36" aria-hidden="true"><path d="M8 8C16 0 38 3 43 13S38 34 24 33 2 29 4 19s0-7 4-11Z"/><circle cx="23" cy="18" r="7"/><circle cx="25" cy="17" r="2"/></svg><span><b>Hayvan hücresi</b><i>Duvarsız, esnek</i></span></button>
+      <button type="button" data-tur="bitki" aria-pressed="false"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="3" y="3" width="42" height="30" rx="6"/><rect x="7" y="7" width="34" height="22" rx="4"/><ellipse cx="22" cy="18" rx="10" ry="7"/><circle cx="36" cy="13" r="3"/><ellipse cx="35" cy="24" rx="4" ry="2"/></svg><span><b>Bitki hücresi</b><i>Duvarlı, fotosentez yapar</i></span></button>
+    </fieldset>
+    <fieldset><legend>Prokaryot</legend>
+      <button type="button" data-tur="bakteri" aria-pressed="false"><svg viewBox="0 0 48 36" aria-hidden="true"><rect x="12" y="9" width="33" height="18" rx="9"/><path d="M12 18c-3-6-4 6-7 0s-2 2-3 2"/><path d="M21 19c3-8 6 6 9-1s4 3 7-1"/></svg><span><b>Bakteri hücresi</b><i>Çekirdeksiz, tek hücreli</i></span></button>
+    </fieldset>
+  </div>
+  <div class="duzen">
+    <div>
+      <div id="lab-sahne"></div>
+      <div id="lab-mod" role="group" aria-label="Hücresel süreçler">
+        <button type="button" data-mod="" aria-pressed="true"><b>Hücrenin tamamı</b><i>Genel görünüm</i></button>
+        <button type="button" data-mod="mito" aria-pressed="false"><b>ATP üretimi</b><i>Mitokondri iç zarı</i></button>
+        <button type="button" data-mod="ribozom" aria-pressed="false"><b>Protein sentezi</b><i>Ribozom</i></button>
+        <button type="button" data-mod="golgi" aria-pressed="false"><b>Paketleme</b><i>Golgi aygıtı</i></button>
+      </div>
+    </div>
+    <aside>
+      <div id="lab-hucre">
+        <h3>Hücrenin yapıları</h3>
+        <ul id="lab-liste"></ul>
+        <div class="arac"><button type="button" id="lab-tumu">Görünümü sıfırla</button><button type="button" id="lab-dur">Hareketi durdur</button></div>
+      </div>
+      <article id="lab-panel" aria-live="polite"></article>
+    </aside>
+  </div>
+  <div class="kiyas"><h3>Üç hücrenin karşılaştırması</h3><div class="kaydir"><table><thead><tr><th>Özellik</th><th>Hayvan</th><th>Bitki</th><th>Bakteri</th></tr></thead><tbody><tr><th>Hücre tipi</th><td>Ökaryot</td><td>Ökaryot</td><td>Prokaryot</td></tr><tr><th>Tipik boyut</th><td>10–30 µm</td><td>10–100 µm</td><td>1–5 µm</td></tr><tr><th>Çekirdek</th><td>Var, çift zarlı</td><td>Var, çift zarlı</td><td>Yok; nükleoid bölgesi</td></tr><tr><th>DNA</th><td>Doğrusal kromozomlar (histonlu) ve mitokondri DNA’sı</td><td>Doğrusal kromozomlar, mitokondri ve kloroplast DNA’sı</td><td>Çoğunlukla tek halkasal kromozom; plazmit olabilir</td></tr><tr><th>Zarlı organeller</th><td>Var</td><td>Var</td><td>Yok</td></tr><tr><th>Ribozom</th><td>80S (mitokondride 70S tipi)</td><td>80S (mitokondri ve kloroplastta 70S tipi)</td><td>70S</td></tr><tr><th>Hücre duvarı</th><td>Yok</td><td>Selüloz</td><td>Çoğunda peptidoglikan</td></tr><tr><th>ATP üretimi</th><td>Sitoplazma ve mitokondri</td><td>Sitoplazma, mitokondri, kloroplast</td><td>Sitoplazma ve hücre zarı</td></tr><tr><th>Fotosentez</th><td>Yok</td><td>Kloroplastta</td><td>Bazılarında (siyanobakteri), tilakoit zarlarında</td></tr><tr><th>Koful</th><td>Küçük, geçici</td><td>Büyük merkezi koful</td><td>Yok</td></tr><tr><th>Sindirim</th><td>Lizozom</td><td>Koful benzer görev üstlenir</td><td>Hücre dışına enzim salabilir</td></tr><tr><th>Sentriyol</th><td>Var</td><td>Çiçekli bitkilerde yok</td><td>Yok</td></tr><tr><th>Protein sentezi</th><td>mRNA çekirdekte yazılır, sitoplazmada okunur</td><td>mRNA çekirdekte yazılır, sitoplazmada okunur</td><td>Yazılma ve okuma eş zamanlı olabilir</td></tr><tr><th>Bölünme</th><td>Mitoz; boğumlanma</td><td>Mitoz; hücre plağı</td><td>İkiye bölünme</td></tr><tr><th>Depo</th><td>Glikojen</td><td>Nişasta</td><td>Glikojen ve başka tanecikler</td></tr></tbody></table></div>
+    <h4>Ortak olanlar</h4><p>Üçünde de hücre zarı, sitoplazma, DNA ve ribozom bulunur; üçü de ATP kullanır ve genetik kodu büyük ölçüde aynı biçimde okur.</p>
+    <h4>Farkların anlamı</h4><p><b>Bölmelenme:</b> Ökaryotlarda zarlı organeller farklı tepkimeleri ayrı ortamlarda yürütür. Bakteride küçük boyut, maddelerin difüzyonla hızla ulaşmasını kolaylaştırır.</p>
+    <p><b>Yaşam biçimi:</b> Bitki ışıkla besin üretir ve duvar ile kofulun sağladığı turgorla dik durur. Hayvan hücresi duvarsız olduğu için şekil değiştirebilir. Bakteri hızlı çoğalır ve plazmitlerle yeni özellikler kazanabilir.</p>
+  </div>
+  <small>Temsili modeller: boyut, sayı, renk ve hızlar gerçek ölçekte değildir; serbest ribozomlar sadelik için gösterilmedi.</small>
+</section>
+
+<script>
+  const sahne = document.getElementById("lab-sahne")!;
+  let kuruldu = false;
+  new ResizeObserver(() => {
+    if (kuruldu || !sahne.clientWidth) return;
+    kuruldu = true;
+    import("../scripts/hucre-lab").then((m) => m.kur(sahne)).catch(() => (sahne.textContent = "Bu cihazda 3D model açılamadı."));
+  }).observe(sahne);
+</script>
+
+<style is:global>
+  #hucrelab { font-family: Inter, system-ui, sans-serif; }
+  #hucrelab h2, #hucrelab h3 { font-family: Fraunces, Georgia, serif; font-weight: 500; }
+  #hucrelab h2 { margin-bottom: 0; font-size: 44px; }
+  #hucrelab .giris { margin-top: 4px; color: var(--soluk); }
+  #hucrelab button { border: 0; background: none; color: var(--metin); font: inherit; cursor: pointer; }
+  #hucrelab i { display: block; font-size: 12px; font-style: italic; color: var(--soluk); }
+  #lab-tur { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 18px 0; }
+  #lab-tur fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--cizgi); }
+  #lab-tur legend { padding-right: 10px; font: italic 15px Fraunces, Georgia, serif; color: var(--soluk); }
+  #lab-tur button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; text-align: left; border-bottom: 3px solid transparent; }
+  #lab-tur svg { width: 56px; height: 42px; fill: none; stroke: var(--soluk); stroke-width: 1.6; }
+  #lab-tur button[aria-pressed="true"] { border-color: #7fb86a; background: var(--yuzey); }
+  #lab-tur button[aria-pressed="true"] svg { stroke: #7fb86a; }
+  #hucrelab .duzen { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  #lab-sahne { height: clamp(380px, 68vh, 660px); border-radius: 6px; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #1d4056, #080d19 74%); color: #e6ebf5; }
+  #lab-mod { display: flex; overflow-x: auto; border-bottom: 1px solid var(--cizgi); }
+  #lab-mod button { flex: 1 0 auto; padding: 12px; text-align: left; border-top: 3px solid transparent; }
+  #lab-mod button[aria-pressed="true"] { border-color: var(--vurgu); }
+  #hucrelab aside h3 { margin: 0 0 8px; }
+  #lab-liste { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; margin: 0; padding: 0; list-style: none; }
+  #lab-liste button { width: 100%; min-height: 40px; padding: 4px 8px; text-align: left; font-size: 14px; border-left: 4px solid var(--renk); }
+  #lab-liste button[aria-pressed="true"] { background: var(--yuzey); font-weight: 600; }
+  #hucrelab .arac button, #lab-panel button { min-height: 40px; margin-right: 14px; padding: 0; color: var(--vurgu); text-decoration: underline; text-underline-offset: 4px; }
+  #lab-panel { margin-top: 12px; border-top: 1px solid var(--cizgi); }
+  #lab-panel dt { margin-top: 12px; font-size: 13px; font-weight: 600; color: var(--vurgu); }
+  #lab-panel dd { margin: 2px 0 0; }
+  #lab-panel li { margin: 8px 0; opacity: .5; cursor: pointer; }
+  #lab-panel li[aria-current="step"] { opacity: 1; font-weight: 600; }
+  @media (max-width: 800px) { #hucrelab .duzen { grid-template-columns: 1fr; } #lab-sahne { height: 54vh; } }
+  #hucrelab .kaydir { overflow-x: auto; }
+  #hucrelab table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 14px; }
+  #hucrelab th, #hucrelab td { padding: 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--cizgi); }
+  #hucrelab thead th { color: var(--vurgu); }
+</style>

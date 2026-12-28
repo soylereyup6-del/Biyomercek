@@ -1,0 +1,34 @@
+---
+import { hayvan } from "../data/site";
+---
+    <section id="hayvan" class="kesif">
+      <h2>Hayvan hücresinin içinde</h2>
+      <p>Bir organele dokun ve yaklaş.</p>
+      <div class="secim">
+        {hayvan.map((o) => (
+          <button data-organel={o.id} data-x={o.x} data-y={o.y} data-s={o.s} data-ad={o.ad} data-bilgi={o.bilgi}>{o.ad}</button>
+        ))}
+      </div>
+      <svg viewBox="0 0 600 420" role="img" aria-label="Basitleştirilmiş hayvan hücresi modeli">
+        <g class="sahne">
+          <g class="organel" data-id="zar"><ellipse class="cizgi" cx="300" cy="210" rx="275" ry="190" fill="#fbe3d6" stroke="#b8441a" stroke-width="7" /></g>
+          <g class="organel" data-id="cekirdek"><circle cx="300" cy="210" r="70" fill="#a98bd6" stroke="#5b32c2" stroke-width="4" /><circle cx="318" cy="195" r="20" fill="#5b32c2" /><text class="cik" x="245" y="270">mRNA</text></g>
+          <g class="organel" data-id="mitokondri"><ellipse cx="150" cy="140" rx="48" ry="26" fill="#f0a35e" stroke="#b8441a" stroke-width="4" /><path d="M112 140l11-13 11 24 13-26 13 26 11-24 11 15" fill="none" stroke="#b8441a" stroke-width="4" /><text class="cik" x="135" y="125">ATP</text></g>
+          <g class="organel" data-id="lizozom"><circle class="nabiz" cx="450" cy="135" r="28" fill="#7fbf7f" stroke="#256b29" stroke-width="4" /></g>
+          <g class="organel" data-id="sentrozom"><rect x="405" y="212" width="14" height="36" fill="#16301f" /><rect x="422" y="223" width="34" height="14" fill="#16301f" /></g>
+          <g class="organel" data-id="er" transform="translate(230 95)"><path d="M-55-15q25-15 55 0t55 0M-55 3q25-15 55 0t55 0M-55 21q25-15 55 0t55 0" fill="none" stroke="#4b8fb0" stroke-width="8" /></g>
+          <g class="organel" data-id="golgi" transform="translate(160 290)"><path d="M-40-18q40 14 80 0M-46-3q46 16 92 0M-40 13q40 14 80 0" fill="none" stroke="#b0174f" stroke-width="8" stroke-linecap="round" /><circle class="nabiz" cx="50" cy="16" r="8" fill="#b0174f" /></g>
+          <g class="organel" data-id="ribozom" transform="translate(300 345)"><rect x="-35" y="-18" width="70" height="36" fill="transparent" /><circle class="nabiz" cx="-22" cy="-6" r="6" fill="#5b32c2" /><circle class="nabiz" cx="-4" cy="8" r="6" fill="#5b32c2" /><circle class="nabiz" cx="14" cy="-8" r="6" fill="#5b32c2" /><circle class="nabiz" cx="26" cy="7" r="6" fill="#5b32c2" /></g>
+        </g>
+      </svg>
+      <article aria-live="polite">
+        <h3 class="o-ad">Hücreyi keşfet</h3>
+        <p class="o-bilgi">Düğmelerden veya çizimden bir organel seç.</p>
+        <div class="detay"></div>
+        <small>Basitleştirilmiş modeldir; boyutlar ölçekli değildir.</small>
+      </article>
+    </section>
+
+<style>
+  @import "../styles/temel.css";
+</style>

@@ -1,0 +1,100 @@
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0 auto;
+    max-width: 1100px;
+    padding: 24px;
+    background: var(--zemin);
+    color: var(--metin);
+    font-family: system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  nav a { margin-left: 16px; }
+  a { color: var(--vurgu); }
+  h1, h2, h3 { font-family: Georgia, serif; line-height: 1.2; }
+  h1 { color: var(--vurgu); font-size: clamp(40px, 9vw, 72px); margin: 0; }
+  header { padding: 100px 0; }
+  .dugme {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 30px;
+    background: var(--vurgu);
+    color: var(--vurgu-metin);
+    text-decoration: none;
+  }
+  section { padding: 40px 0; }
+  .duzen { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .mercek {
+    width: min(100%, 460px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 14px solid var(--cizgi);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #e8f3cf;
+  }
+  #lam {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    transition: transform 0.8s ease;
+  }
+  .hucre {
+    position: relative;
+    border: 3px solid #5f8f3a;
+    border-radius: 8px;
+    background: #cfe8a8;
+  }
+  .hucre span {
+    position: absolute;
+    width: 11%;
+    height: 14%;
+    border-radius: 50%;
+    background: #3f7d20;
+    animation: akis 7s ease-in-out infinite alternate;
+  }
+  @keyframes akis { to { transform: translate(60%, 40%); } }
+  .panel { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: 12px; }
+  .objektifler { display: flex; gap: 8px; }
+  button {
+    flex: 1;
+    min-height: 48px;
+    border: 2px solid var(--vurgu);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--vurgu);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button[aria-pressed="true"] { background: var(--vurgu); color: var(--vurgu-metin); }
+  input { accent-color: var(--vurgu); height: 40px; }
+  .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  article { background: var(--yuzey); border-radius: 16px; padding: 20px; }
+  small { color: var(--vurgu2); }
+  .secim { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .secim button { flex: none; padding: 0 16px; }
+  svg { width: 100%; background: var(--sahne); border-radius: 24px; overflow: hidden; }
+  .sahne { transform-origin: 0 0; transition: transform 0.9s ease; }
+  .organel { cursor: pointer; }
+  text { font-size: 16px; font-weight: bold; fill: #16301f; opacity: 0; }
+  .aktif .gir { animation: gir 2.5s linear infinite; }
+  .aktif .cik { animation: cik 2.5s linear infinite; }
+  .aktif .nabiz { animation: nabiz 2.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .aktif .cizgi { stroke-dasharray: 24 8; animation: don 2s linear infinite; }
+  @keyframes gir { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(40px, 25px); opacity: 0; } }
+  @keyframes cik { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(30px, -30px); opacity: 0; } }
+  @keyframes nabiz { 50% { transform: scale(1.08); } }
+  @keyframes don { to { stroke-dashoffset: -64; } }
+  #sahne3d { height: 460px; border-radius: 24px; overflow: hidden; background: var(--sahne); }
+  table { width: 100%; border-collapse: collapse; background: var(--yuzey); }
+  th, td { border: 1px solid var(--cizgi); padding: 8px; text-align: left; }
+  @media (prefers-reduced-motion: reduce) {
+    .sahne { transition: none; }
+    .aktif .gir, .aktif .cik { animation: none; opacity: 1; }
+    .aktif .nabiz, .aktif .cizgi { animation: none; }
+    html { scroll-behavior: auto; }
+    #lam { transition: none; }
+    .hucre span { animation: none; }
+  }

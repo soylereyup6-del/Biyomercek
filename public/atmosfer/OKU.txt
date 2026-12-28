@@ -1,0 +1,13 @@
+Kendi fotoğraf ya da videonu bu klasöre aşağıdaki adlarla koy; site otomatik onu kullanır.
+Video (.mp4, 10-20 sn döngü, 1920x1080, en fazla ~8 MB) fotoğraftan önceliklidir.
+Ücretsiz kaynaklar: pexels.com/videos, pixabay.com/videos (lisans sayfasını kontrol et).
+
+Dosya adı     Bölüm                      Arama sözcükleri
+ana.mp4       Ana sayfa girişi           forest sun rays mist
+hucre.mp4     Hücre, mikroskop           cells under microscope
+molekul.mp4   Moleküller, bölünme        abstract dna molecules
+bitki.mp4     Bitki ve fotosentez        leaf veins macro
+sualti.mp4    Canlılar                   coral reef underwater
+kanopi.mp4    Konular, keşif haritası    rainforest aerial
+orman.mp4     Ölçekler, sözlük           forest morning fog
+evrim.mp4     Evrim, soy ağacı           canyon rock layers

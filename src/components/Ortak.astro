@@ -1,0 +1,86 @@
+---
+// Bütün sayfalarda: site içi arama (Ctrl+K ya da /), klavyeyle gezinme, yukarı dön, sayfa geçişi
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { SOZLUK } from "../data/sozluk";
+const oku = (y: string) => { try { return readFileSync(join(process.cwd(), "src", y), "utf-8"); } catch { return ""; } };
+const sayfalar = [["Ana sayfa","/#ana"],["Biyoloji alanları","/#alanlar"],["Sanal mikroskop","/#mikroskop"],["Hücre: bitki ve hayvan","/#hucre"],["Moleküller: replikasyon, transkripsiyon, translasyon","/#dna"],["Hücre bölünmesi: mitoz ve mayoz","/#bolunme"],["Fotosentez","/#anatomi"],["Sözlük","/#sozluk"],["Evrim: zaman makinesi","/evrim/"],["Evrim: soy ağacı","/agac/"],["Kıtaların hareketi","/zaman/"],["3D zaman sahneleri","/sahne/"]];
+const duraklar = [...oku("pages/evrim.astro").matchAll(/^\s*\[([\d.]+),\s*"[^"]*",\s*"([^"]+)",\s*"([^"]*)"/gm)].map((m, i) => [m[2], `/evrim/#durak-${i}`, "Zaman", m[3]]);
+const canlilar = [...oku("pages/agac.astro").matchAll(/"([^"]+)":\s*\["([^"]+)",\s*"[^"]*"\]/g)].map((m) => [`${m[2]} · ${m[1]}`, `/agac/#${encodeURIComponent(m[2])}`, "Soy ağacı", ""]);
+const dizin = [...sayfalar.map(([a, u]) => [a, u, "Sayfa", ""]), ...SOZLUK.map(([a, t]) => [a, "/#sozluk", "Terim", t]), ...duraklar, ...canlilar];
+---
+<a class="atla" href="#icerik-basi">İçeriğe geç</a>
+<dialog id="ara-kutu" aria-label="Sitede ara">
+  <input id="ara-giris" type="search" placeholder="Canlı, organel, dönem veya kavram ara…" autocomplete="off" />
+  <ul id="ara-sonuc"></ul>
+  <p>↑ ↓ gez · Enter aç · Esc kapat</p>
+</dialog>
+<button id="yukari" type="button" aria-label="Sayfa başına dön" hidden>↑</button>
+<div id="okuma" aria-hidden="true"></div>
+<script is:inline define:vars={{ dizin }}>window.DIZIN = dizin;</script>
+<script>
+  const DIZIN = (window as any).DIZIN as string[][];
+  const kutu = document.getElementById("ara-kutu") as HTMLDialogElement, giris = document.getElementById("ara-giris") as HTMLInputElement, liste = document.getElementById("ara-sonuc")!;
+  const sade = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  let secili = 0;
+  const isaretle = () => [...liste.querySelectorAll("a")].forEach((a, i) => { a.classList.toggle("on", i === secili); if (i === secili) a.scrollIntoView({ block: "nearest" }); });
+  const ciz = () => {
+    const q = sade(giris.value.trim());
+    const puan = (x: string[]) => (sade(x[0]).startsWith(q) ? 0 : sade(x[0]).includes(q) ? 1 : sade(x[3]).includes(q) ? 2 : 9);
+    const bulunan = (q ? DIZIN.map((x) => [puan(x), x] as const).filter(([p]) => p < 9).sort((a, b) => a[0] - b[0]).map(([, x]) => x) : DIZIN.filter((x) => x[2] === "Sayfa")).slice(0, 30);
+    liste.replaceChildren(...bulunan.map(([ad, url, tur, not]) => {
+      const li = document.createElement("li"), a = document.createElement("a"); a.href = url;
+      a.append(Object.assign(document.createElement("small"), { textContent: tur }), Object.assign(document.createElement("b"), { textContent: ad }), Object.assign(document.createElement("span"), { textContent: not }));
+      a.onclick = () => kutu.close(); li.append(a); return li;
+    }));
+    if (!bulunan.length) liste.innerHTML = "<li class='yok-sonuc'>Sonuç bulunamadı.</li>";
+    secili = 0; isaretle();
+  };
+  const ac = (metin = "") => { giris.value = metin; ciz(); if (!kutu.open) kutu.showModal(); giris.focus(); };
+  giris.addEventListener("input", ciz);
+  giris.addEventListener("keydown", (e) => {
+    const n = liste.querySelectorAll("a").length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); secili = (secili + (e.key === "ArrowDown" ? 1 : n - 1)) % (n || 1); isaretle(); }
+    if (e.key === "Enter") { e.preventDefault(); liste.querySelectorAll("a")[secili]?.click(); }
+  });
+  kutu.addEventListener("click", (e) => e.target === kutu && kutu.close());
+  // eski "Ara" düğmesi ve ana sayfa arama kutusu da bunu açar
+  document.addEventListener("click", (e) => { if ((e.target as Element).closest("#ara-git, [data-ara]")) { e.preventDefault(); e.stopPropagation(); ac(); } }, true);
+  document.addEventListener("submit", (e) => { if ((e.target as Element).id === "arama") { e.preventDefault(); e.stopPropagation(); ac((document.getElementById("hero-ara") as HTMLInputElement).value); } }, true);
+  addEventListener("keydown", (e) => {
+    const yaziyor = (e.target as Element).closest?.("input, textarea, select");
+    if ((e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !yaziyor)) { e.preventDefault(); ac(); return; }
+    // zaman sayfalarında sol/sağ ok: önceki/sonraki durak
+    if (!yaziyor && !kutu.open && document.getElementById("yol") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) scrollTo(0, (Math.round(scrollY / innerHeight) + (e.key === "ArrowRight" ? 1 : -1)) * innerHeight);
+  });
+  // arama sonucundan gelen bağlantılar
+  const hedef = () => {
+    const h = decodeURIComponent(location.hash.slice(1));
+    if (h.startsWith("durak-") && document.getElementById("yol")) scrollTo(0, Number(h.slice(6)) * innerHeight);
+    else if (h && document.getElementById("dallar")) document.querySelector(`#dallar g[aria-label^="${CSS.escape(h)},"]`)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  };
+  addEventListener("hashchange", hedef); setTimeout(hedef, 500);
+  const yukari = document.getElementById("yukari")!;
+  addEventListener("scroll", () => (yukari.hidden = !!document.getElementById("yol") || scrollY < 900), { passive: true });
+  yukari.onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const ana = document.querySelector("main, header#ana"); if (ana && !document.getElementById("icerik-basi")) ana.insertAdjacentHTML("beforebegin", '<span id="icerik-basi" tabindex="-1"></span>');
+</script>
+<style is:global>
+  @view-transition { navigation: auto; }
+  :focus-visible { outline: 2px solid #3fd0c9; outline-offset: 3px; }
+  ::selection { background: #3fd0c9; color: #04060d; }
+  .atla { position: fixed; z-index: 20; left: 8px; top: -60px; padding: 10px 16px; border-radius: 8px; background: #3fd0c9; color: #04060d; } .atla:focus { top: 8px; }
+  #ara-kutu { width: min(640px, 94vw); max-height: 76vh; margin-top: 10vh; padding: 0; border: 1px solid #3fd0c9aa; border-radius: 18px; background: #0a1122f7; color: #e6ebf5; box-shadow: 0 30px 80px #000c; font-family: Inter, system-ui, sans-serif; }
+  #ara-kutu::backdrop { background: #02040acc; backdrop-filter: blur(6px); }
+  #ara-giris { width: 100%; box-sizing: border-box; height: 56px; padding: 0 18px; border: 0; border-bottom: 1px solid #ffffff1f; background: transparent; color: inherit; font-size: 17px; outline: 0; }
+  #ara-sonuc { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow-y: auto; }
+  #ara-sonuc a { display: block; margin: 0; padding: 9px 12px; border-radius: 10px; color: inherit; text-decoration: none; } #ara-sonuc a.on, #ara-sonuc a:hover { background: #3fd0c924; }
+  #ara-sonuc small { float: right; color: #a78bfa; font-size: 11px; } #ara-sonuc b { display: block; font-weight: 600; } #ara-sonuc span { display: block; font-size: 13px; color: #a7b1c8; }
+  .yok-sonuc, #ara-kutu p { padding: 8px 16px; margin: 0; font-size: 12px; color: #a7b1c8; }
+  #yukari { position: fixed; z-index: 8; right: 16px; bottom: 28px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; border: 2px solid #3fd0c9; background: #0a1122ee; color: #e6ebf5; font-size: 20px; cursor: pointer; } #yukari[hidden] { display: none; }
+  #okuma { display: none; }
+  @supports (animation-timeline: scroll()) { body:not(:has(#yol)) #okuma { display: block; position: fixed; z-index: 19; top: 0; left: 0; height: 3px; width: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #3fd0c9, #a78bfa); animation: okuma linear; animation-timeline: scroll(); } }
+  @keyframes okuma { from { transform: scaleX(0); } }
+  @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+  @media print { #okuma, #yukari, nav, #atmosfer { display: none !important; } }
+</style>

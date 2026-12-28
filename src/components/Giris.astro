@@ -1,0 +1,51 @@
+<header id="ana">
+  <div class="yazi">
+    <p class="ust-yazi" lang="en">Explore the science of life.</p>
+    <h1>Yaşamı <br />keşfet.</h1>
+    <p>Moleküllerden ekosistemlere, hücrelerden canlı çeşitliliğine kadar yaşamın bütün katmanlarını bilimsel bir yolculukla keşfet.</p>
+    <div class="dugmeler"><a class="dugme" href="#konular">Keşfetmeye Başla</a><a class="ikincil" href="#lablar">Dijital Laboratuvarı İncele</a></div>
+    <form id="arama" role="search">
+      <label for="hero-ara">Sitede ara (Ctrl + K)</label>
+      <input id="hero-ara" type="search" placeholder="Bir canlı, organel, biyolojik süreç veya kavram ara..." />
+      <p role="status" id="ara-durum"></p>
+    </form>
+  </div>
+  <figure>
+    <div class="sahne" id="hero-sahne"><p class="yedek">3D hücre yükleniyor…</p></div>
+    <figcaption>Sürükleyerek çevir · Hayvan hücresi · temsili model, ölçekli değil</figcaption>
+  </figure>
+</header>
+
+<script>
+  document.getElementById("arama")!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    document.getElementById("ara-durum")!.textContent = "Arama henüz hazır değil; yakında eklenecek.";
+  });
+  const sahne = document.getElementById("hero-sahne")!;
+  const yukle = () => import("../scripts/hero-hucre").then((m) => m.kur(sahne))
+    .catch(() => (sahne.querySelector(".yedek")!.textContent = "Bu cihazda 3D hücre gösterilemiyor."));
+  setTimeout(yukle, 200);
+</script>
+
+<style>
+  @import "../styles/temel.css";
+  header { display: grid; grid-template-columns: 5fr 7fr; gap: 32px; align-items: center; min-height: calc(100vh - 90px); padding: 24px 0; width: min(1320px, 100vw - 32px); margin-inline: calc(50% - min(1320px, 100vw - 32px) / 2); }
+  header > * { animation: hero-gir .9s both; } figure { margin: 0; animation-delay: .2s; }
+  @keyframes hero-gir { from { opacity: 0; transform: translateY(16px); } }
+  h1 { color: var(--metin); font-weight: 400; font-size: clamp(56px, 8vw, 108px); line-height: .98; letter-spacing: -2px; }
+  .ust-yazi { color: var(--vurgu); font-size: 14px; }
+  .yazi > p { line-height: 1.65; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+  .dugmeler a { display: inline-flex; align-items: center; min-height: 48px; margin: 0; padding: 0 24px; border-radius: 6px; font-weight: 600; text-decoration: none; }
+  .ikincil { border: 1px solid var(--cizgi); color: var(--metin); }
+  label { font-size: 12px; color: var(--soluk); }
+  input { display: block; width: 100%; box-sizing: border-box; height: 48px; border: 0; border-bottom: 1px solid var(--soluk); background: transparent; color: var(--metin); font-size: 16px; }
+  #ara-durum { min-height: 20px; font-size: 13px; color: var(--vurgu); }
+  .sahne { position: relative; height: min(68vh, 640px); border-radius: 50%; background: radial-gradient(closest-side, #172a4c, #0a0f1c 75%, transparent); touch-action: pan-y; cursor: grab; }
+  .yedek::before { content: ""; display: block; width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid #3fd0c933; border-top-color: #3fd0c9; animation: don 1s linear infinite; }
+  @keyframes don { to { rotate: 1turn; } }
+  .yedek { position: absolute; inset: 45% 0 auto; text-align: center; color: #e6ebf5; }
+  figcaption { font-size: 12px; color: var(--soluk); }
+  @media (max-width: 860px) { header { grid-template-columns: 1fr; min-height: 0; } figure { grid-row: 1; } .sahne { height: 340px; } h1 br { display: none; } h1 { font-size: 52px; } }
+  @media (prefers-reduced-motion: reduce) { header > * { animation: none; } }
+</style>

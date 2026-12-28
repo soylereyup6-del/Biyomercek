@@ -1,59 +1,109 @@
 ---
-// [ad, örnek, boyut (metre), boyut yazısı, anlatım, yeni özellik, nasıl görülür, gerçek görsel maddesi, bağlantı]
-const D = [
- ["Atom","Karbon atomu",2e-10,"≈ 0,2 nm","Canlıların temel elementlerinden biri. Altı protonlu çekirdeğin çevresinde elektron bulutu bulunur. Modeldeki halkalar şematiktir; elektronlar gezegen gibi dönmez.","Dört bağ yapabilmesi, büyük ve çeşitli moleküllerin kurulmasını sağlar.","Özel atomik mikroskoplarla","",""],
- ["Molekül","Glikoz, C₆H₁₂O₆",1e-9,"≈ 1 nm","Kalp hücresinin yakıtlarından biri olan şeker. Atomlar kovalent bağlarla belirli bir biçimde birleşir.","Biçim kazanır: enerji depolar, yapı taşı olur.","Yapısı deneylerle çözülür","",""],
- ["DNA","Çift sarmal",2e-9,"eni ≈ 2 nm","Şeker-fosfat omurgaları arasında A–T ve G–C baz çiftleri dizilir. Sarmalın bir dönüşü yaklaşık 3,4 nm’dir.","Bilgi saklar ve kopyalanabilir.","Elektron ve atomik mikroskop","","#dna"],
- ["Organel","Mitokondri",2e-6,"≈ 1–2 µm","Kalp kası hücresi mitokondriyle doludur. İç zarın krista denen kıvrımları ATP üretimi için geniş yüzey sağlar.","Oksijenli solunumla enerji dönüştürülür.","Elektron mikroskobu","Mitochondrion",""],
- ["Hücre","Kalp kası hücresi",1e-4,"boyu ≈ 100 µm","Dallanmış, enine çizgili bir hücredir. Çoğunlukla tek ya da iki merkezî çekirdeği vardır. Sarkomerler dizili miyofibriller kasılmayı sağlar.","Canlılığın en küçük birimi: bu hücre kendi kendine kasılabilir.","Işık mikroskobu","Cardiac_muscle_cell",""],
- ["Doku","Kalp kası dokusu",1e-3,"≈ mm","Dallanan hücreler birbirine interkalar disklerle bağlanır. Aralarından kılcal damarlar geçer.","Hücreler uyarıyı birbirine iletip birlikte kasılır.","Işık mikroskobu","Cardiac_muscle",""],
- ["Organ","Kalp",0.12,"≈ 12 cm","Dört odacıklı, kaslı bir pompadır. Kapakçıklar kanın tek yönde akmasını sağlar.","Kas, bağ, sinir ve epitel dokuları tek bir işte birleşir.","Çıplak gözle","Heart",""],
- ["Organ sistemi","Dolaşım sistemi",1.6,"bütün vücut","Atardamarlar kanı kalpten uzaklaştırır, toplardamarlar kalbe döndürür; alışveriş kılcallarda olur. Bu modelde gövde ve baş-boyun damarları görülür; kol ve bacaklar yoktur.","Organlar birlikte çalışarak maddeleri bütün vücuda taşır.","Anatomi ve tıbbi görüntüleme","Circulatory_system",""],
- ["Organizma","İnsan",1.75,"≈ 1,7 m","Organ sistemleri sinirler ve hormonlarla eşgüdümlenir; vücut iç dengesini korur.","Bağımsız yaşayan bir birey.","Çıplak gözle","Human",""],
- ["Popülasyon","Bir kentteki insanlar",1e3,"≈ km","Aynı alanda yaşayan Homo sapiens bireyleri birbiriyle gen alışverişi yapabilir.","Alel sıklıkları kuşaklar boyunca değişir: evrim bu düzeyde gerçekleşir.","Nüfus ve genetik araştırmaları","",""],
- ["Komünite","İnsanlar ve diğer türler",5e3,"≈ birkaç km","İnsanlar, hayvanlar, bitkiler, mantarlar ve mikroorganizmalar aynı alanı paylaşır.","Türler arası ilişkiler: rekabet, av, ortak yaşam.","Arazi çalışması","",""],
- ["Ekosistem","Canlılar ve çevreleri",2e4,"≈ onlarca km","Komünite; toprak, su, hava ve güneş ışığıyla birlikte ele alınır.","Enerji akar, madde döner.","Hava ve uydu görüntüsü","",""],
- ["Biyosfer","Yaşayan Dünya",1.27e7,"çap ≈ 12.700 km","Yaşam; okyanus derinliklerinden atmosferin alt katmanlarına uzanan ince bir kuşaktadır.","Ekosistemlerin tümü birbirine bağlı tek bir sistem oluşturur.","Uydudan","","/evrim/"],
+// [ad, örnek, boyut (metre), boyut yazısı, anlatım, yeni özellik, nasıl görülür, wiki maddesi, görsel türü, bağlantı]
+const D: [string, string, number, string, string, string, string, string, string, string][] = [
+  ["Atom", "Karbon atomu", 2e-10, "≈ 0,2 nm", "Canlıların temel yapı taşı olan karbon. Altı proton ve altı nötrondan oluşan çekirdeğin çevresinde elektron bulutu bulunur. Modeldeki halkalar şematiktir; elektronlar gezegen gibi sabit yörüngelerde dönmez.", "Dört kovalent bağ kurabilmesi, yaşamın çok çeşitli organik moleküllerini mümkün kılar.", "Taramalı tünelleme ve atomik kuvvet mikroskoplarıyla dolaylı olarak", "", "", ""],
+  ["Molekül", "Glikoz (C₆H₁₂O₆)", 1e-9, "≈ 1 nm", "Kalp kası hücresinin başlıca yakıtlarından biri olan basit şeker. Karbon, hidrojen ve oksijen atomları belirli bir halka biçiminde kovalent bağlarla birleşir.", "Üç boyutlu biçim kazanır: kimyasal enerji depolar ve büyük moleküllerin yapı taşı olur.", "X-ışını kırınımı ve spektroskopi yöntemleriyle çözülür", "", "", ""],
+  ["DNA", "Çift sarmal", 2e-9, "eni ≈ 2 nm", "Şeker-fosfat omurgaları arasında A–T ve G–C baz çiftleri hidrojen bağlarıyla eşleşir. Sarmalın bir tam dönüşü yaklaşık 3,4 nm’dir; büyük ve küçük oluklar proteinlerin bağlanmasını sağlar.", "Kalıtsal bilgiyi saklar, onarabilir ve kendini eşleyerek kopyalanabilir.", "Elektron ve atomik kuvvet mikroskobu", "", "", "#dna"],
+  ["Organel", "Mitokondri", 2e-6, "≈ 1–4 µm", "Kalp kası hücreleri hacimlerinin yaklaşık üçte birini kaplayacak kadar mitokondri içerir. İç zarın krista denen kıvrımları ATP üretimi için geniş bir yüzey oluşturur.", "Oksijenli solunumla besinlerden kullanılabilir enerji (ATP) üretilir.", "Elektron mikroskobu", "Mitochondrion", "Elektron mikroskobu", ""],
+  ["Hücre", "Kalp kası hücresi", 1e-4, "boyu ≈ 100 µm", "Dallanmış ve enine çizgili kardiyomiyosit. Genellikle bir ya da iki merkezî çekirdek taşır; düzenli dizilmiş sarkomerlerden oluşan miyofibriller kasılmayı sağlar.", "Canlılığın en küçük birimi: bu hücre kendi kendine ritmik olarak kasılabilir.", "Işık mikroskobu", "Cardiac_muscle_cell", "Anatomik şema", ""],
+  ["Doku", "Kalp kası dokusu", 1e-3, "≈ 1–5 mm", "Dallanan kalp kası hücreleri birbirine interkalar disklerle bağlanır; aralarındaki kılcal damarlar oksijen ve besin taşırken alyuvarlar sürekli akar.", "Hücreler elektriksel uyarıyı hızla birbirine iletip tek bir dalga hâlinde eşzamanlı kasılır.", "Işık mikroskobu", "Cardiac_muscle", "Işık mikroskobu", ""],
+  ["Organ", "Kalp", 0.12, "≈ 12 cm", "Dört odacıklı, kaslı bir pompadır. Sağ taraf oksijence fakir kanı akciğerlere, sol taraf oksijence zengin kanı tüm vücuda pompalar; kapakçıklar tek yönlü akışı korur.", "Kas, bağ, sinir ve epitel dokuları tek bir yaşamsal görev için bütünleşir.", "Çıplak göz ve ekokardiyografi", "Heart", "Anatomik çizim", ""],
+  ["Organ sistemi", "Dolaşım sistemi", 1.7, "≈ 1,7 m", "Kalp, akciğerler ve tüm vücuda yayılan damar ağı birlikte çalışır. Kırmızı atardamarlar oksijence zengin kanı taşırken mavi toplardamarlar kanı kalbe döndürür; küçük dolaşım akciğerlerde gaz alışverişini sağlar.", "Organlar eşgüdümle çalışarak oksijen, besin ve hormonları her hücreye ulaştırır.", "Anatomi ve tıbbi görüntüleme", "Circulatory_system", "Dolaşım şeması", ""],
+  ["Organizma", "İnsan", 1.7, "≈ 1,7 m", "Dolaşım, solunum, sinir ve diğer organ sistemleri hormonlar ve sinirsel sinyallerle eşgüdümlenir. Vücut sıcaklığı, kan basıncı ve kimyasal denge sürekli korunur.", "İç dengesini (homeostazi) koruyabilen bağımsız, çok hücreli bir birey.", "Çıplak gözle", "Human", "Referans görsel", ""],
+  ["Popülasyon", "Bir kentteki insanlar", 2e3, "≈ 1–5 km", "Aynı coğrafi bölgede yaşayan Homo sapiens bireyleri birbiriyle etkileşir ve üreyebilir. Bireyler arasındaki genetik çeşitlilik kuşaktan kuşağa aktarılır.", "Alel sıklıkları zamanla değişebilir: evrim popülasyon düzeyinde gerçekleşir.", "Nüfus ve popülasyon genetiği çalışmaları", "", "", ""],
+  ["Komünite", "İnsanlar ve diğer türler", 5e3, "≈ 5 km", "Aynı yaşam alanını insanlar, bitkiler, tilki ve at gibi hayvanlar, kuşlar, mantarlar ve mikroorganizmalar paylaşır. Her tür besin ağında ve ekolojik ilişkilerde bir rol üstlenir.", "Türler arası ilişkiler: beslenme, rekabet, av–avcı dengesi ve ortak yaşam.", "Arazi gözlemi ve ekolojik örnekleme", "", "", ""],
+  ["Ekosistem", "Canlılar ve çevreleri", 2e4, "≈ 20 km", "Canlı komünite; dağ, toprak katmanları, akarsu, göl, hava ve güneş ışığı gibi cansız etmenlerle ayrılmaz bir bütündür. Yağış ve buharlaşma su döngüsünü sürdürür.", "Güneş enerjisi tek yönlü akar; su, karbon ve mineraller sürekli döngüye girer.", "Hava ve uydu görüntüleri", "", "", ""],
+  ["Biyosfer", "Yaşayan Dünya", 1.27e7, "çap ≈ 12.700 km", "Yaşam; okyanus çukurlarından atmosferin alt katmanlarına uzanan yalnızca ≈ 20 km kalınlığındaki ince bir kuşaktadır. Tüm ekosistemler iklim ve madde döngüleriyle birbirine bağlıdır.", "Gezegen ölçeğinde birbirini etkileyen, tek ve bağlantılı bir yaşam sistemi.", "Uydu ve uzay gözlemleri", "", "", "/evrim/"],
 ];
-const buyuk = (i) => i > 0 && D[i][2] / D[i - 1][2] >= 2;
-const L = (m) => ((Math.log10(m) + 10) / 17.2) * 100;
+const oranYaz = (i: number) => {
+  if (i <= 0) return "";
+  const k = D[i][2] / D[i - 1][2];
+  if (k < 1.5) return "önceki düzeyle aynı boyutta";
+  return `önceki düzeyin yaklaşık ${Number(k.toPrecision(1)).toLocaleString("tr")} katı`;
+};
+const L = (m: number) => ((Math.log10(m) + 10) / 17.2) * 100;
 ---
 <section id="olcekler" class="ev">
   <h2>Yaşamın ölçeklerini keşfet.</h2>
-  <p class="giris">Kalbindeki tek bir atomdan bütün yaşayan dünyaya. Kaydır, sürükle ya da turu başlat.</p>
-  <div id="olcek-sahne" data-duzeyler={JSON.stringify(D.map((d) => [d[0], d[7]]))}>
+  <p class="giris">Kalbindeki tek bir karbon atomundan bütün yaşayan dünyaya. Sürükleyerek döndür, düğmeleri dene ya da turu başlat.</p>
+
+  <div id="olcek-sahne" data-duzeyler={JSON.stringify(D.map((d) => [d[0], d[7], d[8]]))}>
     <div class="ekran">
-      <canvas aria-label="Seçili düzeyin temsili 3B modeli"></canvas>
-      <small class="model-etiket">Temsili 3B model · ölçek her düzeyde değişir</small>
-      <button type="button" class="kesit" hidden aria-pressed="false">Kesit görünümü</button>
+      <canvas aria-label="Seçili düzeyin etkileşimli 3B modeli"></canvas>
+      <div class="ust-etiket">
+        <small class="model-etiket">Etkileşimli 3B model · şematik ölçek</small>
+        <small class="ipucu">Sürükle: döndür</small>
+      </div>
+      <div class="lejant" hidden></div>
+      <div class="ek-kontroller" hidden></div>
       <p class="yukleniyor" role="status"></p>
-      <figure hidden><img alt="" /><figcaption>Gerçek görüntü · <a target="_blank" rel="noopener">kaynak</a></figcaption></figure>
     </div>
+
     <div class="anlatim" aria-live="polite">
-      {D.map((d, i) => <div class="kat" hidden={i > 0}>
-        <small>{i + 1} / {D.length} · {d[0]}</small>
-        <h3>{d[1]}</h3>
-        <b class="boyut">{d[3]}</b>
-        {buyuk(i) && <span class="kac">önceki düzeyin yaklaşık {Number((d[2] / D[i - 1][2]).toPrecision(1)).toLocaleString("tr")} katı</span>}
-        <p>{d[4]}</p>
-        <p class="yeni"><em>Burada ortaya çıkan:</em> {d[5]}</p>
-        <p class="gor">Nasıl görülür: {d[6]}</p>
-        {d[8] && <a class="git" href={d[8]}>Bu konuya git →</a>}
-      </div>)}
+      {D.map((d, i) => (
+        <div class="kat" hidden={i > 0}>
+          <small class="kat-ust">{i + 1} / {D.length} · {d[0]}</small>
+          <h3>{d[1]}</h3>
+          <div class="boyut-satir">
+            <b class="boyut">{d[3]}</b>
+            {oranYaz(i) && <span class="kac">{oranYaz(i)}</span>}
+          </div>
+          <p class="ozet">{d[4]}</p>
+          <p class="yeni"><em>Bu düzeyde ortaya çıkan:</em> {d[5]}</p>
+          <p class="gor"><span>Nasıl görülür:</span> {d[6]}</p>
+          {d[9] && <a class="git" href={d[9]}>Bu konuya git →</a>}
+        </div>
+      ))}
+
+      <figure class="gercek-kutu" hidden>
+        <img alt="" />
+        <figcaption>
+          <b class="ref-tur">Referans görsel</b>
+          <a target="_blank" rel="noopener">Wikimedia Commons →</a>
+        </figcaption>
+      </figure>
     </div>
-    <p class="atif">Kalp, damar ve vücut modelleri: <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html">HuBMAP Human Reference Atlas</a> (Browne ve ark., Visible Human verisi), CC BY 4.0; sıkıştırıldı ve renklendirildi.</p>
+
     <div class="cetvel" aria-hidden="true">
-      <div class="bantlar"><i style={`width:${L(2e-7)}%`}>elektron mikroskobu ve ötesi</i><i style={`width:${L(1e-4) - L(2e-7)}%`}>ışık mikroskobu</i><i style={`width:${100 - L(1e-4)}%`}>çıplak göz ve uydu</i></div>
-      <div class="cizgi">{D.map((d, i) => <i class="nokta" style={`left:${L(d[2])}%`}></i>)}{[["0,1 nm",1e-10],["1 µm",1e-6],["1 mm",1e-3],["1 m",1],["1 km",1e3],["10.000 km",1e7]].map(([a, m]) => <span style={`left:${L(m)}%`}>{a}</span>)}<u></u></div>
+      <div class="bantlar">
+        <i style={`width:${L(2e-7)}%`}>elektron mikroskobu ve ötesi</i>
+        <i style={`width:${L(1e-4) - L(2e-7)}%`}>ışık mikroskobu</i>
+        <i style={`width:${100 - L(1e-4)}%`}>çıplak göz ve uydu</i>
+      </div>
+      <div class="cizgi">
+        {D.map((d) => <i class="nokta" style={`left:${L(d[2])}%`}></i>)}
+        {[["0,1 nm", 1e-10], ["1 µm", 1e-6], ["1 mm", 1e-3], ["1 m", 1], ["1 km", 1e3], ["10.000 km", 1e7]].map(([a, m]) => (
+          <span style={`left:${L(m as number)}%`}>{a}</span>
+        ))}
+      </div>
     </div>
+
     <div class="kumanda">
       <button type="button" data-yon="-1" aria-label="Önceki düzey">←</button>
       <button type="button" class="tur">▶ Tur</button>
-      <input type="range" min="0" max={D.length - 1} value="0" aria-label="Ölçek düzeyi" style="--serit: linear-gradient(90deg, #a78bfa, #3fd0c9, #5ee0a0, #e7c46a)" />
+      <input
+        type="range"
+        min="0"
+        max={D.length - 1}
+        value="0"
+        aria-label="Ölçek düzeyi"
+        style="--serit: linear-gradient(90deg, #a78bfa, #3fd0c9, #5ee0a0, #e7c46a)"
+      />
       <button type="button" data-yon="1" aria-label="Sonraki düzey">→</button>
     </div>
-    <ol class="adlar">{D.map((d, i) => <li><button type="button" data-i={i} style="">{d[0]}</button></li>)}</ol>
+
+    <ol class="adlar">
+      {D.map((d, i) => <li><button type="button" data-i={i}>{d[0]}</button></li>)}
+    </ol>
   </div>
+
+  <p class="olcek-kaynaklar">
+    <strong>Kaynaklar:</strong> Kalp, damar ve insan 3B modelleri{" "}
+    <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html" target="_blank" rel="noopener">HuBMAP Human Reference Atlas</a>{" "}
+    (Browne ve ark., Visible Human verisi, CC BY 4.0) kaynağından alınmış; sıkıştırılıp renklendirilmiş ve kol–bacak damarlarıyla akciğerler şematik olarak eklenmiştir.
+    Tilki ve at modelleri açık kaynak glTF örneklerinden, Dünya dokusu NASA Blue Marble / Wikimedia Commons verisinden,
+    ek bilgi görselleri Wikimedia Commons üzerinden kullanılmıştır. Boyutlar ve anlatımlar genel biyoloji bilgilerine dayanır; ayrıntılı kaynak kontrolü henüz yapılmamıştır.
+  </p>
 </section>
 
 <script>
@@ -61,31 +111,251 @@ const L = (m) => ((Math.log10(m) + 10) / 17.2) * 100;
 </script>
 
 <style is:global>
-  #olcekler .giris { color: var(--soluk); margin-top: -12px; }
-  #olcek-sahne { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; padding: 18px; border: 1px solid #3fd0c933; border-radius: 26px; background: linear-gradient(160deg, #0d1730f2, #060a16f2); color: #e6ebf5; }
-  #olcek-sahne .ekran { position: relative; min-height: 440px; border-radius: 18px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #1b2f57, #050812 75%); }
-  #olcek-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
-  #olcek-sahne .model-etiket { position: absolute; left: 12px; top: 10px; font-size: 11px; color: #a7b1c8; }
-  #olcek-sahne figure { position: absolute; right: 12px; bottom: 12px; width: 150px; margin: 0; padding: 4px; border-radius: 12px; background: #04060dd9; border: 1px solid #ffffff33; }
-  #olcek-sahne figure[hidden] { display: none; } #olcek-sahne figure img { display: block; width: 100%; height: 100px; object-fit: cover; border-radius: 8px; } #olcek-sahne figcaption { font-size: 11px; padding: 3px 4px 0; } #olcek-sahne figcaption a { color: #3fd0c9; }
-  #olcek-sahne .kat { animation: kat-gir .6s both; } #olcek-sahne .kat[hidden] { display: none; }
-  @keyframes kat-gir { from { opacity: 0; transform: translateY(14px); } }
-  #olcek-sahne .kat small { color: #a78bfa; } #olcek-sahne h3 { font: 400 clamp(24px, 3vw, 34px) Fraunces, serif; margin: 4px 0 8px; }
-  #olcek-sahne .boyut { display: block; font: 400 clamp(30px, 4vw, 46px) Fraunces, serif; color: #3fd0c9; } #olcek-sahne .kac, #olcek-sahne .gor { font-size: 13px; color: #a7b1c8; }
-  #olcek-sahne .yeni { padding: 10px 14px; border-left: 3px solid #5ee0a0; background: #5ee0a014; border-radius: 0 10px 10px 0; } #olcek-sahne .yeni em { display: block; font-style: normal; font-size: 12px; color: #5ee0a0; }
-  #olcek-sahne .git { display: inline-block; margin: 0; color: #3fd0c9; min-height: 32px; }
-  #olcek-sahne .atif { grid-column: 1 / -1; margin: -8px 0 0; font-size: 11px; color: #a7b1c8; } #olcek-sahne .atif a { color: #3fd0c9; display: inline; margin: 0; }
-  #olcek-sahne .kesit { position: absolute; left: 12px; bottom: 12px; font-size: 12px; } #olcek-sahne .kesit[hidden] { display: none; } #olcek-sahne .kesit[aria-pressed="true"] { background: #3fd0c9; color: #04060d; }
-  #olcek-sahne .yukleniyor { position: absolute; left: 0; right: 0; top: 45%; text-align: center; margin: 0; pointer-events: none; }
-  #olcek-sahne .cetvel, #olcek-sahne .kumanda, #olcek-sahne .adlar { grid-column: 1 / -1; }
-  #olcek-sahne .bantlar { display: flex; font-size: 10px; font-style: normal; } #olcek-sahne .bantlar i { font-style: normal; white-space: nowrap; overflow: hidden; text-align: center; padding: 2px 0; background: #a78bfa26; } #olcek-sahne .bantlar i:nth-child(2) { background: #3fd0c926; } #olcek-sahne .bantlar i:nth-child(3) { background: #5ee0a026; }
-  #olcek-sahne .cizgi { position: relative; height: 34px; border-top: 2px solid #52648c; }
-  #olcek-sahne .cizgi .nokta { position: absolute; top: -5px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #7d8bb0; } #olcek-sahne .cizgi .nokta.on { background: #5ee0c8; box-shadow: 0 0 12px #3fd0c9; transform: scale(1.8); }
-  #olcek-sahne .cizgi span { position: absolute; top: 10px; transform: translateX(-50%); font-size: 10px; color: #a7b1c8; white-space: nowrap; } #olcek-sahne .cizgi span:first-of-type { transform: none; } #olcek-sahne .cizgi span:last-of-type { transform: translateX(-80%); }
-  #olcek-sahne .kumanda { display: flex; align-items: center; gap: 10px; } #olcek-sahne .kumanda input { flex: 1; min-width: 80px; }
-  #olcek-sahne button { min-height: 40px; min-width: 44px; padding: 0 12px; border-radius: 99px; border: 1px solid #3fd0c955; background: #ffffff0a; color: #e6ebf5; cursor: pointer; flex: none; }
-  #olcek-sahne .adlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; list-style: none; margin: 0; padding: 0; } #olcek-sahne .adlar button { font-size: 12px; min-height: 34px; }
-  #olcek-sahne .adlar button[aria-pressed="true"] { background: linear-gradient(90deg, #3fd0c9, #7fd8e8); color: #04060d; font-weight: 700; }
-  @media (max-width: 820px) { #olcek-sahne { grid-template-columns: 1fr; padding: 10px; } #olcek-sahne .ekran { min-height: 320px; } #olcek-sahne figure { width: 110px; } #olcek-sahne figure img { height: 70px; } #olcek-sahne .bantlar { display: none; } #olcek-sahne .cizgi span:nth-of-type(even) { display: none; } #olcek-sahne .kumanda input { min-width: 0; } }
-  @media (prefers-reduced-motion: reduce) { #olcek-sahne .kat { animation: none; } }
+  #olcekler { scroll-margin-top: 84px; padding: 48px 0 56px; position: relative; z-index: 2; }
+  #olcekler .giris { color: var(--soluk); margin: -14px 0 18px; max-width: 68ch; }
+
+  #olcek-sahne {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1.52fr 1fr;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid #3fd0c936;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #0b142af5, #050914f5);
+    color: #e6ebf5;
+    box-shadow: 0 20px 55px #00000066;
+  }
+
+  #olcek-sahne .ekran {
+    position: relative;
+    min-height: 410px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #19264e, #060914 78%);
+    transition: background 0.6s ease;
+    border: 1px solid #ffffff14;
+  }
+  #olcek-sahne canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; display: block; }
+  #olcek-sahne canvas:active { cursor: grabbing; }
+
+  #olcek-sahne .ust-etiket {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 8px;
+  }
+  #olcek-sahne .model-etiket,
+  #olcek-sahne .ipucu {
+    font-size: 11px;
+    color: #c2cce0;
+    background: #060a149e;
+    padding: 3px 9px;
+    border-radius: 99px;
+    backdrop-filter: blur(6px);
+    transition: opacity 0.4s;
+  }
+
+  #olcek-sahne .lejant {
+    position: absolute;
+    left: 12px;
+    top: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #050913b5;
+    border: 1px solid #ffffff1a;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+  }
+  #olcek-sahne .lejant[hidden] { display: none; }
+  #olcek-sahne .lejant span { display: flex; align-items: center; gap: 7px; font-size: 11px; color: #dbe4f3; white-space: nowrap; }
+  #olcek-sahne .lejant i { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 6px currentColor; }
+
+  #olcek-sahne .ek-kontroller {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: none;
+  }
+  #olcek-sahne .ek-kontroller[hidden] { display: none; }
+  #olcek-sahne .ek-kontroller button {
+    pointer-events: auto;
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 99px;
+    border: 1px solid #5eead466;
+    background: #050a14cc;
+    color: #e6ebf5;
+    backdrop-filter: blur(8px);
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  #olcek-sahne .ek-kontroller button[aria-pressed="true"] {
+    background: #3fd0c9;
+    border-color: #3fd0c9;
+    color: #050912;
+    font-weight: 600;
+  }
+
+  #olcek-sahne .yukleniyor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 47%;
+    text-align: center;
+    margin: 0;
+    font-size: 13px;
+    color: #cbd5e1;
+    pointer-events: none;
+  }
+
+  #olcek-sahne .anlatim {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 4px 0;
+  }
+  #olcek-sahne .kat { animation: kat-gir 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  #olcek-sahne .kat[hidden] { display: none; }
+  @keyframes kat-gir { from { opacity: 0.35; transform: translateY(8px); } }
+
+  #olcek-sahne .kat-ust { color: #a78bfa; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; }
+  #olcek-sahne h3 { font: 400 clamp(22px, 2.5vw, 31px) Fraunces, serif; margin: 4px 0 6px; color: #f1f5f9; }
+  #olcek-sahne .boyut-satir { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+  #olcek-sahne .boyut { font: 400 clamp(26px, 3vw, 36px) Fraunces, serif; color: #3fd0c9; line-height: 1.1; }
+  #olcek-sahne .kac { font-size: 12px; color: #94a3b8; }
+  #olcek-sahne .ozet { font-size: 14px; line-height: 1.55; margin: 0 0 10px; color: #d8e1f0; }
+  #olcek-sahne .yeni {
+    margin: 0 0 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    border-left: 3px solid #5ee0a0;
+    background: #5ee0a014;
+    border-radius: 0 10px 10px 0;
+    color: #e2f8ed;
+  }
+  #olcek-sahne .yeni em { display: block; font-style: normal; font-size: 11px; color: #5ee0a0; font-weight: 600; margin-bottom: 2px; }
+  #olcek-sahne .gor { font-size: 12.5px; color: #9fb0c9; margin: 0 0 6px; }
+  #olcek-sahne .gor span { color: #cbd5e1; font-weight: 600; }
+  #olcek-sahne .git { display: inline-block; font-size: 13px; color: #3fd0c9; text-decoration: none; font-weight: 600; margin-top: 2px; }
+  #olcek-sahne .git:hover { text-decoration: underline; }
+
+  /* Reference thumbnail lives neatly in the text column — NEVER obstructing the 3D scene */
+  #olcek-sahne .gercek-kutu {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 7px;
+    border-radius: 12px;
+    background: #0d1a33;
+    border: 1px solid #ffffff1c;
+  }
+  #olcek-sahne .gercek-kutu[hidden] { display: none; }
+  #olcek-sahne .gercek-kutu img {
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 8px;
+    flex: none;
+    background: #060a14;
+  }
+  #olcek-sahne .gercek-kutu figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 12px; line-height: 1.3; }
+  #olcek-sahne .gercek-kutu .ref-tur { color: #e2e8f0; font-weight: 600; }
+  #olcek-sahne .gercek-kutu a { color: #3fd0c9; text-decoration: none; font-size: 11px; }
+  #olcek-sahne .gercek-kutu a:hover { text-decoration: underline; }
+
+  #olcek-sahne .cetvel,
+  #olcek-sahne .kumanda,
+  #olcek-sahne .adlar { grid-column: 1 / -1; }
+
+  #olcek-sahne .bantlar { display: flex; font-size: 10px; border-radius: 6px 6px 0 0; overflow: hidden; }
+  #olcek-sahne .bantlar i { font-style: normal; white-space: nowrap; overflow: hidden; text-align: center; padding: 3px 4px; background: #a78bfa24; color: #ddd6fe; }
+  #olcek-sahne .bantlar i:nth-child(2) { background: #3fd0c924; color: #ccfbf1; }
+  #olcek-sahne .bantlar i:nth-child(3) { background: #5ee0a024; color: #dcfce7; }
+  #olcek-sahne .cizgi { position: relative; height: 28px; border-top: 2px solid #485b82; }
+  #olcek-sahne .cizgi .nokta {
+    position: absolute;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: #7d8bb0;
+    transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+  #olcek-sahne .cizgi .nokta.on { background: #5eead4; box-shadow: 0 0 12px #3fd0c9; transform: scale(1.7); }
+  #olcek-sahne .cizgi span { position: absolute; top: 9px; transform: translateX(-50%); font-size: 10px; color: #9aa9c4; white-space: nowrap; }
+  #olcek-sahne .cizgi span:first-of-type { transform: none; }
+  #olcek-sahne .cizgi span:last-of-type { transform: translateX(-90%); }
+
+  #olcek-sahne .kumanda { display: flex; align-items: center; gap: 10px; }
+  #olcek-sahne .kumanda input { flex: 1; min-width: 80px; height: 32px; cursor: pointer; }
+  #olcek-sahne .kumanda .tur {
+    min-width: 88px;
+    background: linear-gradient(90deg, #3fd0c936 var(--tur-p, 0%), #ffffff0a var(--tur-p, 0%));
+  }
+  #olcek-sahne button {
+    min-height: 36px;
+    min-width: 40px;
+    padding: 0 12px;
+    border-radius: 99px;
+    border: 1px solid #3fd0c955;
+    background: #ffffff0a;
+    color: #e6ebf5;
+    font: 500 13px Inter, system-ui, sans-serif;
+    cursor: pointer;
+    flex: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  #olcek-sahne button:hover { border-color: #5eead4; background: #3fd0c91c; }
+
+  #olcek-sahne .adlar { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; list-style: none; margin: 0; padding: 0; }
+  #olcek-sahne .adlar button { font-size: 11.5px; min-height: 30px; padding: 0 10px; }
+  #olcek-sahne .adlar button[aria-pressed="true"] {
+    background: linear-gradient(90deg, #3fd0c9, #7fd8e8);
+    border-color: #3fd0c9;
+    color: #050912;
+    font-weight: 700;
+  }
+
+  /* Clean understated source attribution below the entire interactive module */
+  #olcekler .olcek-kaynaklar {
+    margin: 14px 4px 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--soluk);
+    max-width: 92ch;
+  }
+  #olcekler .olcek-kaynaklar a { color: var(--vurgu); text-decoration: none; border-bottom: 1px dotted var(--vurgu); }
+  #olcekler .olcek-kaynaklar a:hover { border-bottom-style: solid; }
+
+  @media (max-width: 860px) {
+    #olcek-sahne { grid-template-columns: 1fr; padding: 10px; gap: 12px; }
+    #olcek-sahne .ekran { min-height: 330px; }
+    #olcek-sahne .lejant { display: none; }
+    #olcek-sahne .bantlar { display: none; }
+    #olcek-sahne .cizgi span:nth-of-type(even) { display: none; }
+    #olcek-sahne .kumanda input { min-width: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #olcek-sahne .kat { animation: none; }
+    #olcek-sahne .ekran { transition: none; }
+  }
 </style>

@@ -5,8 +5,16 @@ import { organelYap } from "./organel-model";
 import { organelBul, organelKonum } from "./organel-surec";
 import { kloroplastKur } from "./kloroplast-anim";
 import { mitokondriKur } from "./mitokondri-anim";
+import { cekirdekKur, ribozomKur, golgiKur, erKur } from "./organel-anim-1";
+import { kofulKur, zarKur, duvarKur, peroksizomKur } from "./organel-anim-2";
 import { birlestir } from "./birlestir";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+const ANIMLAR = {
+  kloroplast: kloroplastKur, mitokondri: mitokondriKur,
+  cekirdek: cekirdekKur, ribozom: ribozomKur, golgi: golgiKur, er: erKur,
+  koful: kofulKur, zar: zarKur, duvar: duvarKur, peroksizom: peroksizomKur,
+} as const;
 
 export function kur(kutu: HTMLElement) {
   const tuval = kutu.querySelector("canvas")!, az = false; // animasyonlar her cihazda kendiliğinden oynar
@@ -198,8 +206,9 @@ export function kur(kutu: HTMLElement) {
     aktifId = id;
     detayTemizle();
     panelGuncelle(id);
-    if (id === "kloroplast" || id === "mitokondri") {
-      organelAnim = (id === "kloroplast" ? kloroplastKur : mitokondriKur)(kutu, mat, kamera, kontrol);
+    const kurucu = id ? ANIMLAR[id as keyof typeof ANIMLAR] : undefined;
+    if (kurucu) {
+      organelAnim = kurucu(kutu, mat, kamera, kontrol);
       detay = organelAnim.grup;
       etiketler = organelAnim.etiketler;
       sahne.add(detay);

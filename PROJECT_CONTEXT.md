@@ -38,8 +38,8 @@ Astro, TypeScript, Three.js. (React ve GSAP projede kurulu değil.)
 1. 3B hücre görünümü ve model kalitesi: tamamlandı ([bitki-3b.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/bitki-3b.ts), [organel-model.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-model.ts)).
 2. Organel seçme, kamera yaklaşması, yakınlaştırma, kaydırma ve hücreye geri dönme: tamamlandı ([bitki-3b.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/bitki-3b.ts), [organel-surec.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-surec.ts), [BitkiHucresi.astro](file:///home/antigravity/soylereyup6-del/Biyomercek/src/components/BitkiHucresi.astro)).
 3. Kloroplast 3B iç yapısı ve fotosentez animasyonu: tamamlandı ([kloroplast-anim.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/kloroplast-anim.ts)).
-4. Mitokondri 3B iç yapısı ve hücresel solunum animasyonu: tamamlandı, kullanıcı onayı bekliyor ([mitokondri-anim.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/mitokondri-anim.ts)).
-5. Diğer organeller tek tek: sırada.
+4. Mitokondri 3B iç yapısı ve hücresel solunum animasyonu: tamamlandı ([mitokondri-anim.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/mitokondri-anim.ts)).
+5. Diğer 8 organel (çekirdek, ribozom, Golgi, ER, koful, zar, duvar, peroksizom) 3B animasyonları: tamamlandı ([anim-arac.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/anim-arac.ts), [organel-anim-1.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-anim-1.ts), [organel-anim-2.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-anim-2.ts)).
 6. Uyum, performans ve bilimsel doğruluk kontrolü: sırada.
 
 ## Açık işler

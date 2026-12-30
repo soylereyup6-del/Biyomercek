@@ -110,3 +110,17 @@ export function sahneAraci(
     },
   };
 }
+
+// Girintili çıkıntılı protein yüzeyi (boncuk yığını yerine tek pürüzsüz gövde)
+export function proteinGeo(tohum = 1) {
+  const g = new THREE.IcosahedronGeometry(1, 12);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = 1 + .13 * Math.sin(v.x * 4 + tohum) * Math.sin(v.y * 5 + tohum * 2) * Math.sin(v.z * 4) + .06 * Math.sin(v.x * 11 + v.y * 9 + v.z * 10);
+    p.setXYZ(i, v.x * k, v.y * k, v.z * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}

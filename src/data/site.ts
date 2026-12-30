@@ -27,6 +27,7 @@ export const hayvan = [
   { id: "er", ad: "Endoplazmik retikulum", x: 230, y: 95, s: 2.4, bilgi: "Zarlardan oluşan ağdır. Ribozomlu (kaba) ER protein işlenmesinde, düz ER lipit yapımında görev alır." },
   { id: "ribozom", ad: "Ribozom", x: 300, y: 345, s: 3.2, bilgi: "mRNA’daki bilgiye göre protein üretir. Sitoplazmada serbest veya ER’ye bağlı bulunur." },
   { id: "golgi", ad: "Golgi aygıtı", x: 160, y: 290, s: 2.6, bilgi: "Proteinleri ve lipitleri değiştirir, ayırır ve kesecikler içinde paketler." },
+  { id: "peroksizom", ad: "Peroksizom", x: 300, y: 210, s: 1, bilgi: "Yağ asitlerini parçalar; oluşan hidrojen peroksiti katalaz enzimiyle su ve oksijene dönüştürür." },
 ];
 
 export const lablar = [

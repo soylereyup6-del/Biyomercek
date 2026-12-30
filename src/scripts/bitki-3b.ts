@@ -5,8 +5,10 @@ import { organelYap } from "./organel-model";
 import { organelBul, organelKonum } from "./organel-surec";
 import { kloroplastKur } from "./kloroplast-anim";
 import { mitokondriKur } from "./mitokondri-anim";
-import { cekirdekKur, ribozomKur, golgiKur, erKur } from "./organel-anim-1";
-import { kofulKur, zarKur, duvarKur, peroksizomKur } from "./organel-anim-2";
+import { cekirdekKur, erKur, golgiKur, duvarKur } from "./organel-anim-3";
+import { kofulKur, zarKur } from "./organel-anim-4";
+import { peroksizomKur } from "./peroksizom-anim";
+import { ribozomKur } from "./ribozom-anim";
 import { birlestir } from "./birlestir";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -152,11 +154,23 @@ export function kur(kutu: HTMLElement) {
     if (organelAnim) organelAnim.guncelle(dt, t / 1000);
     kontrol.update();
     cizer.render(sahne, kamera);
+    // Etiketleri yerleştir; üst üste gelenleri en yakın boş yere kaydır
+    const G = tuval.clientWidth, Y = tuval.clientHeight;
+    const liste: { e: HTMLElement; x: number; y: number; g: number; h: number }[] = [];
     for (const { e, p } of etiketler) {
       if (e.hidden) continue;
       v.copy(p).applyMatrix4((detay ?? hucre).matrixWorld).project(kamera);
-      e.style.opacity = v.z > 1 ? "0" : "1";
-      e.style.left = `${(v.x + 1) * 50}%`; e.style.top = `${(1 - v.y) * 50}%`;
+      const disarida = v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
+      e.style.opacity = disarida ? "0" : "1";
+      if (!disarida) liste.push({ e, x: ((v.x + 1) / 2) * G, y: ((1 - v.y) / 2) * Y, g: e.offsetWidth + 4, h: e.offsetHeight + 3 });
+    }
+    const dolu: typeof liste = [];
+    for (const l of liste.sort((m, n) => m.y - n.y)) {
+      const carpar = (y: number) => dolu.some((d) => Math.abs(d.x - l.x) < (d.g + l.g) / 2 && Math.abs(d.y - y) < (d.h + l.h) / 2);
+      let y = l.y;
+      for (let i = 1; carpar(y) && i <= 12; i++) y = l.y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * l.h;
+      l.y = y; dolu.push(l);
+      l.e.style.left = `${(l.x / G) * 100}%`; l.e.style.top = `${(l.y / Y) * 100}%`;
     }
     if (gorunur && (!az || oynuyor || gecis)) kare = requestAnimationFrame(ciz);
   }

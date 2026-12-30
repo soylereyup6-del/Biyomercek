@@ -1,0 +1,23 @@
+---
+const gruplar = [
+  ["Bakteri hücresi", true, [["zar", "Hücre zarfı"], ["nukleoid", "Nükleoid ve plazmit"], ["kamci", "Kamçı ve pilus"], ["ribozom", "70S ribozom"]]],
+  ["Hayvan hücresi", false, [["zar", "Hücre zarı"], ["cekirdek", "Çekirdek"], ["ger", "Endoplazmik retikulum"], ["golgi", "Golgi"], ["mito", "Mitokondri"], ["ribozom", "Ribozom"], ["peroksizom", "Peroksizom"], ["lizozom", "Lizozom"], ["sentrozom", "Sentrozom"]]],
+  ["Bitki hücresine özgü", false, [["duvar", "Hücre çeperi"], ["koful", "Merkezi koful"], ["kloroplast", "Kloroplast"]]],
+] as const;
+---
+<section id="atolye" style="max-width:1100px;margin:0 auto;padding:40px 20px">
+  <h2>Yakından incele</h2>
+  <p>Bir yapıya dokun, aşamalı 3B animasyonu açılsın.</p>
+  {gruplar.map(([ad, bakteri, liste]) => (
+    <h3>{ad}</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      {liste.map(([id, yazi]) => <button type="button" data-yakin={id} data-bakteri={bakteri ? "1" : ""} style="padding:10px 16px;border-radius:999px;border:1px solid #48c9b0;background:transparent;color:inherit;font:inherit;cursor:pointer">{yazi}</button>)}
+    </div>
+  ))}
+</section>
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-yakin]").forEach((b) => (b.onclick = async () => {
+    const { yakinBak } = await import("../scripts/yakin-bak");
+    yakinBak(b.dataset.yakin!, !!b.dataset.bakteri);
+  }));
+</script>

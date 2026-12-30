@@ -9,6 +9,17 @@ import { hayvan } from "../data/site";
           <button data-organel={o.id} data-x={o.x} data-y={o.y} data-s={o.s} data-ad={o.ad} data-bilgi={o.bilgi}>{o.ad}</button>
         ))}
       </div>
+      <div class="hucre3b">
+        <canvas aria-label="Hayvan hücresinin kesit görünümlü 3B modeli"></canvas>
+        <div class="arac3b">
+          <button type="button" data-is="adlar" aria-pressed="false">Adları göster</button>
+          <button type="button" data-is="yakin" aria-label="Yakınlaştır">+</button>
+          <button type="button" data-is="uzak" aria-label="Uzaklaştır">−</button>
+          <button type="button" data-is="sifirla">Sıfırla</button>
+        </div>
+      </div>
+      <p class="not3b">Organele tıkla · Sürükleyerek döndür · Ctrl/Shift + tekerlek ya da + − ile yakınlaş. Temsili kesit modeli: ölçekli değildir, organel sayısı azaltılmıştır.</p>
+
       <svg viewBox="0 0 600 420" role="img" aria-label="Basitleştirilmiş hayvan hücresi modeli">
         <g class="sahne">
           <g class="organel" data-id="zar"><ellipse class="cizgi" cx="300" cy="210" rx="275" ry="190" fill="#fbe3d6" stroke="#b8441a" stroke-width="7" /></g>
@@ -32,3 +43,13 @@ import { hayvan } from "../data/site";
 <style>
   @import "../styles/temel.css";
 </style>
+<script>
+  const kutu = document.querySelector<HTMLElement>("#hayvan .hucre3b")!;
+  const bekle = new ResizeObserver(() => {
+    if (!kutu.clientWidth) return;
+    bekle.disconnect();
+    import("../scripts/hayvan-3b").then((m) => m.kur(kutu)).then(() => kutu.closest("#hayvan")!.classList.add("uc-boyutlu")).catch(() => kutu.remove());
+  });
+  bekle.observe(kutu);
+</script>
+

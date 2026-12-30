@@ -1,21 +1,21 @@
 // Mitokondri: anatomi, pirüvat oksidasyonu, Krebs döngüsü, ETS ve ATP sentezi
 import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { sahneAraci, V, type Mat, type Asama } from "./anim-arac";
+import { sahneAraci, proteinGeo, V, type Mat, type Asama } from "./anim-arac";
 
 const asm = (baslik: string, metin: string, x = 0, z = 6.8): Asama => ({ baslik, metin, cam: V(x, .4, z), hedef: V(x, 0, 0) });
 const ASAMALAR: Asama[] = [
   asm("1/6 · Mitokondri", "Porinli dış zar, zarlar arası boşluk ve krista denen derin kıvrımlar yapan iç zar. Krebs döngüsü matrikste, elektron taşıma sistemi iç zarda gerçekleşir."),
   asm("2/6 · Pirüvat oksidasyonu", "Glikolizden gelen pirüvat (3C) matrikse taşınır. Bir CO₂ ayrılır, NADH oluşur ve kalan 2C’li asetil grubu koenzim A’ya bağlanır."),
   asm("3/6 · Krebs döngüsü", "Asetil (2C) + oksaloasetat (4C) → sitrat (6C). Her turda 2 CO₂, 3 NADH, 1 FADH₂ ve 1 ATP (veya GTP) çıkar; oksaloasetat yenilenir."),
-  asm("4/6 · Elektron taşıma sistemi", "NADH elektronlarını Kompleks I’e, FADH₂ Kompleks II’ye verir. Elektronlar ubikinon (Q) → Kompleks III → sitokrom c → Kompleks IV yolunu izler. I, III ve IV H⁺ pompalar; II pompalamaz."),
-  asm("5/6 · Son elektron alıcısı O₂", "Kompleks IV’te O₂ + 4e⁻ + 4H⁺ → 2H₂O. O₂ olmazsa elektron akışı durur.", 1.2, 4.3),
+  asm("4/6 · Elektron taşıma sistemi", "NADH elektronlarını 1. komplekse, FADH₂ ise 2. komplekse verir. Elektronlar ubikinon (Q) → 3. kompleks → sitokrom c → 4. kompleks yolunu izler. 1, 3 ve 4 H⁺ pompalar; 2 pompalamaz."),
+  asm("5/6 · Son elektron alıcısı O₂", "4. komplekste O₂ + 4e⁻ + 4H⁺ → 2H₂O. O₂ olmazsa elektron akışı durur.", 1.2, 4.3),
   asm("6/6 · Kemiozmoz ve ATP", "H⁺, derişimin yüksek olduğu zarlar arası boşluktan ATP sentaz içinden matrikse döner; rotor döndükçe ADP + Pᵢ → ATP. Bir glikozdan toplam yaklaşık 30–32 ATP elde edilir.", 2.2, 4.3),
 ];
 
 export function mitokondriKur(kutu: HTMLElement, mat: Mat, kamera: THREE.PerspectiveCamera, kontrol: OrbitControls) {
   const a = sahneAraci(kutu, kamera, kontrol, ASAMALAR, tick);
-  const { ekle, boru, etiket, kure, grup } = a;
+  const { ekle, etiket, kure, grup } = a;
   const M = new Map<number, THREE.Material>();
   const m = (c: number) => M.get(c) ?? M.set(c, mat(c, 1, 0)).get(c)!;
   const alt = (p: THREE.Object3D = grup) => { const g = new THREE.Group(); p.add(g); return g; };
@@ -26,13 +26,14 @@ export function mitokondriKur(kutu: HTMLElement, mat: Mat, kamera: THREE.Perspec
   const yarim = new THREE.SphereGeometry(1, 48, 28, Math.PI, Math.PI);
   ekle(anatomi, yarim, m(0xa8432f), [0, 0, 0], [2.8, 1.5, .95]);
   ekle(anatomi, yarim, m(0xf0b27a), [0, 0, .01], [2.55, 1.28, .82]);
-  const ic: THREE.Vector3[] = [];
-  for (let i = 0; i <= 14; i++) {
-    const x = -2.2 + i * .314, h = Math.sqrt(1 - (x / 2.45) ** 2);
-    const ust = i % 2 ? 1 : -1;
-    ic.push(V(x - .1, ust * h * 1.05, -.2), V(x, -ust * h * .35, -.2), V(x + .1, ust * h * 1.05, -.2));
+  for (let i = 0; i < 8; i++) {
+    const x = -1.9 + i * .54, ust = i % 2 ? 1 : -1, h = Math.sqrt(1 - (x / 2.55) ** 2) * 1.2;
+    const yol = new THREE.CatmullRomCurve3([V(x, ust * h, -.1), V(x + .09, ust * h * .5, -.05), V(x - .07, 0, 0), V(x + .02, -ust * h * .3, 0)]);
+    for (const [r, c, z] of [[.15, 0xc0501a, 0], [.075, 0xf8c9a0, .11]]) {
+      ekle(anatomi, new THREE.TubeGeometry(yol, 40, r, 16), m(c), [0, 0, z]);
+      top(anatomi, c, x + .02, -ust * h * .3, z, r);
+    }
   }
-  boru(ic, .045, m(0xd35400), anatomi);
   for (const [x, y] of [[2.8, 1.5], [2.55, 1.28]]) ekle(anatomi, new THREE.TorusGeometry(1, .035, 8, 80), m(0x873222), [0, 0, 0], [x, y, 1]);
   for (let i = 0; i < 12; i++) ekle(anatomi, new THREE.TorusGeometry(.07, .03, 6, 12), m(0x6c8ebf), [Math.cos(i * .524) * 2.68, Math.sin(i * .524) * 1.39, .12]);
 
@@ -59,14 +60,15 @@ export function mitokondriKur(kutu: HTMLElement, mat: Mat, kamera: THREE.Perspec
   const kuyruk = new THREE.CylinderGeometry(.012, .012, .18, 5);
   for (let x = -2.8; x <= 2.8; x += .17)
     for (const yon of [1, -1]) {
-      top(zar, 0xe59866, x, yon * .25, -.2, .068);
-      ekle(zar, kuyruk, m(0xd8c56a), [x, yon * .11, -.2]);
+      for (const z of [-.4, -.2]) {
+        top(zar, 0xe59866, x, yon * .25, z, .072);
+        for (const dx of [-.025, .025]) ekle(zar, kuyruk, m(0xd8c56a), [x + dx, yon * .11, z]);
+      }
       top(zar, 0xc0705a, x, 1.45 + yon * .09, -.2, .068);
     }
   for (const x of [-1.6, .9]) ekle(zar, new THREE.TorusGeometry(.16, .08, 8, 18), m(0x6c8ebf), [x, 1.45, -.1]).rotation.x = Math.PI / 2;
-  const protein = (c: number, x: number, y: number, r: number, n: number) => {
-    for (let i = 0; i < n; i++) top(zar, c, x + Math.cos(i * 2.4) * r * (i % 3) / 2.5, y + (i / n - .5) * r * 2.2, Math.sin(i * 2.4) * r * .4, r * .6);
-  };
+  const protein = (c: number, x: number, y: number, r: number, n: number) =>
+    ekle(zar, proteinGeo(n + x), m(c), [x, y, 0], [r * .95, n > 8 ? r * 1.4 : r, r * .8]);
   protein(0x2e86c1, -2, 0, .34, 14); protein(0x2e86c1, -2.2, -.4, .24, 7); // I (L biçimli)
   protein(0x27ae60, -1.15, -.22, .24, 9); protein(0x8e5ab5, -.25, 0, .32, 14);
   protein(0xc0392b, .45, .42, .11, 3); protein(0xd68910, 1.2, 0, .3, 14);
@@ -89,7 +91,7 @@ export function mitokondriKur(kutu: HTMLElement, mat: Mat, kamera: THREE.Perspec
     ["Pirüvat (3C)", -2, .7, [1]], ["Pirüvat dehidrojenaz", 0, -.6, [1]], ["Asetil-CoA", 1.7, .55, [1]],
     ["Oksaloasetat (4C)", -1.5, -.8, [2]], ["Sitrat (6C)", 1.2, 1.05, [2]], ["CO₂", 2, .1, [1, 2]], ["NADH / FADH₂", -1.9, .8, [2]],
     ["Zarlar arası boşluk", -2.4, .85, [3, 4, 5]], ["Matriks", -2.6, -1.1, [3, 4, 5]],
-    ["I", -2, .55, [3]], ["II", -1.15, -.75, [3]], ["Q", -.75, .15, [3]], ["III", -.25, .6, [3, 4]], ["Sit c", .45, .7, [3, 4]], ["IV", 1.2, .55, [3, 4]],
+    ["1. Kompleks", -2, .55, [3]], ["2. Kompleks", -1.15, -.75, [3]], ["Q", -.75, .15, [3]], ["3. Kompleks", -.25, .6, [3, 4]], ["Sit c", .45, .7, [3, 4]], ["4. Kompleks", 1.2, .55, [3, 4]],
     ["O₂ → H₂O", 1.3, -.95, [4]], ["ATP sentaz", 2.25, .55, [3, 5]], ["ADP + Pᵢ → ATP", 2.25, -1.2, [5]],
   ];
   E.forEach(([y, x, yy, s]) => etiket(y, x, yy, .15, false, s));

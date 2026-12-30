@@ -4,6 +4,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { turler, EK, BAKTERI } from "./turler";
 import { surecler } from "./surec";
+import { yakinBak, YAKIN, BAKTERI_YAKIN } from "./yakin-bak";
 
 // ad, renk, yapı, görev, konum, nasıl çalışır
 const BILGI: Record<string, [string, number, string, string, string, string]> = {
@@ -201,6 +202,7 @@ export function kur(kutu: HTMLElement) {
       satir.append(b);
     };
     if (olaylar[id]) dugme("▶ Süreci izle", () => modSec(id));
+    if (id in (tur === "bakteri" ? BAKTERI_YAKIN : YAKIN)) dugme("🔬 Yakından incele", () => yakinBak(id, tur === "bakteri"));
     dugme("Yaklaş", yaklas);
     dugme(gruplar[id].visible ? "Gizle" : "Göster", () => { gruplar[id].visible = !gruplar[id].visible; sec(id); });
   }

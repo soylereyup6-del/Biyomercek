@@ -57,44 +57,6 @@ export function cekirdekKur(kutu: HTMLElement, mat: Mat, kamera: THREE.Perspecti
   return s;
 }
 
-export function ribozomKur(kutu: HTMLElement, mat: Mat, kamera: THREE.PerspectiveCamera, kontrol: OrbitControls) {
-  let trna1: THREE.Mesh, trna2: THREE.Mesh, mrnaSerit: THREE.Mesh;
-  const zincir: THREE.Mesh[] = [];
-
-  const s = sahneAraci(kutu, kamera, kontrol, [
-    { baslik: "1/4 · Ribozom yapısı", metin: "Büyük ve küçük alt birimden oluşur; aralarındaki oluktan mRNA geçer.", cam: V(.2, .2, 6.8), hedef: V(0, 0, 0) },
-    { baslik: "2/4 · mRNA bağlanması", metin: "mRNA şeridi küçük alt birime yerleşir; üçlü kodonlar sırayla okunur.", cam: V(0, -.35, 3.8), hedef: V(0, -.35, .6) },
-    { baslik: "3/4 · tRNA aminoasit getirir", metin: "Antikodonu kodonla eşleşen tRNA, taşıdığı aminoasidi büyük alt birime bırakır.", cam: V(.25, .15, 3.8), hedef: V(.1, .1, .3) },
-    { baslik: "4/4 · Polipeptit uzaması", metin: "Aminoasitler peptit bağlarıyla birleşerek çıkış tünelinden protein zinciri olarak uzar.", cam: V(.1, .95, 4.0), hedef: V(0, .85, .1) },
-  ], (a, _dt, z) => {
-    mrnaSerit.position.x = a >= 1 ? -((z * .18) % .6) : 0;
-    const tp = (z * .45) % 1;
-    trna1.position.lerpVectors(V(1.6, -.15, .9), V(.2, -.1, .8), tp);
-    trna2.position.lerpVectors(V(-.25, -.1, .8), V(-1.6, -.2, .9), tp);
-    trna1.visible = trna2.visible = a >= 2;
-    const gorunen = a < 3 ? Math.floor(((z * 1.5) % 4) + 3) : zincir.length;
-    zincir.forEach((o, i) => { o.visible = a >= 2 && i < gorunen; });
-  });
-
-  for (const [y, sc, c] of [[.35, [1.45, 1.05, .95], 0x8a7bd0], [-.9, [1.2, .58, .82], 0xe0a85a]] as const) {
-    s.ekle(s.grup, s.kure, mat(c, 1, 4), [0, y, 0], [...sc]);
-  }
-  mrnaSerit = s.boru([V(-2.6, -.45, .6), V(-1.1, -.3, .95), V(0, -.3, 1.08), V(1.1, -.3, .95), V(2.6, -.2, .6)], .065, mat(0xd04a6a));
-  trna1 = s.mol(0x48c9b0, .14, new THREE.CylinderGeometry(.08, .08, .38, 12));
-  trna2 = s.mol(0x5dade2, .14, new THREE.CylinderGeometry(.08, .08, .38, 12));
-  for (let i = 0; i < 10; i++) {
-    zincir.push(s.ekle(s.grup, s.kure, mat(i % 2 ? 0x5ac09a : 0x2ecc71), [Math.sin(i * .8) * .22, 1.25 + i * .13, i * .02], .11));
-  }
-
-  s.etiket("Büyük alt birim", -1.3, .65, .4, false, 0);
-  s.etiket("Küçük alt birim", 1.0, -1.2, .5, false, 0);
-  s.etiket("mRNA (kodonlar)", -2.0, -.55, .65, true, 1);
-  s.etiket("tRNA + aminoasit", 1.15, .05, .9, true, 2);
-  s.etiket("Uzayan polipeptit", 0, 2.35, .15, true, 3);
-  s.baslat();
-  return s;
-}
-
 export function golgiKur(kutu: HTMLElement, mat: Mat, kamera: THREE.PerspectiveCamera, kontrol: OrbitControls) {
   let gelen: THREE.Mesh;
   const gidenler: THREE.Mesh[] = [];

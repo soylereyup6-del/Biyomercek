@@ -19,7 +19,7 @@ import { bitki } from "../data/site";
           <button type="button" data-is="sifirla">Sıfırla</button>
         </div>
       </div>
-      <p class="not3b">Sürükleyerek döndür · Ctrl/Shift + tekerlek ya da + − ile yakınlaş. Temsili kesit modeli: ölçekli değildir, organel sayısı azaltılmıştır.</p>
+      <p class="not3b">Organele tıkla · Sürükleyerek döndür · Ctrl/Shift + tekerlek ya da + − ile yakınlaş. Temsili kesit modeli: ölçekli değildir, organel sayısı azaltılmıştır.</p>
 
       <svg viewBox="0 0 600 420" role="img" aria-label="Basitleştirilmiş bitki hücresi modeli">
         <g class="sahne">
@@ -57,7 +57,7 @@ import { bitki } from "../data/site";
         <h3 class="o-ad">Hücreyi keşfet</h3>
         <p class="o-bilgi">Yukarıdaki düğmelerden veya çizimden bir organel seç.</p>
         <div class="detay"></div>
-        <small>Basitleştirilmiş modeldir; boyutlar ölçekli değildir ve tüm organeller henüz gösterilmiyor.</small>
+        <small>Temsili modeldir; boyutlar, molekül sayıları ve süreç hızları gerçek ölçekte değildir.</small>
       </article>
     </section>
 
@@ -76,14 +76,24 @@ import { bitki } from "../data/site";
 </script>
 
 <style is:global>
-  #hucre .hucre3b { position: relative; height: clamp(360px, 62vw, 600px); border-radius: 22px; overflow: hidden; border: 1px solid #3fd0c933; background: radial-gradient(circle at 50% 42%, #1d3d46, #060c16 78%); }
+  #hucre .hucre3b { position: relative; width: min(1280px, calc(100vw - 24px)); margin-left: 50%; transform: translateX(-50%); height: clamp(480px, 84vh, 900px); border-radius: 22px; overflow: hidden; border: 1px solid #3fd0c933; background: radial-gradient(circle at 50% 42%, #1d3d46, #060c16 78%); }
   #hucre .hucre3b canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
   #hucre .arac3b { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
   #hucre .arac3b button { flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid #3fd0c966; background: #07121dcc; color: #e6ebf5; font-size: 13px; }
   #hucre .arac3b button[aria-pressed="true"] { background: #3fd0c9; color: #04060d; }
   #hucre .hucre3b > span { position: absolute; transform: translate(-50%, -50%); padding: 2px 9px; border-radius: 99px; border: 1px solid #ffffff88; background: #050a14d9; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
   #hucre .hucre3b > span[hidden] { display: none; }
+  #hucre .hucre3b > span.mol { border-color: #ffe45c; transform: translate(-50%, -190%); }
+  #hucre .hucre3b .adim { position: absolute; top: 10px; left: 10px; right: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; background: #050a14e6; color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
+  #hucre .hucre3b .arac3b button[hidden], #hucre .detay[hidden] { display: none; }
+  @media (max-width: 600px) { #hucre .hucre3b { height: 72vh; } #hucre .hucre3b .adim { font-size: 12px; } }
   @media (max-width: 600px) { #hucre .hucre3b > span { font-size: 9px; padding: 0 5px; } }
+  #hucre .mekanizma { margin-top: 12px; padding: 12px; border-radius: 16px; background: #07121d; color: #fff; }
+  #hucre .mekanizma p { margin: 0 0 8px; min-height: 3em; line-height: 1.5; }
+  #hucre .mekanizma > div { overflow-x: auto; }
+  #hucre .mekanizma svg { display: block; width: 100%; min-width: 620px; max-height: 70vh; }
+  #hucre .mekanizma button { min-height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid #3fd0c966; background: #0d2030; color: #fff; }
+  #hucre .hucre3b:fullscreen { width: 100vw; height: 100vh; margin: 0; transform: none; border-radius: 0; }
   #hucre .not3b { font-size: 12px; color: var(--soluk); }
   #hucre.uc-boyutlu > svg { display: none; } /* düz çizim yalnızca 3B açılamazsa görünür */
 </style>

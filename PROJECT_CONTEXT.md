@@ -1,5 +1,5 @@
 # PROJECT_CONTEXT
-Son güncelleme: 22 Aralık 2026
+Son güncelleme: 30 Aralık 2026
 
 ## Yeni sohbete başlarken
 Bu dosyayı, ROADMAP.md ve TASKS.md ile birlikte yükle ve "Kaldığımız yerden devam edelim" yaz.
@@ -29,13 +29,18 @@ Dijital Hücre Laboratuvarı, Moleküler Animasyonlar, Simülasyon Laboratuvarı
 - Taslak yazı tipleri (onay bekliyor): Fraunces, Inter, JetBrains Mono.
 
 ## Teknolojiler
-Astro, React, TypeScript, Three.js, SVG + GSAP, Blender, Figma, Git/GitHub.
+Astro, TypeScript, Three.js. (React ve GSAP projede kurulu değil.)
 
-## Tamamlanan özellikler
-Boş Astro projesi kullanıcının bilgisayarında çalışıyor (Belgeler\biyoloji-platformu\biyomercek). Node 26, npm 11.21.3. Git henüz yüklenemedi.
+## Sayfalar
+/ (ana sayfa), /evrim (zaman yolculuğu), /agac (yaşam ağacı), /sahne (3D canlı sahneleri).
 
-## Mevcut durum ve sıradaki adım
-index.astro içinde ana sayfa, mikroskop, bitki hücresi (10 organel), hayvan hücresi (8 organel) ve fark tablosu var. Derleme başarılı, tarayıcı testi bekliyor. Sıradaki: telefon testi, bilimsel kaynak kontrolü, organel animasyonlarını zenginleştirme. Kullanıcı tercihi: kod parça parça değil, tam dosya; adımlar büyük olsun. Siteyi açmak için: biyomercek klasöründe npm run dev.
+## Bitki hücresi aşamaları
+1. 3B hücre modeli: tamamlandı (src/scripts/bitki-3b.ts).
+2. Organellerin ayrıntılı modelleri: tamamlandı (src/scripts/organel-model.ts).
+3. Modele tıklama ve süreç animasyonları: kodlandı (src/scripts/organel-surec.ts), kullanıcı en son kontrol edecek.
+4. Son kalite, mobil, performans: kodlandı, kontrol bekliyor. Bilimsel metinler kaynakla doğrulanmadı.
 
-## Açık sorular
-Haftalık süre, taslak onayı. İşletim sistemi: Windows.
+5. Kendiliğinden ilerleyen ayrıntılı mekanizmalar: ribozom, çekirdek, mitokondri, kloroplast kodlandı (src/scripts/mekanizma.ts). Kalan: ER, Golgi, koful, zar, duvar, peroksizom. Genel hücre hareketi eklendi.
+
+## Açık işler
+/sahne için 12 hayvan modeli eksik (lisans beklemede). Görseller yerele indirilmeli.

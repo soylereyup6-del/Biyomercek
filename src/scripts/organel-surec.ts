@@ -12,3 +12,21 @@ export function organelBul(x: number, y: number) {
   if (yakin) return yakin[0];
   return ((x - .55) / 2.1) ** 2 + ((y + .1) / 1.48) ** 2 < 1 ? "koful" : null;
 }
+
+const KONUMLAR: Record<string, [number, number, number]> = {
+  duvar: [-2.7, 2.2, .6],
+  zar: [3.12, -1.3, .5],
+  koful: [.55, -.1, .2],
+  cekirdek: [-2.02, .8, .2],
+  er: [-2.35, -.35, .2],
+  golgi: [-2.35, -1.55, .2],
+  kloroplast: [.45, 1.78, .2],
+  mitokondri: [-1.25, -1.22, .3],
+  ribozom: [-1.2, .5, .1],
+  peroksizom: [2.7, -.1, .45],
+};
+
+export function organelKonum(id: string): [number, number, number] {
+  return KONUMLAR[id] ?? [0, 0, .2];
+}
+

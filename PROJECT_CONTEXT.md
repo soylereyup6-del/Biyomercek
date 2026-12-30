@@ -34,13 +34,13 @@ Astro, TypeScript, Three.js. (React ve GSAP projede kurulu değil.)
 ## Sayfalar
 / (ana sayfa), /evrim (zaman yolculuğu), /agac (yaşam ağacı), /sahne (3D canlı sahneleri).
 
-## Bitki hücresi aşamaları
-1. 3B hücre modeli: tamamlandı (src/scripts/bitki-3b.ts).
-2. Organellerin ayrıntılı modelleri: tamamlandı (src/scripts/organel-model.ts).
-3. Modele tıklama ve süreç animasyonları: kodlandı (src/scripts/organel-surec.ts), kullanıcı en son kontrol edecek.
-4. Son kalite, mobil, performans: kodlandı, kontrol bekliyor. Bilimsel metinler kaynakla doğrulanmadı.
-
-5. Kendiliğinden ilerleyen ayrıntılı mekanizmalar: ribozom, çekirdek, mitokondri, kloroplast kodlandı (src/scripts/mekanizma.ts). Kalan: ER, Golgi, koful, zar, duvar, peroksizom. Genel hücre hareketi eklendi.
+## Bitki hücresi aşamaları (güncel brief)
+1. 3B hücre görünümü ve model kalitesi: tamamlandı ([bitki-3b.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/bitki-3b.ts), [organel-model.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-model.ts)).
+2. Organel seçme, kamera yaklaşması, yakınlaştırma, kaydırma ve hücreye geri dönme: tamamlandı ([bitki-3b.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/bitki-3b.ts), [organel-surec.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/organel-surec.ts), [BitkiHucresi.astro](file:///home/antigravity/soylereyup6-del/Biyomercek/src/components/BitkiHucresi.astro)).
+3. Kloroplast 3B iç yapısı ve fotosentez animasyonu: tamamlandı ([kloroplast-anim.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/kloroplast-anim.ts)).
+4. Mitokondri 3B iç yapısı ve hücresel solunum animasyonu: tamamlandı, kullanıcı onayı bekliyor ([mitokondri-anim.ts](file:///home/antigravity/soylereyup6-del/Biyomercek/src/scripts/mitokondri-anim.ts)).
+5. Diğer organeller tek tek: sırada.
+6. Uyum, performans ve bilimsel doğruluk kontrolü: sırada.
 
 ## Açık işler
 /sahne için 12 hayvan modeli eksik (lisans beklemede). Görseller yerele indirilmeli.

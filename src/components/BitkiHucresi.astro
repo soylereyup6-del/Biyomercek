@@ -81,11 +81,15 @@ import { bitki } from "../data/site";
   #hucre .arac3b { position: absolute; left: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
   #hucre .arac3b button { flex: none; min-width: 44px; min-height: 40px; padding: 0 12px; border-radius: 99px; border: 1px solid #3fd0c966; background: #07121dcc; color: #e6ebf5; font-size: 13px; }
   #hucre .arac3b button[aria-pressed="true"] { background: #3fd0c9; color: #04060d; }
-  #hucre .hucre3b > span { position: absolute; transform: translate(-50%, -50%); padding: 2px 9px; border-radius: 99px; border: 1px solid #ffffff88; background: #050a14d9; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+  #hucre .hucre3b > span { position: absolute; transform: translate(-50%, -50%); padding: 2px 9px; border-radius: 99px; border: 1px solid #ffffff88; background: #050a14d9; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; transition: opacity .15s; }
   #hucre .hucre3b > span[hidden] { display: none; }
   #hucre .hucre3b > span.mol { border-color: #ffe45c; transform: translate(-50%, -190%); }
   #hucre .hucre3b .adim { position: absolute; top: 10px; left: 10px; right: 10px; margin: 0; padding: 8px 12px; border-radius: 12px; background: #050a14e6; color: #fff; font-size: 14px; line-height: 1.45; pointer-events: none; }
   #hucre .hucre3b .arac3b button[hidden], #hucre .detay[hidden] { display: none; }
+  @media (max-width: 700px) {
+    #hucre .secim { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+    #hucre .secim button { scroll-snap-align: center; white-space: nowrap; }
+  }
   @media (max-width: 600px) { #hucre .hucre3b { height: 72vh; } #hucre .hucre3b .adim { font-size: 12px; } }
   @media (max-width: 600px) { #hucre .hucre3b > span { font-size: 9px; padding: 0 5px; } }
   #hucre .mekanizma { margin-top: 12px; padding: 12px; border-radius: 16px; background: #07121d; color: #fff; }

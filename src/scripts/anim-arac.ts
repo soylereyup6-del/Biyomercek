@@ -3,7 +3,7 @@ import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 export type Mat = (renk: number, saydam?: number, kabarti?: number) => THREE.Material;
-export type Etiket = { e: HTMLSpanElement; p: THREE.Vector3; asama?: number };
+export type Etiket = { e: HTMLSpanElement; p: THREE.Vector3; asama?: number | number[] };
 export type Asama = { baslik: string; metin: string; cam: THREE.Vector3; hedef: THREE.Vector3 };
 export const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -35,7 +35,7 @@ export function sahneAraci(
     ekle(parent, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(n), n.length * 10, k, 8), m);
   const mol = (renk: number, s = .06, geo: THREE.BufferGeometry = kure) =>
     ekle(grup, geo, new THREE.MeshBasicMaterial({ color: renk }), [0, 0, 0], s);
-  const etiket = (yazi: string, x: number, y: number, z: number, isMol = false, asama?: number) => {
+  const etiket = (yazi: string, x: number, y: number, z: number, isMol = false, asama?: number | number[]) => {
     const e = document.createElement("span");
     e.textContent = yazi;
     if (isMol) e.className = "mol";
@@ -60,17 +60,23 @@ export function sahneAraci(
   const bSonra = dugme("Sonraki ▶");
   const bBasa = dugme("Başa al");
 
-  let asama = 0, oynuyor = true, etiketAcik = innerWidth >= 600;
+  const cubuk = document.createElement("progress");
+  cubuk.max = 1; cubuk.style.cssText = "width:100%;height:4px;display:block";
+  kutu.append(cubuk);
+  const SURE = 7; // saniye: her aşamanın süresi
+  let gecen = 0;
+  let asama = 0, oynuyor = !matchMedia("(prefers-reduced-motion: reduce)").matches, etiketAcik = innerWidth >= 600;
   let camGecis: { basP: THREE.Vector3; basH: THREE.Vector3; t: number } | null = null;
 
   const etiketGuncelle = () => {
     for (const x of etiketler) {
-      x.e.hidden = !etiketAcik || (x.asama !== undefined && x.asama !== 0 && x.asama !== asama);
+      x.e.hidden = !etiketAcik || (Array.isArray(x.asama) ? !x.asama.includes(asama) : x.asama !== undefined && x.asama !== 0 && x.asama !== asama);
     }
   };
   const asamaSec = (yeni: number) => {
     asama = (yeni + asamalar.length) % asamalar.length;
     const a = asamalar[asama];
+    gecen = 0; cubuk.value = 0;
     adimYazi.textContent = `${a.baslik}: ${a.metin}`;
     camGecis = { basP: kamera.position.clone(), basH: kontrol.target.clone(), t: performance.now() };
     etiketGuncelle();
@@ -81,7 +87,7 @@ export function sahneAraci(
   bBasa.onclick = () => { oynuyor = true; bOynat.textContent = "Duraklat"; asamaSec(0); };
   bOynat.onclick = () => { oynuyor = !oynuyor; bOynat.textContent = oynuyor ? "Duraklat" : "Oynat"; };
 
-  const baslat = () => asamaSec(0);
+  const baslat = () => { bOynat.textContent = oynuyor ? "Duraklat" : "Oynat"; asamaSec(0); };
 
   return {
     grup, etiketler, kure, ekle, boru, mol, etiket, baslat,
@@ -93,10 +99,13 @@ export function sahneAraci(
         kontrol.target.lerpVectors(camGecis.basH, asamalar[asama].hedef, s);
         if (k === 1) camGecis = null;
       }
-      if (oynuyor) tick(asama, dt, zaman);
+      if (!oynuyor) return;
+      gecen += dt; cubuk.value = gecen / SURE;
+      if (gecen >= SURE) asamaSec(asama + 1);
+      tick(asama, dt, zaman);
     },
     temizle: () => {
-      adimYazi.remove(); bOnce.remove(); bOynat.remove(); bSonra.remove(); bBasa.remove();
+      adimYazi.remove(); cubuk.remove(); bOnce.remove(); bOynat.remove(); bSonra.remove(); bBasa.remove();
       etiketler.forEach((x) => x.e.remove());
     },
   };

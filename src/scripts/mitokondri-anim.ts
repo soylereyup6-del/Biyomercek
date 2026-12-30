@@ -1,249 +1,126 @@
-// Aşama 4: Mitokondrinin ayrıntılı 3B iç yapısı ve aşamalı hücresel solunum mekanizması
+// Mitokondri: anatomi, pirüvat oksidasyonu, Krebs döngüsü, ETS ve ATP sentezi
 import * as THREE from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { sahneAraci, V, type Mat, type Asama } from "./anim-arac";
 
-type Mat = (renk: number, saydam?: number, kabarti?: number) => THREE.Material;
-type Etiket = { e: HTMLSpanElement; p: THREE.Vector3; asama?: number };
-
-const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
-
-const ASAMALAR = [
-  {
-    baslik: "1/5 · Mitokondri anatomisi",
-    metin: "Düz dış zar ile kıvrımlı iç zar (krista) arasında zarlar arası boşluk, içte ise enzimce zengin matriks bulunur.",
-    cam: V(.35, .3, 7.4),
-    hedef: V(0, 0, 0),
-  },
-  {
-    baslik: "2/5 · Krebs döngüsü (matriks)",
-    metin: "Pirüvat matrikse girer; Krebs döngüsünde CO₂ açığa çıkarken NADH ve FADH₂ elektron taşıyıcıları yüklenir.",
-    cam: V(-1.0, .2, 3.8),
-    hedef: V(-.95, -.05, -.1),
-  },
-  {
-    baslik: "3/5 · Elektron taşıma zinciri",
-    metin: "NADH/FADH₂ elektronları (e⁻) krista zarındaki protein komplekslerinden geçer; son alıcı O₂ su (H₂O) oluşturur.",
-    cam: V(-.05, .3, 3.5),
-    hedef: V(-.05, .15, -.1),
-  },
-  {
-    baslik: "4/5 · Proton gradyanı",
-    metin: "Elektronların enerjisiyle H⁺ protonları matriksten zarlar arası boşluğa pompalanarak elektrokimyasal fark oluşturur.",
-    cam: V(.35, .35, 3.4),
-    hedef: V(.35, .2, -.1),
-  },
-  {
-    baslik: "5/5 · ATP sentaz ve ATP üretimi",
-    metin: "H⁺ protonları ATP sentaz türbininden matrikse geri akarken dönen rotor ADP’den bol miktarda ATP sentezler.",
-    cam: V(.9, .2, 3.4),
-    hedef: V(.85, .1, -.05),
-  },
+const asm = (baslik: string, metin: string, x = 0, z = 6.8): Asama => ({ baslik, metin, cam: V(x, .4, z), hedef: V(x, 0, 0) });
+const ASAMALAR: Asama[] = [
+  asm("1/6 · Mitokondri", "Porinli dış zar, zarlar arası boşluk ve krista denen derin kıvrımlar yapan iç zar. Krebs döngüsü matrikste, elektron taşıma sistemi iç zarda gerçekleşir."),
+  asm("2/6 · Pirüvat oksidasyonu", "Glikolizden gelen pirüvat (3C) matrikse taşınır. Bir CO₂ ayrılır, NADH oluşur ve kalan 2C’li asetil grubu koenzim A’ya bağlanır."),
+  asm("3/6 · Krebs döngüsü", "Asetil (2C) + oksaloasetat (4C) → sitrat (6C). Her turda 2 CO₂, 3 NADH, 1 FADH₂ ve 1 ATP (veya GTP) çıkar; oksaloasetat yenilenir."),
+  asm("4/6 · Elektron taşıma sistemi", "NADH elektronlarını Kompleks I’e, FADH₂ Kompleks II’ye verir. Elektronlar ubikinon (Q) → Kompleks III → sitokrom c → Kompleks IV yolunu izler. I, III ve IV H⁺ pompalar; II pompalamaz."),
+  asm("5/6 · Son elektron alıcısı O₂", "Kompleks IV’te O₂ + 4e⁻ + 4H⁺ → 2H₂O. O₂ olmazsa elektron akışı durur.", 1.2, 4.3),
+  asm("6/6 · Kemiozmoz ve ATP", "H⁺, derişimin yüksek olduğu zarlar arası boşluktan ATP sentaz içinden matrikse döner; rotor döndükçe ADP + Pᵢ → ATP. Bir glikozdan toplam yaklaşık 30–32 ATP elde edilir.", 2.2, 4.3),
 ];
 
-export function mitokondriKur(
-  kutu: HTMLElement,
-  mat: Mat,
-  kamera: THREE.PerspectiveCamera,
-  kontrol: OrbitControls
-) {
-  const grup = new THREE.Group();
-  const etiketler: Etiket[] = [];
-  const yarim = new THREE.SphereGeometry(1, 56, 32, Math.PI, Math.PI);
-  const kure = new THREE.SphereGeometry(1, 20, 14);
+export function mitokondriKur(kutu: HTMLElement, mat: Mat, kamera: THREE.PerspectiveCamera, kontrol: OrbitControls) {
+  const a = sahneAraci(kutu, kamera, kontrol, ASAMALAR, tick);
+  const { ekle, boru, etiket, kure, grup } = a;
+  const M = new Map<number, THREE.Material>();
+  const m = (c: number) => M.get(c) ?? M.set(c, mat(c, 1, 0)).get(c)!;
+  const alt = (p: THREE.Object3D = grup) => { const g = new THREE.Group(); p.add(g); return g; };
+  const top = (g: THREE.Object3D, c: number, x: number, y: number, z: number, r: number) => ekle(g, kure, m(c), [x, y, z], r);
+  const anatomi = alt(), matriks = alt(), zar = alt();
 
-  const ekle = (
-    parent: THREE.Object3D,
-    geo: THREE.BufferGeometry,
-    m: THREE.Material,
-    p: [number, number, number] = [0, 0, 0],
-    s: number | [number, number, number] = 1
-  ) => {
-    const o = new THREE.Mesh(geo, m);
-    o.position.set(p[0], p[1], p[2]);
-    typeof s === "number" ? o.scale.setScalar(s) : o.scale.set(s[0], s[1], s[2]);
-    parent.add(o);
-    return o;
-  };
-  const boru = (n: THREE.Vector3[], k: number, m: THREE.Material) =>
-    ekle(grup, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(n), n.length * 10, k, 10), m);
-
-  // --- Dış zar, zarlar arası boşluk, kıvrımlı iç zar (kristalar)
-  ekle(grup, yarim, mat(0xc25f3c, 1, 2), [0, 0, 0], [2.65, 1.35, .95]);
-  ekle(grup, yarim, mat(0xf4c09a, .94, .5), [0, 0, .01], [2.38, 1.12, .8]);
-  for (const [a, b, k, c] of [[2.63, 1.33, .052, 0xc25f3c], [2.38, 1.12, .04, 0xe0764a]] as const) {
-    const t = ekle(grup, new THREE.TorusGeometry(1, k, 12, 96), mat(c));
-    t.scale.set(a, b, 1);
+  // --- Anatomi: dış zar, iç zar ve kristalar
+  const yarim = new THREE.SphereGeometry(1, 48, 28, Math.PI, Math.PI);
+  ekle(anatomi, yarim, m(0xa8432f), [0, 0, 0], [2.8, 1.5, .95]);
+  ekle(anatomi, yarim, m(0xf0b27a), [0, 0, .01], [2.55, 1.28, .82]);
+  const ic: THREE.Vector3[] = [];
+  for (let i = 0; i <= 14; i++) {
+    const x = -2.2 + i * .314, h = Math.sqrt(1 - (x / 2.45) ** 2);
+    const ust = i % 2 ? 1 : -1;
+    ic.push(V(x - .1, ust * h * 1.05, -.2), V(x, -ust * h * .35, -.2), V(x + .1, ust * h * 1.05, -.2));
   }
+  boru(ic, .045, m(0xd35400), anatomi);
+  for (const [x, y] of [[2.8, 1.5], [2.55, 1.28]]) ekle(anatomi, new THREE.TorusGeometry(1, .035, 8, 80), m(0x873222), [0, 0, 0], [x, y, 1]);
+  for (let i = 0; i < 12; i++) ekle(anatomi, new THREE.TorusGeometry(.07, .03, 6, 12), m(0x6c8ebf), [Math.cos(i * .524) * 2.68, Math.sin(i * .524) * 1.39, .12]);
 
-  // Krista kıvrımları
-  for (let i = 0; i < 8; i++) {
-    const x = -1.6 + i * .45;
-    const h = 1.02 * Math.sqrt(Math.max(0, 1 - (x / 2.3) ** 2));
-    const y = i % 2 ? 1 : -1;
-    const k = boru([V(x, y * h, -.18), V(x + .06, y * h * .38, -.18), V(x, -y * h * .32, -.18)], .082, mat(0xe0764a, 1, 1));
-    k.scale.z = 2.3;
-    k.position.z = .26;
-  }
+  const molekul = (g: THREE.Object3D, atomlar: number[][]) => { const q = alt(g); atomlar.forEach(([c, x, y, r]) => top(q, c, x, y, 0, r)); return q; };
+  const karbon = (g: THREE.Object3D, n: number) => molekul(g, Array.from({ length: n }, (_, i) => [0x59636b, (i - (n - 1) / 2) * .13, (i % 2) * .06, .085]));
+  const co2 = (g: THREE.Object3D) => molekul(g, [[0xe74c3c, -.13, 0, .075], [0x59636b, 0, 0, .085], [0xe74c3c, .13, 0, .075]]);
+  const tasiyici = (g: THREE.Object3D, c: number) => molekul(g, [[0x3498db, -.1, 0, .08], [c, .06, 0, .1], [0xffffff, .16, .07, .045]]);
 
-  // Mitokondri DNA halkası ve matriks ribozomları
-  boru([V(-.35, -.55, -.15), V(-.12, -.7, -.15), V(.1, -.55, -.15), V(-.12, -.42, -.15), V(-.35, -.55, -.15)], .025, mat(0x8a2f6a));
-  const riboMat = mat(0xfff2d0, 1, 0);
-  for (let i = 0; i < 32; i++) {
-    const a = i * 1.9, r = .4 + (i % 6) * .25;
-    ekle(grup, kure, riboMat, [Math.cos(a) * r * 1.35, Math.sin(a) * r * .55, -.25], .03);
-  }
+  // --- Matriks: pirüvat ve Krebs döngüsü
+  const piruvat = karbon(matriks, 3), asetil = karbon(matriks, 2), pco2 = co2(matriks);
+  const pdh = alt(matriks);
+  for (let i = 0; i < 9; i++) top(pdh, i % 2 ? 0x9b7bc8 : 0x7d5fb2, Math.cos(i * 2.4) * .28, Math.sin(i * 2.4) * .28, -.3, .18);
+  const krebs = alt(matriks);
+  ekle(krebs, new THREE.TorusGeometry(1.2, .035, 8, 80), m(0xf5b041));
+  karbon(krebs, 6).position.set(.9, .8, 0);
+  karbon(krebs, 5).position.set(1.1, -.55, 0);
+  karbon(krebs, 4).position.set(-1.1, -.55, 0);
+  const kco2 = [co2(krebs), co2(krebs)];
+  const nadh = [0, 1, 2].map(() => tasiyici(krebs, 0x76d7c4));
+  const fadh = tasiyici(krebs, 0xf7dc6f);
+  const donen = top(krebs, 0xffffff, 0, 0, .1, .08);
 
-  // --- Aktif mekanizma: Krebs döngüsü, ETZ kompleksleri (I-IV), ATP Sentaz
-  const krebsHalka = ekle(grup, new THREE.TorusGeometry(.36, .038, 12, 48), mat(0xe67e22, .9), [-.95, -.05, -.05]);
-  for (const [cx, cy, c] of [[-.32, .22, 0x3498db], [-.05, .26, 0x2980b9], [.22, .24, 0x1f618d], [.48, .2, 0x5499c7]] as const) {
-    ekle(grup, new THREE.CylinderGeometry(.08, .09, .18, 14), mat(c, 1, 2), [cx, cy, -.02]).rotation.x = Math.PI / 2;
-  }
-
-  // ATP Sentaz (F0 + dönen F1 başlığı)
-  const atpSentaz = new THREE.Group();
-  atpSentaz.position.set(.88, .12, .05);
-  ekle(atpSentaz, new THREE.CylinderGeometry(.11, .11, .18, 16), mat(0x8e44ad), [0, 0, -.12]).rotation.x = Math.PI / 2;
-  const rotor = new THREE.Group();
-  rotor.position.set(0, 0, .06);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    ekle(rotor, kure, mat(i % 2 ? 0xd2b4de : 0x9b59b6), [Math.cos(a) * .085, Math.sin(a) * .085, 0], .06);
-  }
-  atpSentaz.add(rotor);
-  grup.add(atpSentaz);
-
-  // --- Hareketli moleküller
-  const piruvat = ekle(grup, kure, new THREE.MeshBasicMaterial({ color: 0xaf7ac5 }), [-1.6, .35, .15], .07);
-  const co2 = ekle(grup, kure, new THREE.MeshBasicMaterial({ color: 0xd5dbdb }), [-.95, -.55, .15], .06);
-  const elektronlar = Array.from({ length: 4 }, (_, i) => ({
-    o: ekle(grup, kure, new THREE.MeshBasicMaterial({ color: 0x5dade2 }), [0, 0, 0], .042),
-    faz: i / 4,
-  }));
-  const protonlar = Array.from({ length: 6 }, (_, i) => ({
-    o: ekle(grup, kure, new THREE.MeshBasicMaterial({ color: 0xff6b81 }), [0, 0, 0], .045),
-    faz: i / 6,
-  }));
-  const atpMol = ekle(grup, kure, new THREE.MeshBasicMaterial({ color: 0xf1c40f }), [.88, -.35, .15], .08);
-
-  // --- Etiketler
-  const ekleEtiket = (yazi: string, x: number, y: number, z: number, mol = false, asama?: number) => {
-    const e = document.createElement("span");
-    e.textContent = yazi;
-    if (mol) e.className = "mol";
-    kutu.append(e);
-    etiketler.push({ e, p: V(x, y, z), asama });
-  };
-
-  ekleEtiket("Dış zar", -2.55, .35, .15, false, 0);
-  ekleEtiket("İç zar (krista)", .2, .65, .15, false, 0);
-  ekleEtiket("Zarlar arası boşluk", 0, -1.18, .1, false, 0);
-  ekleEtiket("Matriks", 1.25, -.1, .1, false, 0);
-  ekleEtiket("Mitokondri DNA’sı", -.12, -.75, -.05, false, 0);
-
-  ekleEtiket("Pirüvat", -1.45, .35, .2, true, 1);
-  ekleEtiket("Krebs döngüsü", -.95, -.05, .15, false, 1);
-  ekleEtiket("CO₂", -.95, -.65, .2, true, 1);
-  ekleEtiket("e⁻ taşıma zinciri", .08, .48, .15, true, 2);
-  ekleEtiket("O₂ → H₂O", .55, .45, .2, true, 2);
-  ekleEtiket("H⁺ proton gradyanı", .25, .72, .15, true, 3);
-  ekleEtiket("ATP sentaz", .88, .4, .18, false, 4);
-  ekleEtiket("ATP", .95, -.4, .25, true, 4);
-
-  // --- Arayüz: Aşama metni ve Oynat / Duraklat / Önceki / Sonraki / Başa al
-  const adimYazi = document.createElement("p");
-  adimYazi.className = "adim";
-  kutu.append(adimYazi);
-
-  const arac = kutu.querySelector(".arac3b")!;
-  const dugme = (yazi: string) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = yazi;
-    arac.append(b);
-    return b;
-  };
-  const bOnce = dugme("◀ Önceki");
-  const bOynat = dugme("Duraklat");
-  const bSonra = dugme("Sonraki ▶");
-  const bBasa = dugme("Başa al");
-
-  let asama = 0;
-  let oynuyor = true;
-  let camGecis: { basP: THREE.Vector3; basH: THREE.Vector3; t: number } | null = null;
-  let etiketAcik = innerWidth >= 600;
-
-  const etiketGuncelle = () => {
-    for (const x of etiketler) {
-      x.e.hidden = !etiketAcik || (x.asama !== undefined && x.asama !== 0 && x.asama !== asama);
+  // --- İç zar: fosfolipitler, kompleksler, ATP sentaz; üstte porinli dış zar
+  const kuyruk = new THREE.CylinderGeometry(.012, .012, .18, 5);
+  for (let x = -2.8; x <= 2.8; x += .17)
+    for (const yon of [1, -1]) {
+      top(zar, 0xe59866, x, yon * .25, -.2, .068);
+      ekle(zar, kuyruk, m(0xd8c56a), [x, yon * .11, -.2]);
+      top(zar, 0xc0705a, x, 1.45 + yon * .09, -.2, .068);
     }
+  for (const x of [-1.6, .9]) ekle(zar, new THREE.TorusGeometry(.16, .08, 8, 18), m(0x6c8ebf), [x, 1.45, -.1]).rotation.x = Math.PI / 2;
+  const protein = (c: number, x: number, y: number, r: number, n: number) => {
+    for (let i = 0; i < n; i++) top(zar, c, x + Math.cos(i * 2.4) * r * (i % 3) / 2.5, y + (i / n - .5) * r * 2.2, Math.sin(i * 2.4) * r * .4, r * .6);
   };
+  protein(0x2e86c1, -2, 0, .34, 14); protein(0x2e86c1, -2.2, -.4, .24, 7); // I (L biçimli)
+  protein(0x27ae60, -1.15, -.22, .24, 9); protein(0x8e5ab5, -.25, 0, .32, 14);
+  protein(0xc0392b, .45, .42, .11, 3); protein(0xd68910, 1.2, 0, .3, 14);
+  const rotor = alt(zar); rotor.position.x = 2.25;
+  for (let i = 0; i < 10; i++) ekle(rotor, new THREE.CapsuleGeometry(.05, .35, 3, 8), m(0x8e44ad), [Math.cos(i * .628) * .17, 0, Math.sin(i * .628) * .17]);
+  ekle(rotor, new THREE.CylinderGeometry(.05, .05, .5, 8), m(0xd7bde2), [0, -.42, 0]);
+  for (let i = 0; i < 6; i++) top(zar, i % 2 ? 0xbb8fce : 0x7d3c98, 2.25 + Math.cos(i * 1.047) * .18, -.78, Math.sin(i * 1.047) * .18, .16);
 
-  const asamaSec = (yeni: number) => {
-    asama = (yeni + ASAMALAR.length) % ASAMALAR.length;
-    const a = ASAMALAR[asama];
-    adimYazi.textContent = `${a.baslik}: ${a.metin}`;
-    camGecis = { basP: kamera.position.clone(), basH: kontrol.target.clone(), t: performance.now() };
-    etiketGuncelle();
-  };
+  const parcacik = (n: number, c: number, r: number) => Array.from({ length: n }, () => top(zar, c, 0, 0, .3, r));
+  const elektron = parcacik(6, 0x35c8ff, .06), proton = parcacik(15, 0xff5c7a, .05);
+  const yolI = new THREE.CatmullRomCurve3([V(-2.2, -.6, .3), V(-2, 0, .3), V(-1.2, .02, .3), V(-.25, 0, .3), V(.45, .45, .3), V(1.2, 0, .3)]);
+  const yolII = new THREE.CatmullRomCurve3([V(-1.15, -.55, .3), V(-1.15, -.15, .3), V(-.8, .02, .3), V(-.25, 0, .3)]);
+  const nadhE = tasiyici(zar, 0x76d7c4), fadhE = tasiyici(zar, 0xf7dc6f);
+  const oksijen = molekul(zar, [[0xe74c3c, -.065, 0, .085], [0xe74c3c, .065, 0, .085]]);
+  const su = [0, 1].map(() => molekul(zar, [[0xe74c3c, 0, 0, .09], [0xffffff, -.09, -.06, .055], [0xffffff, .09, -.06, .055]]));
+  const atp = molekul(zar, [[0x3498db, -.2, 0, .09], [0xecf0f1, -.08, 0, .065], [0xf39c12, .03, 0, .055], [0xf39c12, .13, .03, .055], [0xf1c40f, .23, 0, .055]]);
 
-  bOnce.onclick = () => asamaSec(asama - 1);
-  bSonra.onclick = () => asamaSec(asama + 1);
-  bBasa.onclick = () => { oynuyor = true; bOynat.textContent = "Duraklat"; asamaSec(0); };
-  bOynat.onclick = () => { oynuyor = !oynuyor; bOynat.textContent = oynuyor ? "Duraklat" : "Oynat"; };
+  const E: [string, number, number, number[]][] = [
+    ["Dış zar (porinli)", -2.3, 1.2, [0]], ["İç zar (krista)", .2, .8, [0]], ["Matriks", -.4, -.9, [0]], ["Zarlar arası boşluk", 2.1, 1.05, [0]],
+    ["Pirüvat (3C)", -2, .7, [1]], ["Pirüvat dehidrojenaz", 0, -.6, [1]], ["Asetil-CoA", 1.7, .55, [1]],
+    ["Oksaloasetat (4C)", -1.5, -.8, [2]], ["Sitrat (6C)", 1.2, 1.05, [2]], ["CO₂", 2, .1, [1, 2]], ["NADH / FADH₂", -1.9, .8, [2]],
+    ["Zarlar arası boşluk", -2.4, .85, [3, 4, 5]], ["Matriks", -2.6, -1.1, [3, 4, 5]],
+    ["I", -2, .55, [3]], ["II", -1.15, -.75, [3]], ["Q", -.75, .15, [3]], ["III", -.25, .6, [3, 4]], ["Sit c", .45, .7, [3, 4]], ["IV", 1.2, .55, [3, 4]],
+    ["O₂ → H₂O", 1.3, -.95, [4]], ["ATP sentaz", 2.25, .55, [3, 5]], ["ADP + Pᵢ → ATP", 2.25, -1.2, [5]],
+  ];
+  E.forEach(([y, x, yy, s]) => etiket(y, x, yy, .15, false, s));
 
-  asamaSec(0);
+  function tick(s: number, dt: number, t: number) {
+    anatomi.visible = s === 0; matriks.visible = s === 1 || s === 2; zar.visible = s >= 3;
+    const p = (t * .22) % 1;
+    piruvat.visible = pdh.visible = s === 1; asetil.visible = s === 1 && p > .5; pco2.visible = asetil.visible;
+    piruvat.visible = s === 1 && p <= .5; piruvat.position.set(-2.2 + p * 4.4, .4 - p * .8, 0);
+    asetil.position.set((p - .5) * 3.6, (p - .5) * .6, 0); pco2.position.set((p - .5) * 3, (p - .5) * 2.6, .2);
+    krebs.visible = s === 2;
+    donen.position.set(Math.cos(1.57 - p * 6.28) * 1.2, Math.sin(1.57 - p * 6.28) * 1.2, .1);
+    kco2.forEach((c, i) => c.position.set(1.35 + p * .8, .4 - i * .7, .1 + p * .2));
+    nadh.forEach((n, i) => { const g = [.3, -1, 2.6][i]; n.position.set(Math.cos(g) * (1.35 + p * .6), Math.sin(g) * (1.35 + p * .5), .1); });
+    fadh.position.set(-.5 - p * .2, -1.3 - p * .4, .1);
+    elektron.forEach((e, i) => { const u = (t * .14 + i / 6) % 1; (i % 3 === 2 && u < .5 ? yolII : yolI).getPoint(u, e.position); e.visible = s === 3 || s === 4; });
+    proton.forEach((h, i) => {
+      const u = (t * .25 + i / 15) % 1;
+      if (s === 5) h.position.set(2.25 + Math.sin(i) * .08, .9 - u * 1.8, .28);
+      else h.position.set([-2, -.25, 1.2][i % 3] + Math.sin(i) * .15, -.55 + u * 1.45, .3);
+    });
+    rotor.rotation.y += dt * (s === 5 ? 4 : .4);
+    nadhE.visible = fadhE.visible = s === 3;
+    nadhE.position.set(-2.55, -.75 + Math.sin(t) * .05, .35); fadhE.position.set(-1.35, -.75, .35);
+    oksijen.visible = s === 4; oksijen.position.set(1.2, -1.2 + Math.min(p * 2, 1) * .7, .35);
+    su.forEach((w, i) => { w.visible = s === 4 && p > .5; w.position.set(1.2 + (i ? 1 : -1) * (p - .5), -.5 - (p - .5) * .8, .4); });
+    oksijen.visible = s === 4 && p <= .5;
+    atp.visible = s === 5; atp.position.set(2.25 - p * .7, -1 - p * .4, .35);
+  }
 
-  return {
-    grup,
-    etiketler,
-    setEtiketAcik: (acik: boolean) => { etiketAcik = acik; etiketGuncelle(); },
-    guncelle: (dt: number, zaman: number) => {
-      if (camGecis) {
-        const k = Math.min((performance.now() - camGecis.t) / 650, 1), s = k * k * (3 - 2 * k);
-        kamera.position.lerpVectors(camGecis.basP, ASAMALAR[asama].cam, s);
-        kontrol.target.lerpVectors(camGecis.basH, ASAMALAR[asama].hedef, s);
-        if (k === 1) camGecis = null;
-      }
-      if (!oynuyor) return;
-
-      // Krebs döngüsü
-      krebsHalka.rotation.z -= dt * (asama === 1 ? 1.8 : .4);
-      const kp = (zaman * .4) % 1;
-      piruvat.position.lerpVectors(V(-1.7, .4, .2), V(-1.1, .1, .05), kp);
-      co2.position.lerpVectors(V(-.95, -.25, .05), V(-.95, -.85, .25), kp);
-      piruvat.visible = co2.visible = asama === 1;
-
-      // Elektron taşıma zinciri
-      elektronlar.forEach((e) => {
-        const p = (zaman * .48 + e.faz) % 1;
-        e.o.position.set(-.35 + p * .88, .22 + Math.sin(p * Math.PI) * .06, .02);
-        e.o.visible = asama === 2 || asama === 3;
-      });
-
-      // Proton gradyanı ve ATP sentaz içinden dönüş
-      protonlar.forEach((h) => {
-        const p = (zaman * .5 + h.faz) % 1;
-        if (asama === 3) {
-          h.o.position.set(-.2 + h.faz * .7, .22 + p * .5, .05);
-        } else {
-          h.o.position.set(.88, .68 - p * .65, .08);
-        }
-        h.o.visible = asama === 3 || asama === 4;
-      });
-
-      // ATP sentaz rotor ve ATP çıkışı
-      rotor.rotation.z += dt * (asama === 4 ? 5.8 : 1.4);
-      const ap = (zaman * .45) % 1;
-      atpMol.position.lerpVectors(V(.88, .05, .1), V(1.15, -.55, .2), ap);
-      atpMol.visible = asama === 4;
-    },
-    temizle: () => {
-      adimYazi.remove();
-      bOnce.remove();
-      bOynat.remove();
-      bSonra.remove();
-      bBasa.remove();
-      etiketler.forEach((x) => x.e.remove());
-    },
-  };
+  tick(0, 0, 0);
+  a.baslat();
+  return { grup, etiketler: a.etiketler, setEtiketAcik: a.setEtiketAcik, guncelle: a.guncelle, temizle: a.temizle };
 }

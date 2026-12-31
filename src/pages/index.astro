@@ -1,5 +1,5 @@
 ---
-import OrganelAtolyesi from "../components/OrganelAtolyesi.astro";
+import BakteriHucresi from "../components/BakteriHucresi.astro";
 import Ortak from "../components/Ortak.astro";
 import Surgu from "../components/Surgu.astro";
 import Atmosfer from "../components/Atmosfer.astro";
@@ -52,6 +52,7 @@ import EvrimKapisi from "../components/EvrimKapisi.astro";
     <div id="alt-menu">
       <a href="#hucre">Bitki</a>
       <a href="#hayvan">Hayvan</a>
+      <a href="#bakteri">Bakteri</a>
       <a href="#uc">3D</a>
       <a href="#fark">Farklar</a>
       <span id="sayac"></span>
@@ -77,7 +78,7 @@ import EvrimKapisi from "../components/EvrimKapisi.astro";
     <UcBoyut />
 
     <HayvanHucresi />
-    <OrganelAtolyesi />
+    <BakteriHucresi />
 
     <Farklar />
 
@@ -112,7 +113,6 @@ import EvrimKapisi from "../components/EvrimKapisi.astro";
   import "../scripts/hucre-secimi";
 </script>
 <script>
-  import "../scripts/uc-boyut";
 </script>
 <script>
   import "../scripts/organel-ayrinti";
@@ -121,13 +121,13 @@ import EvrimKapisi from "../components/EvrimKapisi.astro";
   import "../scripts/menu-ve-molekuller";
 </script>
 <script>
-  import "../scripts/bolunme";
+  
 </script>
 <script>
   import "../scripts/mikroskop";
 </script>
 <script>
-  import "../scripts/fotosentez";
+  
 </script>
 
 <style>

@@ -117,10 +117,11 @@ export function zarfKur(kutu: HTMLElement, _m: Mat, kamera: K, kontrol: OrbitCon
     ["Kapsül", "Kurumaya ve bağışıklık hücrelerinin yutmasına karşı korur, yüzeye tutunmayı sağlar."],
   ], tick);
   cift(k);
-  for (const y of [.62, .86, 1.1]) { k.yol([[-2.7, y], [2.7, y]], .05, 0xffb74d); for (let x = -2.6; x < 2.7; x += .4) { k.top(0xffe0b2, x, y, 0, .085); if (y < 1) k.yol([[x, y], [x + .1, y + .24]], .022, 0x81c784); } }
-  const jel = dizi(60, (i) => k.top(0x80deea, -2.6 + (i % 20) * .27, 1.4 + Math.floor(i / 20) * .24 + Math.sin(i) * .05, 0, .07));
+  for (const y of [.62, .86, 1.1]) { k.yol([[-2.7, y], [2.7, y]], .05, 0xffb74d); for (let x = -2.6; x < 2.7; x += .4) { k.a.ekle(k.a.grup, new THREE.TorusGeometry(.085, .033, 6, 6), k.m(0xffe0b2), [x, y, .03]); if (y < 1) k.yol([[x, y], [x + .1, y + .24]], .022, 0x81c784); } }
+  const jel = dizi(90, (i) => { const x = -2.65 + (i % 45) * .12, y = 1.25 + (i > 44 ? .22 : 0); return k.yol([[x, y], [x + Math.sin(i * 7) * .14, y + .22], [x + Math.sin(i * 3) * .2, y + .45 + Math.sin(i) * .1, Math.cos(i) * .15]], .016, 0x80deea); });
+  for (const x of [-1.7, .2, 1.9]) k.prot(0x5c86c5, x, 0, .08, [.2, .42, .2]);
   k.et("Hücre zarı", -1.8, -.65, 0); k.et("Peptidoglikan", 1.6, .86, 0); k.et("Kapsül", -1.6, 2.05, 0); k.et("Sitoplazma", 1.6, -.9, 0);
-  function tick(s: number, _p: number, t: number) { jel.forEach((j, i) => j.scale.setScalar(.07 * (s === 2 ? 1.3 + .3 * Math.sin(t * 3 + i) : 1))); }
+  function tick(s: number, _p: number, t: number) { jel.forEach((j, i) => { j.position.x = Math.sin(t * 1.5 + i) * (s === 2 ? .07 : .025); }); }
   return k.bitir();
 }
 
@@ -169,7 +170,7 @@ export function ribo70Kur(kutu: HTMLElement, _m: Mat, kamera: K, kontrol: OrbitC
   const ust = k.prot(0x7986cb, 0, .55, -.3, [1.3, .9, .6]), alt = k.prot(0xffb877, 0, -.65, -.2, [1.2, .42, .5]);
   k.yol([[-2.8, -.25, .35], [0, -.2, .45], [2.8, -.25, .35]], .06, 0xecf0f1);
   for (let i = 0; i < 24; i++) k.top([0x2ecc71, 0xe74c3c, 0xf1c40f, 0x3498db][i % 4], -2.6 + i * .225, -.08, .45, .065);
-  const aa = dizi(8, (i) => k.top(i ? 0x1abc9c : 0xff7f50, 0, 0, .4, .13)), ilac = k.top(0xff1744, 0, 0, .6, .2);
+  const aa = dizi(8, (i) => k.prot(i ? 0x1abc9c : 0xff7f50, 0, i * .01, .4, [.13, .12, .11])), ilac = k.top(0xff1744, 0, 0, .6, .2);
   k.et("50S", -1.4, 1.2, 0); k.et("30S", -1.4, -1, 0); k.et("mRNA", 2.2, -.55, 0); k.et("fMet", .7, 1.9, 1); k.et("Antibiyotik", 1.6, .5, 2);
   function tick(s: number, p: number) {
     aa.forEach((q, i) => { q.visible = s === 1 && i < 1 + p * 8; const d = Math.min(7, Math.floor(p * 8)) - i; q.position.set(.1 + Math.sin(d) * .12, .25 + d * .22, .45); });

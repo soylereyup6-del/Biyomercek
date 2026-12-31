@@ -1,23 +1,26 @@
     <section id="bolunme">
       <h2>Hücre bölünmesi: mitoz ve mayoz</h2>
-      <div class="secim">
-        <button data-bol="mitoz">Mitoz</button>
-        <button data-bol="mayoz">Mayoz</button>
+      <div class="bol-secim">
+        <button type="button" data-bol="mitoz" aria-pressed="true">Mitoz</button>
+        <button type="button" data-bol="mayoz" aria-pressed="false">Mayoz</button>
       </div>
-      <div id="bol-ders">
-        <div class="tahta"><div class="cerceve"><canvas id="bol" role="img" aria-label="Hücre bölünmesi animasyonu"></canvas></div></div>
-        <small>Örnek hücre 2n = 4; pembe ve mavi, iki ebeveynden gelen kromozomlardır.</small>
-        <h3 id="bol-ad"></h3>
-        <p id="bol-bilgi" aria-live="polite"></p>
-        <div class="secim">
-          <button id="bol-geri">← Geri</button>
-          <button id="bol-oynat">▶ Oynat</button>
-          <button id="bol-ileri">İleri →</button>
-          <button id="bol-tam">⛶ Tam ekran modu</button>
-        </div>
-      </div>
+      <div class="ders3b" data-ders="mitoz"></div>
+      <small>Temsili model: örnek hücre 2n = 4, ölçekli değildir.</small>
     </section>
 
-<style>
+<style is:global>
   @import "../styles/temel.css";
+  #bolunme .bol-secim { display: flex; gap: 8px; margin-bottom: 8px; }
+  #bolunme .bol-secim button { padding: 10px 22px; border-radius: 99px; border: 1px solid #3fd0c9; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  #bolunme .bol-secim button[aria-pressed="true"] { background: #3fd0c9; color: #04060d; }
 </style>
+<script>
+  import { dersBagla } from "../scripts/ders";
+  const yer = document.querySelector<HTMLElement>("#bolunme .ders3b")!;
+  const degistir = dersBagla(yer);
+  const dugmeler = [...document.querySelectorAll<HTMLButtonElement>("#bolunme [data-bol]")];
+  dugmeler.forEach((b) => (b.onclick = () => {
+    dugmeler.forEach((d) => d.setAttribute("aria-pressed", String(d === b)));
+    degistir(b.dataset.bol!);
+  }));
+</script>

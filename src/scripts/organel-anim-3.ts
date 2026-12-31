@@ -82,10 +82,22 @@ export function golgiKur(kutu: HTMLElement, mat: Mat, kamera: THREE.PerspectiveC
     ["İşleme", "Protein sarnıçlar boyunca ilerlerken şeker zincirleri kesilir, eklenir ve hedef etiketleri takılır."],
     ["Sınıflandırma", "Trans yüzünden ayrılan kesecikler hücre zarına, salgıya veya sindirim kofulu / lizozoma yönelir."],
   ], tick);
-  [0xff7675, 0xfdcb6e, 0x55efc4, 0x74b9ff, 0xa29bfe].forEach((c, i) => {
-    const y = 1 - i * .5, w = 1.7 - Math.abs(i - 2) * .15;
-    k.yol([[-w, y + .25], [-w * .5, y + .02], [0, y - .05], [w * .5, y + .02], [w, y + .25]], .12, c);
-    for (const x of [-w, w]) k.top(c, x, y + .25, 0, .17);
+  k.a.grup.scale.setScalar(.7);
+  // yassı, düzensiz kenarlı sarnıçlar: kalın zar + önde açık renkli lümen (kesit)
+  [0xb5476b, 0xc0567a, 0xc96688, 0xd27896, 0xda8aa4].forEach((c, i) => {
+    const y = 1 - i * .5, w = 1.8 - Math.abs(i - 2) * .18;
+    const kese = (kalin: number, boy: number) => {
+      const ust: THREE.Vector2[] = [], alt: THREE.Vector2[] = [];
+      for (let j = 0; j <= 40; j++) {
+        const u = j / 40 * 2 - 1, orta = y + .32 * u * u + .035 * Math.sin(u * 9 + i * 2);
+        const h = kalin * (1 + .8 * Math.abs(u) ** 6) * Math.min(1, (1 - Math.abs(u)) * 9 + .25);
+        ust.push(new THREE.Vector2(u * boy, orta + h)); alt.unshift(new THREE.Vector2(u * boy, orta - h));
+      }
+      return new THREE.Shape([...ust, ...alt]);
+    };
+    const kat = (kalin: number, boy: number, renk: number, derin: number, z: number) => k.a.ekle(k.a.grup, new THREE.ExtrudeGeometry(kese(kalin, boy), { depth: derin, bevelEnabled: true, bevelSize: .035, bevelThickness: .06, bevelSegments: 4 }), k.m(renk), [0, 0, z]);
+    kat(.13, w, c, .5, -.5); kat(.055, w * .93, 0xf6c9d4, .02, .06);
+    for (const yon of [-1, 1]) for (let j = 0; j < 3; j++) k.a.ekle(k.a.grup, new THREE.TorusGeometry(.07 - j * .012, .028, 8, 20), k.m(c), [yon * (w + .16 + j * .13), y + .34 + Math.sin(i * 3 + j) * .14, -.1 * j]);
   });
   const kese = [0, 1, 2].map(() => { const g = k.alt(); k.a.ekle(g, new THREE.TorusGeometry(.2, .05, 10, 32), k.m(0xdfe6e9), [0, 0, 0]); k.top(0xe84393, 0, 0, 0, .09, g); return g; });
   const seker = [0, 1, 2].map(() => k.top(0x00cec9, 0, 0, .4, .065));

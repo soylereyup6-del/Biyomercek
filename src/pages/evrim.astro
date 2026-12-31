@@ -382,49 +382,13 @@ const sirala = (n: number) => {
 
 // ---- Canlı görselleri: önce yaşam canlandırması (restorasyon) aranır, yoksa maddenin ana görseli
 const bolumler = [...document.querySelectorAll<HTMLElement>("#yol section")];
-const kullanilan = new Map<string, string | undefined>();
+// Görseller yalnızca siteden gelir (node gorsel-indir.mjs); dış ağa istek atılmaz
 const getir = async (img: HTMLImageElement) => {
   const y = await yerel(img.dataset.wiki!);
-  if (y) { img.src = y[0]; img.closest("figure")!.querySelector("a")!.href = y[1]; return; }
-  // sırayla dört kaynak denenir; ilk açılan görsel kullanılır
-  const madde = img.dataset.wiki!, ad = madde.split("_")[0].toLowerCase();
-  const kaynak = (baslik: string) => "https://commons.wikimedia.org/wiki/" + encodeURIComponent(baslik);
-  const yollar: (() => Promise<[string, string?] | undefined>)[] = [
-    async () => {
-      const l = await al(`https://en.wikipedia.org/api/rest_v1/page/media-list/${madde}`);
-      const uygun = l.items.filter((r: any) => r.type === "image" && r.srcset && !/skelet|skull|head|portrait|tooth|teeth|size|scale|map|clado|chart|\.svg/i.test(r.title) && (kullanilan.get(r.title) ?? madde) === madde);
-      const x = uygun.find((r: any) => r.title.toLowerCase().includes(ad) && /restoration|reconstruction|life|_BW|_NT/i.test(r.title))
-        || uygun.find((r: any) => r.leadImage) || uygun.find((r: any) => r.title.toLowerCase().includes(ad)) || uygun[0];
-      if (!x) return;
-      kullanilan.set(x.title, madde);
-      return ["https:" + x.srcset[0].src, kaynak(x.title)];
-    },
-    async () => [(await al(`https://en.wikipedia.org/api/rest_v1/page/summary/${madde}`)).thumbnail.source],
-    async () => [(Object.values((await al(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=500&titles=${madde}`)).query.pages)[0] as any).thumbnail.source],
-    async () => {
-      const j = await al(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=500&gsrsearch=${encodeURIComponent(madde.replace(/_/g, " "))}`);
-      const x: any = Object.values(j.query.pages).find((r: any) => /\.(jpe?g|png)$/i.test(r.title) && !kullanilan.has(r.title));
-      return [x.imageinfo[0].thumburl, kaynak(x.title)];
-    },
-  ];
-  for (const yol of yollar) {
-    try {
-      const sonuc = await yol();
-      if (!sonuc) continue;
-      await new Promise((tamam, hata) => { const d = new Image(); d.onload = tamam; d.onerror = hata; d.src = sonuc[0]; });
-      img.src = sonuc[0];
-      if (sonuc[1]) img.closest("figure")!.querySelector("a")!.href = sonuc[1];
-      return;
-    } catch { /* sıradaki kaynağa geç */ }
-  }
-  img.closest("figure")!.classList.add("yok");
-};
-// çok istekte Vikipedi geçici olarak reddedebilir: bekleyip yeniden dene
-const al = async (url: string, hak = 2): Promise<any> => {
-  const y = await fetch(url);
-  if (y.status === 429 && hak) { await new Promise((r) => setTimeout(r, 1500)); return al(url, hak - 1); }
-  if (!y.ok) throw new Error(String(y.status));
-  return y.json();
+  const sekil = img.closest("figure")!;
+  if (!y) { sekil.classList.add("yok"); return; }
+  img.onerror = () => sekil.classList.add("yok");
+  img.src = y[0]; sekil.querySelector("a")!.href = y[1];
 };
 const gozcu = new IntersectionObserver((l) => l.forEach((e) => e.target.classList.toggle("gor", e.isIntersecting)), { threshold: .4 });
 const onYukle = new IntersectionObserver((l) => l.forEach((e) => {

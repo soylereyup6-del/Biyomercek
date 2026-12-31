@@ -39,7 +39,8 @@ import * as THREE from "three";
 import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { temsiliHayvan } from "../scripts/temsili-hayvan";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RGBELoader } from "three/examples/jsm/loaders/RGBELoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
@@ -275,13 +276,22 @@ function sec(i: number) {
     const m = MODEL[h[0]], kart = document.createElement("button");
     kart.innerHTML = `<b>${h[1]}</b><em>${m.scientificName}</em><span>${h[6]}</span>`; kartlar.append(kart);
     const eksik = (metin: string) => { kart.classList.add("eksik"); kart.disabled = true; kart.querySelector("span")!.textContent = metin; yerTutucu(h); };
-    if (!m.mevcut) return eksik("Model eksik; yeri işaretlendi.");
     const bagla = (c: Canli) => {
       ekle(c); oynat(c, h[0] === "pteranodon" ? "Glide" : "Walk");
       if (m.license === "pending-license") kart.querySelector("span")!.textContent = "Lisans bekliyor: yayımlanmaz.";
       kart.onclick = () => { secili = secili === c ? null : c; kartlar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === kart && !!secili))); if (!secili) return genelBakis(); ucus = 1.6; };
     };
     if (hazir[h[0]]) return bagla(Object.assign(hazir[h[0]], { h }));
+    if (!m.mevcut) {
+      const tm = temsiliHayvan(h[0], m.lengthM);
+      if (!tm) return eksik("Model eksik; yeri işaretlendi.");
+      const karistir = new THREE.AnimationMixer(tm.model); karistir.clipAction(tm.klip).play();
+      const klip = new Proxy({}, { get: () => tm.klip }) as any;
+      const c: Canli = { grup: new THREE.Group().add(tm.model), karistir, klip, h, boy: m.lengthM, aci: 0, hiz: 0, on: 0, kalan: 0, yuruyor: false, sira: 0 };
+      hazir[h[0]] = c; ekle(c); kart.querySelector("span")!.textContent = `${h[6]} (BiyoMercek temsili modeli)`;
+      kart.onclick = () => { secili = secili === c ? null : c; kartlar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === kart && !!secili))); if (!secili) return genelBakis(); ucus = 1.6; };
+      return;
+    }
     bekleyen++; yukleme.textContent = "Canlılar yükleniyor…";
     const bitti = () => { if (!--bekleyen && istek === no) yukleme.textContent = ""; };
     yukleyici.load(m.assetPath, (g) => {

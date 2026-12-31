@@ -1,12 +1,12 @@
   // Menü: yalnızca seçilen sayfayı göster
   const bolumler = [...document.querySelectorAll<HTMLElement>("header, section")];
-  const hucreSayfalari = ["hucre", "hayvan", "uc", "fark"];
+  const hucreSayfalari = ["hucre", "hayvan", "bakteri", "uc", "fark"];
   function sayfa() {
     let ad = location.hash.slice(1) || "ana";
     if (!bolumler.some((b) => b.id === ad)) ad = "ana";
     bolumler.forEach((b) => (b.hidden = !(b.id === ad || (ad === "ana" && b.classList.contains("ev")))));
     document.getElementById("alt-menu")!.hidden = !hucreSayfalari.includes(ad);
-    const lablar = ["mikroskop", "hucre", "hayvan", "uc", "fark", "dna", "bolunme", "anatomi"];
+    const lablar = ["mikroskop", "hucre", "hayvan", "bakteri", "uc", "fark", "dna", "bolunme", "anatomi"];
     document.getElementById("lab-menu")!.hidden = !(ad === "lablar" || lablar.includes(ad));
     document.querySelectorAll<HTMLAnchorElement>("nav a, #lab-menu a, #alt-menu a").forEach((a) => {
       const h = a.hash.slice(1);

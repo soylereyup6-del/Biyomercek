@@ -1,0 +1,42 @@
+---
+const parcalar = [
+  ["kapsul", "Kapsül", "En dıştaki yapışkan katman; kurumaya ve bağışıklık hücrelerine karşı korur."],
+  ["duvar", "Hücre duvarı", "Peptidoglikandan yapılır; hücreye şekil verir ve patlamasını önler."],
+  ["zar", "Hücre zarı", "Madde geçişini denetler; solunum enzimleri de burada bulunur."],
+  ["nukleoid", "Nükleoid", "Zarla çevrili olmayan, halkasal DNA’nın bulunduğu bölge."],
+  ["plazmit", "Plazmit", "Küçük, ek DNA halkası; antibiyotik direnci genleri taşıyabilir."],
+  ["ribozom", "70S ribozom", "Protein sentezler; ökaryot ribozomundan küçüktür."],
+  ["kamci", "Kamçı", "Döner bir motorla dönerek bakteriyi hareket ettirir."],
+  ["pilus", "Pilus", "Yüzeye tutunmayı ve DNA aktarımını sağlar."],
+];
+---
+<section id="bakteri" class="kesif">
+  <h2>Bakteri hücresinin içinde</h2>
+  <p>Bir yapıya dokun ve yaklaş.</p>
+  <div class="secim">{parcalar.map(([id, ad, bilgi]) => <button type="button" data-parca={id} data-bilgi={bilgi}>{ad}</button>)}</div>
+  <div class="bk-sahne"><canvas aria-label="Bakteri hücresinin kesit görünümlü 3B modeli"></canvas></div>
+  <article aria-live="polite">
+    <h3>Bakteriyi keşfet</h3>
+    <p>Düğmelerden ya da modelden bir yapı seç.</p>
+  </article>
+  <small>Temsili kesit modeli: ölçekli değildir.</small>
+</section>
+
+<style is:global>
+  #bakteri .bk-sahne { position: relative; height: clamp(520px, 75vh, 720px); border-radius: 20px; overflow: hidden; background: radial-gradient(circle, #16283c, #050b14); }
+  #bakteri canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+  #bakteri .bk-sahne span { position: absolute; transform: translate(-50%, -50%); padding: 2px 9px; border-radius: 99px; background: #050b14dd; border: 1px solid #ffffff66; color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; }
+  #bakteri .secim { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  #bakteri button { padding: 9px 15px; border-radius: 99px; border: 1px solid #3fd0c9; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  #bakteri button[aria-pressed="true"] { background: #3fd0c9; color: #04060d; }
+  #bakteri button[hidden] { display: none; }
+</style>
+<script>
+  const kutu = document.querySelector<HTMLElement>("#bakteri .bk-sahne")!;
+  const bekle = new ResizeObserver(() => {
+    if (!kutu.clientWidth) return;
+    bekle.disconnect();
+    import("../scripts/bakteri-3b").then((m) => m.kur(kutu));
+  });
+  bekle.observe(kutu);
+</script>

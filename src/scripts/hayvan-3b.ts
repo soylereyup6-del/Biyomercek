@@ -5,10 +5,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { organelYap } from "./organel-model";
 import { birlestir } from "./birlestir";
 import { mitokondriKur } from "./mitokondri-anim";
-import { cekirdekKur, golgiKur, erKur } from "./organel-anim-1";
+import { cekirdekKur, golgiKur, erKur } from "./organel-anim-3";
 import { ribozomKur } from "./ribozom-anim";
-import { zarKur, peroksizomKur } from "./organel-anim-2";
-import { lizozomKur, sentrozomKur } from "./hayvan-anim";
+import { peroksizomKur } from "./peroksizom-anim";
+import { zarKur, lizozomKur, sentrozomKur } from "./organel-anim-4";
 import type { kloroplastKur } from "./kloroplast-anim";
 
 const ANIMLAR = {

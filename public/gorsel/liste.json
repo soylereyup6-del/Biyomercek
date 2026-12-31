@@ -1,1 +1,458 @@
-{}
+{
+ "Cell_(biology)": [
+  "/gorsel/Cell_(biology).jpg",
+  "https://en.wikipedia.org/wiki/Cell_(biology)"
+ ],
+ "Genetics": [
+  "/gorsel/Genetics.png",
+  "https://en.wikipedia.org/wiki/Genetics"
+ ],
+ "Botany": [
+  "/gorsel/Botany.jpg",
+  "https://en.wikipedia.org/wiki/Botany"
+ ],
+ "Zoology": [
+  "/gorsel/Zoology.png",
+  "https://en.wikipedia.org/wiki/Zoology"
+ ],
+ "Microbiology": [
+  "/gorsel/Microbiology.jpg",
+  "https://en.wikipedia.org/wiki/Microbiology"
+ ],
+ "Ecology": [
+  "/gorsel/Ecology.jpg",
+  "https://en.wikipedia.org/wiki/Ecology"
+ ],
+ "Panthera_leo": [
+  "/gorsel/Panthera_leo.jpg",
+  "https://en.wikipedia.org/wiki/Panthera_leo"
+ ],
+ "Quercus_robur": [
+  "/gorsel/Quercus_robur.jpg",
+  "https://en.wikipedia.org/wiki/Quercus_robur"
+ ],
+ "Amanita_muscaria": [
+  "/gorsel/Amanita_muscaria.jpg",
+  "https://en.wikipedia.org/wiki/Amanita_muscaria"
+ ],
+ "Escherichia_coli": [
+  "/gorsel/Escherichia_coli.jpg",
+  "https://en.wikipedia.org/wiki/Escherichia_coli"
+ ],
+ "Halobacterium_salinarum": [
+  "/gorsel/Halobacterium_salinarum.png",
+  "https://en.wikipedia.org/wiki/Halobacterium_salinarum"
+ ],
+ "Paramecium_caudatum": [
+  "/gorsel/Paramecium_caudatum.jpg",
+  "https://en.wikipedia.org/wiki/Paramecium_caudatum"
+ ],
+ "Asgard_(archaea)": [
+  "/gorsel/Asgard_(archaea).jpg",
+  "https://en.wikipedia.org/wiki/Asgard_(archaea)"
+ ],
+ "Red_blood_cell": [
+  "/gorsel/Red_blood_cell.png",
+  "https://en.wikipedia.org/wiki/Red_blood_cell"
+ ],
+ "Bacteria": [
+  "/gorsel/Bacteria.jpg",
+  "https://en.wikipedia.org/wiki/Bacteria"
+ ],
+ "Diatom": [
+  "/gorsel/Diatom.jpg",
+  "https://en.wikipedia.org/wiki/Diatom"
+ ],
+ "Xylem": [
+  "/gorsel/Xylem.png",
+  "https://en.wikipedia.org/wiki/Xylem"
+ ],
+ "Cardiac_muscle": [
+  "/gorsel/Cardiac_muscle.jpg",
+  "https://en.wikipedia.org/wiki/Cardiac_muscle"
+ ],
+ "Mitochondrion": [
+  "/gorsel/Mitochondrion.png",
+  "https://en.wikipedia.org/wiki/Mitochondrion"
+ ],
+ "Dodo": [
+  "/gorsel/Dodo.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ADodo_life_history.jpg"
+ ],
+ "Golden_toad": [
+  "/gorsel/Golden_toad.jpg",
+  "https://en.wikipedia.org/wiki/Golden_toad"
+ ],
+ "Baiji": [
+  "/gorsel/Baiji.jpg",
+  "https://en.wikipedia.org/wiki/Baiji"
+ ],
+ "Conodont": [
+  "/gorsel/Conodont.jpg",
+  "https://commons.wikimedia.org/wiki/File%3APromissum_NT_small.jpg"
+ ],
+ "Phytosaur": [
+  "/gorsel/Phytosaur.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ASmilosuchus-reconstructions-Jeff-Martz-600-px-tiny-Oct-2014-Tetrapod-Zoology.jpg"
+ ],
+ "Dunkleosteus": [
+  "/gorsel/Dunkleosteus.png",
+  "https://commons.wikimedia.org/wiki/File%3ADunkleosteus_terrelli_2017_reconstruction.png"
+ ],
+ "Graptolite": [
+  "/gorsel/Graptolite.png",
+  "https://commons.wikimedia.org/wiki/File%3AOrthograptus_quadrimucronatus_reconstruction_by_Ruedemann.png"
+ ],
+ "Homo_sapiens": [
+  "/gorsel/Homo_sapiens.jpg",
+  "https://en.wikipedia.org/wiki/Homo_sapiens"
+ ],
+ "Sahelanthropus": [
+  "/gorsel/Sahelanthropus.jpg",
+  "https://en.wikipedia.org/wiki/Sahelanthropus"
+ ],
+ "Cooksonia": [
+  "/gorsel/Cooksonia.jpg",
+  "https://en.wikipedia.org/wiki/Cooksonia"
+ ],
+ "Entelognathus": [
+  "/gorsel/Entelognathus.png",
+  "https://commons.wikimedia.org/wiki/File%3AReconstruction_of_Entelognathus_primordialis_in_lateral_view.png"
+ ],
+ "Woolly_mammoth": [
+  "/gorsel/Woolly_mammoth.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AMammuthus_primigenius_Museum_of_Ancient_Life_1.jpg"
+ ],
+ "Smilodon": [
+  "/gorsel/Smilodon.jpg",
+  "https://en.wikipedia.org/wiki/Smilodon"
+ ],
+ "Homo_erectus": [
+  "/gorsel/Homo_erectus.png",
+  "https://commons.wikimedia.org/wiki/File%3ASolo_Man_reconstruction.png"
+ ],
+ "Ankarapithecus": [
+  "/gorsel/Ankarapithecus.jpg",
+  "https://en.wikipedia.org/wiki/Ankarapithecus"
+ ],
+ "Hipparion": [
+  "/gorsel/Hipparion.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AHipparion_forcei_NT.jpg"
+ ],
+ "Deinotherium": [
+  "/gorsel/Deinotherium.jpg",
+  "https://en.wikipedia.org/wiki/Deinotherium"
+ ],
+ "Proconsul_(mammal)": [
+  "/gorsel/Proconsul_(mammal).jpg",
+  "https://en.wikipedia.org/wiki/Proconsul_(mammal)"
+ ],
+ "Paraceratherium": [
+  "/gorsel/Paraceratherium.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AParaceratherium_restorations_1923.jpg"
+ ],
+ "Pakicetus": [
+  "/gorsel/Pakicetus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3APakicetus_BW.jpg"
+ ],
+ "Ammonoidea": [
+  "/gorsel/Ammonoidea.jpg",
+  "https://en.wikipedia.org/wiki/Ammonoidea"
+ ],
+ "Ichthyosaurus": [
+  "/gorsel/Ichthyosaurus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AIchthyosaurus_BW.jpg"
+ ],
+ "Stromatolite": [
+  "/gorsel/Stromatolite.jpg",
+  "https://en.wikipedia.org/wiki/Stromatolite"
+ ],
+ "Cyanobacteria": [
+  "/gorsel/Cyanobacteria.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ACollective_behaviour_and_lifestyle_choices_in_single-celled_cyanobacteria.webp"
+ ],
+ "Banded_iron_formation": [
+  "/gorsel/Banded_iron_formation.jpg",
+  "https://en.wikipedia.org/wiki/Banded_iron_formation"
+ ],
+ "Acritarch": [
+  "/gorsel/Acritarch.jpg",
+  "https://en.wikipedia.org/wiki/Acritarch"
+ ],
+ "Snowball_Earth": [
+  "/gorsel/Snowball_Earth.jpg",
+  "https://en.wikipedia.org/wiki/Snowball_Earth"
+ ],
+ "Dickinsonia": [
+  "/gorsel/Dickinsonia.jpg",
+  "https://en.wikipedia.org/wiki/Dickinsonia"
+ ],
+ "Charnia": [
+  "/gorsel/Charnia.png",
+  "https://en.wikipedia.org/wiki/Charnia"
+ ],
+ "Anomalocaris": [
+  "/gorsel/Anomalocaris.png",
+  "https://commons.wikimedia.org/wiki/File%3AOvatiovermis_restoration.png"
+ ],
+ "Trilobite": [
+  "/gorsel/Trilobite.png",
+  "https://commons.wikimedia.org/wiki/File%3ASquamacula_clypeata_reconstruction_19062025.png"
+ ],
+ "Sacabambaspis": [
+  "/gorsel/Sacabambaspis.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AHibernaspis_NT_small.jpg"
+ ],
+ "Arandaspis": [
+  "/gorsel/Arandaspis.jpg",
+  "https://en.wikipedia.org/wiki/Arandaspis"
+ ],
+ "Tiktaalik": [
+  "/gorsel/Tiktaalik.png",
+  "https://commons.wikimedia.org/wiki/File%3ATiktaalik_restoration_by_ObsidianSoul_01.png"
+ ],
+ "Ichthyostega": [
+  "/gorsel/Ichthyostega.png",
+  "https://commons.wikimedia.org/wiki/File%3ATiktaalik_restoration_by_ObsidianSoul_01.png"
+ ],
+ "Meganeura": [
+  "/gorsel/Meganeura.jpg",
+  "https://en.wikipedia.org/wiki/Meganeura"
+ ],
+ "Hylonomus": [
+  "/gorsel/Hylonomus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AHylonomus_BW.jpg"
+ ],
+ "Lepidodendron": [
+  "/gorsel/Lepidodendron.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ALepidodendron_aculeatum_life_restoration.jpg"
+ ],
+ "Dimetrodon": [
+  "/gorsel/Dimetrodon.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ADimetrodon_NT2_small.jpg"
+ ],
+ "Inostrancevia": [
+  "/gorsel/Inostrancevia.jpg",
+  "https://en.wikipedia.org/wiki/Inostrancevia"
+ ],
+ "Eoraptor": [
+  "/gorsel/Eoraptor.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AEoraptor_NT_small.jpg"
+ ],
+ "Herrerasaurus": [
+  "/gorsel/Herrerasaurus.jpg",
+  "https://en.wikipedia.org/wiki/Herrerasaurus"
+ ],
+ "Morganucodon": [
+  "/gorsel/Morganucodon.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AMorganucodon_watsoni_life_restoration.jpg"
+ ],
+ "Brachiosaurus": [
+  "/gorsel/Brachiosaurus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ABrachiosaurus_NT_new.jpg"
+ ],
+ "Stegosaurus": [
+  "/gorsel/Stegosaurus.png",
+  "https://commons.wikimedia.org/wiki/File%3AStegosaurus_stenops_Life_Reconstruction.png"
+ ],
+ "Allosaurus": [
+  "/gorsel/Allosaurus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AAllosaurus_Juvenile_Reconstruction.jpg"
+ ],
+ "Archaefructus": [
+  "/gorsel/Archaefructus.jpg",
+  "https://en.wikipedia.org/wiki/Archaefructus"
+ ],
+ "Repenomamus": [
+  "/gorsel/Repenomamus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3ARepenomamus_BW.jpg"
+ ],
+ "Velociraptor": [
+  "/gorsel/Velociraptor.png",
+  "https://commons.wikimedia.org/wiki/File%3AVelociraptor_Restoration.png"
+ ],
+ "Tyrannosaurus": [
+  "/gorsel/Tyrannosaurus.jpg",
+  "https://en.wikipedia.org/wiki/Tyrannosaurus"
+ ],
+ "Triceratops": [
+  "/gorsel/Triceratops.png",
+  "https://commons.wikimedia.org/wiki/File%3AJuvenile_reconstruction_of_Triceratops.png"
+ ],
+ "Teilhardina": [
+  "/gorsel/Teilhardina.jpg",
+  "https://en.wikipedia.org/wiki/Teilhardina"
+ ],
+ "Plesiadapis": [
+  "/gorsel/Plesiadapis.jpg",
+  "https://commons.wikimedia.org/wiki/File%3APlesiadapis_NT.jpg"
+ ],
+ "Australopithecus_afarensis": [
+  "/gorsel/Australopithecus_afarensis.jpg",
+  "https://en.wikipedia.org/wiki/Australopithecus_afarensis"
+ ],
+ "Human": [
+  "/gorsel/Human.jpg",
+  "https://en.wikipedia.org/wiki/Human"
+ ],
+ "Chimpanzee": [
+  "/gorsel/Chimpanzee.jpg",
+  "https://en.wikipedia.org/wiki/Chimpanzee"
+ ],
+ "Choanoflagellate": [
+  "/gorsel/Choanoflagellate.jpg",
+  "https://en.wikipedia.org/wiki/Choanoflagellate"
+ ],
+ "Flatworm": [
+  "/gorsel/Flatworm.jpg",
+  "https://en.wikipedia.org/wiki/Flatworm"
+ ],
+ "Earthworm": [
+  "/gorsel/Earthworm.jpg",
+  "https://en.wikipedia.org/wiki/Earthworm"
+ ],
+ "Octopus": [
+  "/gorsel/Octopus.jpg",
+  "https://en.wikipedia.org/wiki/Octopus"
+ ],
+ "Caenorhabditis_elegans": [
+  "/gorsel/Caenorhabditis_elegans.jpg",
+  "https://en.wikipedia.org/wiki/Caenorhabditis_elegans"
+ ],
+ "Butterfly": [
+  "/gorsel/Butterfly.jpg",
+  "https://en.wikipedia.org/wiki/Butterfly"
+ ],
+ "Tunicate": [
+  "/gorsel/Tunicate.jpg",
+  "https://en.wikipedia.org/wiki/Tunicate"
+ ],
+ "Lancelet": [
+  "/gorsel/Lancelet.jpg",
+  "https://en.wikipedia.org/wiki/Lancelet"
+ ],
+ "Lamprey": [
+  "/gorsel/Lamprey.jpg",
+  "https://en.wikipedia.org/wiki/Lamprey"
+ ],
+ "Lungfish": [
+  "/gorsel/Lungfish.jpg",
+  "https://en.wikipedia.org/wiki/Lungfish"
+ ],
+ "Mouse": [
+  "/gorsel/Mouse.jpg",
+  "https://en.wikipedia.org/wiki/Mouse"
+ ],
+ "Last_universal_common_ancestor": [
+  "/gorsel/Last_universal_common_ancestor.png",
+  "https://en.wikipedia.org/wiki/Last_universal_common_ancestor"
+ ],
+ "Archaea": [
+  "/gorsel/Archaea.png",
+  "https://en.wikipedia.org/wiki/Archaea"
+ ],
+ "Eukaryote": [
+  "/gorsel/Eukaryote.jpg",
+  "https://en.wikipedia.org/wiki/Eukaryote"
+ ],
+ "Archaeplastida": [
+  "/gorsel/Archaeplastida.jpg",
+  "https://en.wikipedia.org/wiki/Archaeplastida"
+ ],
+ "Red_algae": [
+  "/gorsel/Red_algae.jpg",
+  "https://en.wikipedia.org/wiki/Red_algae"
+ ],
+ "Viridiplantae": [
+  "/gorsel/Viridiplantae.jpg",
+  "https://en.wikipedia.org/wiki/Viridiplantae"
+ ],
+ "Chlorophyta": [
+  "/gorsel/Chlorophyta.jpg",
+  "https://en.wikipedia.org/wiki/Chlorophyta"
+ ],
+ "Embryophyte": [
+  "/gorsel/Embryophyte.jpg",
+  "https://en.wikipedia.org/wiki/Embryophyte"
+ ],
+ "Moss": [
+  "/gorsel/Moss.jpg",
+  "https://en.wikipedia.org/wiki/Moss"
+ ],
+ "Vascular_plant": [
+  "/gorsel/Vascular_plant.jpg",
+  "https://en.wikipedia.org/wiki/Vascular_plant"
+ ],
+ "Fern": [
+  "/gorsel/Fern.jpg",
+  "https://en.wikipedia.org/wiki/Fern"
+ ],
+ "Seed_plant": [
+  "/gorsel/Seed_plant.jpg",
+  "https://en.wikipedia.org/wiki/Seed_plant"
+ ],
+ "Pinus_sylvestris": [
+  "/gorsel/Pinus_sylvestris.jpg",
+  "https://en.wikipedia.org/wiki/Pinus_sylvestris"
+ ],
+ "Flowering_plant": [
+  "/gorsel/Flowering_plant.jpg",
+  "https://en.wikipedia.org/wiki/Flowering_plant"
+ ],
+ "Animal": [
+  "/gorsel/Animal.png",
+  "https://en.wikipedia.org/wiki/Animal"
+ ],
+ "Sponge": [
+  "/gorsel/Sponge.jpg",
+  "https://en.wikipedia.org/wiki/Sponge"
+ ],
+ "Ctenophora": [
+  "/gorsel/Ctenophora.jpg",
+  "https://en.wikipedia.org/wiki/Ctenophora"
+ ],
+ "Jellyfish": [
+  "/gorsel/Jellyfish.jpg",
+  "https://en.wikipedia.org/wiki/Jellyfish"
+ ],
+ "Starfish": [
+  "/gorsel/Starfish.png",
+  "https://en.wikipedia.org/wiki/Starfish"
+ ],
+ "Great_white_shark": [
+  "/gorsel/Great_white_shark.jpg",
+  "https://en.wikipedia.org/wiki/Great_white_shark"
+ ],
+ "Atlantic_salmon": [
+  "/gorsel/Atlantic_salmon.jpg",
+  "https://en.wikipedia.org/wiki/Atlantic_salmon"
+ ],
+ "Common_frog": [
+  "/gorsel/Common_frog.jpg",
+  "https://en.wikipedia.org/wiki/Common_frog"
+ ],
+ "Green_iguana": [
+  "/gorsel/Green_iguana.jpg",
+  "https://en.wikipedia.org/wiki/Green_iguana"
+ ],
+ "Turtle": [
+  "/gorsel/Turtle.jpg",
+  "https://en.wikipedia.org/wiki/Turtle"
+ ],
+ "Nile_crocodile": [
+  "/gorsel/Nile_crocodile.jpg",
+  "https://en.wikipedia.org/wiki/Nile_crocodile"
+ ],
+ "Bird": [
+  "/gorsel/Bird.jpg",
+  "https://en.wikipedia.org/wiki/Bird"
+ ],
+ "Platypus": [
+  "/gorsel/Platypus.jpg",
+  "https://en.wikipedia.org/wiki/Platypus"
+ ],
+ "Kangaroo": [
+  "/gorsel/Kangaroo.jpg",
+  "https://en.wikipedia.org/wiki/Kangaroo"
+ ]
+}

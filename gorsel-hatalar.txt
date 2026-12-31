@@ -1,0 +1,6 @@
+Neanderthal: maddede görsel yok
+Homo_habilis: fetch failed
+Ambulocetus: fetch failed
+Purgatorius: fetch failed
+Bangiomorpha: maddede görsel yok
+Haikouichthys: maddede görsel yok

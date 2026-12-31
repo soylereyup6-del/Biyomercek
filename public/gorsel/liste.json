@@ -454,5 +454,17 @@
  "Kangaroo": [
   "/gorsel/Kangaroo.jpg",
   "https://en.wikipedia.org/wiki/Kangaroo"
+ ],
+ "Homo_habilis": [
+  "/gorsel/Homo_habilis.png",
+  "https://commons.wikimedia.org/wiki/File%3AHomo_habilis_-_forensic_facial_reconstruction.png"
+ ],
+ "Ambulocetus": [
+  "/gorsel/Ambulocetus.jpg",
+  "https://commons.wikimedia.org/wiki/File%3AAmbulocetus_new_NT_small.jpg"
+ ],
+ "Purgatorius": [
+  "/gorsel/Purgatorius.jpg",
+  "https://commons.wikimedia.org/wiki/File%3APurgatorius_BW.jpg"
  ]
 }

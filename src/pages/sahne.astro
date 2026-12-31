@@ -285,9 +285,9 @@ function sec(i: number) {
     if (!m.mevcut) {
       const tm = temsiliHayvan(h[0], m.lengthM);
       if (!tm) return eksik("Model eksik; yeri işaretlendi.");
-      const karistir = new THREE.AnimationMixer(tm.model); karistir.clipAction(tm.klip).play();
-      const klip = new Proxy({}, { get: () => tm.klip }) as any;
-      const c: Canli = { grup: new THREE.Group().add(tm.model), karistir, klip, h, boy: m.lengthM, aci: 0, hiz: 0, on: 0, kalan: 0, yuruyor: false, sira: 0 };
+      const karistir = new THREE.AnimationMixer(tm.model); oynat({ karistir, klip: { Walk: tm.yuru } } as any, "Walk");
+      const klip = new Proxy({}, { get: (_, ad) => (ad === "Walk" ? tm.yuru : tm.dur) }) as any;
+      const c: Canli = { grup: new THREE.Group().add(tm.model), karistir, klip, h, boy: m.lengthM, aci: 0, hiz: tm.hiz, on: 0, kalan: 0, yuruyor: false, sira: 0 };
       hazir[h[0]] = c; ekle(c); kart.querySelector("span")!.textContent = `${h[6]} (BiyoMercek temsili modeli)`;
       kart.onclick = () => { secili = secili === c ? null : c; kartlar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === kart && !!secili))); if (!secili) return genelBakis(); ucus = 1.6; };
       return;

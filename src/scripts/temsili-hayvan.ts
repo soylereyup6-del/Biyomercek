@@ -22,109 +22,176 @@ const TURLER: Record<string, Tur> = {
   "panthera-spelaea": kedi(0xc2a070),
 };
 
-// Değişen kalınlıkta, pürüzsüz bir gövde parçası (uçları yuvarlak)
-function govde(n: THREE.Vector3[], r: number[], renk: number, cizgi = false) {
-  const egri = new THREE.CatmullRomCurve3(n), B = 48, S = 24, poz: number[] = [], col: number[] = [], idx: number[] = [], temel = new THREE.Color(renk), c = new THREE.Color();
-  const cati = egri.computeFrenetFrames(B);
-  for (let i = 0; i <= B; i++) {
-    const u = i / B, f = u * (r.length - 1), a = Math.floor(f), b = Math.min(a + 1, r.length - 1);
-    const uc = Math.min(1, Math.sqrt(Math.min(u, 1 - u) * 14 + .02)), yari = THREE.MathUtils.lerp(r[a], r[b], f - a) * uc, q = egri.getPointAt(u);
-    for (let j = 0; j <= S; j++) {
-      const g = (j / S) * Math.PI * 2, y = q.clone().addScaledVector(cati.normals[i], Math.cos(g) * yari).addScaledVector(cati.binormals[i], Math.sin(g) * yari);
-      poz.push(y.x, y.y, y.z);
-      c.copy(temel).multiplyScalar(.92 + .13 * Math.sin(y.x * 23 + y.z * 17) * Math.sin(y.y * 29 + y.z * 11));
-      if (cizgi && Math.sin(y.z * 13) > .6 && y.y > q.y) c.multiplyScalar(.6);
-      if (y.y < q.y - yari * .55) c.lerp(new THREE.Color(0xd8c4a0), .25); // karın
-      col.push(c.r, c.g, c.b);
-      if (i < B && j < S) { const k = i * (S + 1) + j; idx.push(k, k + S + 1, k + 1, k + 1, k + S + 1, k + S + 2); }
+type P = { a: THREE.Vector3; b: THREE.Vector3; ra: number; rb: number; renk: THREE.Color; kemik: number };
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const uzaklik = (p: P, q: THREE.Vector3) => {
+  const x = p.b.x - p.a.x, y = p.b.y - p.a.y, z = p.b.z - p.a.z;
+  const t = Math.max(0, Math.min(1, ((q.x - p.a.x) * x + (q.y - p.a.y) * y + (q.z - p.a.z) * z) / (x * x + y * y + z * z || 1)));
+  return Math.hypot(q.x - p.a.x - x * t, q.y - p.a.y - y * t, q.z - p.a.z - z * t) - (p.ra + (p.rb - p.ra) * t);
+};
+
+// Bütün gövde parçalarını tek, boşluksuz bir deriye kaynaştırır ve kemiklere ağırlıklar
+function deriOr(P: P[], cizgi: boolean) {
+  const k = .11, min = V(9, 9, 9), max = V(-9, -9, -9);
+  for (const p of P) for (const [c, r] of [[p.a, p.ra], [p.b, p.rb]] as const) { min.min(V(c.x - r, c.y - r, c.z - r)); max.max(V(c.x + r, c.y + r, c.z + r)); }
+  min.subScalar(.2); max.addScalar(.2);
+  const h = Math.max(.045, (max.z - min.z) / 110), n = [0, 1, 2].map((i) => Math.ceil((max.getComponent(i) - min.getComponent(i)) / h) + 1);
+  const adim = [1, n[0], n[0] * n[1]], f = new Float32Array(n[0] * n[1] * n[2]), q = new THREE.Vector3();
+  for (let z = 0, i = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++, i++) {
+    q.set(min.x + x * h, min.y + y * h, min.z + z * h);
+    let d = 9;
+    for (const p of P) { const e = uzaklik(p, q), m = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - m * m * k * .25; }
+    f[i] = d;
+  }
+  const poz: number[] = [], col: number[] = [], kemik: number[] = [], agir: number[] = [], idx: number[] = [], no = new Int32Array(f.length).fill(-1), c = new THREE.Color();
+  for (let z = 0; z < n[2] - 1; z++) for (let y = 0; y < n[1] - 1; y++) for (let x = 0; x < n[0] - 1; x++) {
+    const i = x + y * adim[1] + z * adim[2];
+    let sx = 0, sy = 0, sz = 0, say = 0;
+    for (let e = 0; e < 3; e++) for (let j = 0; j < 4; j++) {
+      const u = (e + 1) % 3, w = (e + 2) % 3, a = i + (j & 1) * adim[u] + (j >> 1) * adim[w], b = a + adim[e];
+      if (f[a] < 0 === f[b] < 0) continue;
+      const o = [0, 0, 0]; o[u] = j & 1; o[w] = j >> 1; o[e] = f[a] / (f[a] - f[b]);
+      sx += o[0]; sy += o[1]; sz += o[2]; say++;
+    }
+    if (!say) continue;
+    q.set(min.x + (x + sx / say) * h, min.y + (y + sy / say) * h, min.z + (z + sz / say) * h);
+    no[i] = poz.length / 3; poz.push(q.x, q.y, q.z);
+    const w = new Map<number, number>(); let en = P[0], ed = 9;
+    for (const p of P) { const d = uzaklik(p, q); if (d < ed) { ed = d; en = p; } w.set(p.kemik, Math.max(w.get(p.kemik) ?? 0, Math.exp(-Math.max(d, 0) / .07))); }
+    const ilk = [...w].sort((m, r) => r[1] - m[1]).slice(0, 4), t = ilk.reduce((m, r) => m + r[1], 0);
+    for (let j = 0; j < 4; j++) { kemik.push(ilk[j]?.[0] ?? 0); agir.push((ilk[j]?.[1] ?? 0) / t); }
+    c.copy(en.renk).multiplyScalar(.9 + .16 * Math.sin(q.x * 21 + q.z * 15) * Math.sin(q.y * 27 + q.z * 9));
+    if (cizgi && Math.sin(q.z * 12 + Math.sin(q.y * 5)) > .65 && q.y > 1.1) c.multiplyScalar(.62);
+    col.push(c.r, c.g, c.b);
+  }
+  for (let z = 1; z < n[2] - 1; z++) for (let y = 1; y < n[1] - 1; y++) for (let x = 1; x < n[0] - 1; x++) {
+    const i = x + y * adim[1] + z * adim[2];
+    for (let e = 0; e < 3; e++) {
+      const ic = f[i] < 0;
+      if (ic === f[i + adim[e]] < 0) continue;
+      const u = adim[(e + 1) % 3], w = adim[(e + 2) % 3], [a, b, cc, d] = [no[i - u - w], no[i - w], no[i], no[i - u]];
+      if (ic) idx.push(a, b, cc, a, cc, d); else idx.push(a, cc, b, a, d, cc);
     }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  return geo;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute("skinIndex", new THREE.Uint16BufferAttribute(kemik, 4)); g.setAttribute("skinWeight", new THREE.Float32BufferAttribute(agir, 4));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
 }
 
 export function temsiliHayvan(id: string, boy: number) {
   const insan = id === "neanderthalensis", t = TURLER[id];
   if (!t && !insan) return null;
-  const model = new THREE.Group(), deri = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 });
-  const duz = (c: number, r = .5) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
-  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const ekle = (geo: THREE.BufferGeometry, m: THREE.Material = deri, ana: THREE.Object3D = model) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; ana.add(o); return o; };
-  const parca = (n: N[], renk: number, ana?: THREE.Object3D, cizgi = false, x = 0) => ekle(govde(n.map(([z, y]) => V(x, y, z)), n.map((p) => p[2]), renk, cizgi), deri, ana);
-  const uzuv = (p: [number, number, number, number][], renk: number, ana?: THREE.Object3D) => ekle(govde(p.map(([x, y, z]) => V(x, y, z)), p.map((q) => q[3]), renk), deri, ana);
-  const bas = new THREE.Group(), kuyruk = new THREE.Group(); bas.name = "bas"; kuyruk.name = "kuyruk"; model.add(bas, kuyruk);
-  const goz = (x: number, y: number, z: number, r: number) => { for (const s of [-1, 1]) { ekle(new THREE.SphereGeometry(r, 16, 12), duz(0x1a0f08, .15), bas).position.set(s * x, y, z); } };
+  const model = new THREE.Group(), P: P[] = [], kemikler: THREE.Bone[] = [], yerler: THREE.Vector3[] = [];
+  const kemik = (ad: string, yer: THREE.Vector3, ana = 0) => {
+    const b = new THREE.Bone(); b.name = ad; b.position.copy(yer); if (kemikler.length) { b.position.sub(yerler[ana]); kemikler[ana].add(b); } else model.add(b);
+    kemikler.push(b); yerler.push(yer); return kemikler.length - 1;
+  };
+  // eklem noktaları [x, y, z, yarıçap] boyunca deri parçası
+  const uzuv = (n: number[][], renk: number, no: number | number[] = 0) => n.slice(1).forEach((q, i) => P.push({ a: V(n[i][0], n[i][1], n[i][2]), b: V(q[0], q[1], q[2]), ra: n[i][3], rb: q[3], renk: new THREE.Color(renk), kemik: Array.isArray(no) ? no[i] : no }));
+  // sert parçalar (diş, boynuz, göz, kulak) ilgili kemiğe takılır
+  const tak = (geo: THREE.BufferGeometry, renk: number, no: number, x = 0, y = 0, z = 0) => {
+    const o = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: renk, roughness: .45 }));
+    o.position.set(x, y, z).sub(yerler[no]); o.castShadow = true; kemikler[no].add(o); return o;
+  };
+  const sivri = (n: number[][], renk: number, no: number) => {
+    const egri = new THREE.CatmullRomCurve3(n.map((q) => V(q[0], q[1], q[2]).sub(yerler[no])));
+    n.forEach((q, i) => { if (i) tak(new THREE.CylinderGeometry(Math.max(q[3], .008), n[i - 1][3], 1, 10), renk, no); });
+    const parcalar = kemikler[no].children.slice(-(n.length - 1)) as THREE.Mesh[];
+    parcalar.forEach((o, i) => { const a = egri.points[i], b = egri.points[i + 1], y = b.clone().sub(a); o.position.copy(a).addScaledVector(y, .5); o.scale.y = y.length() * 1.08; o.quaternion.setFromUnitVectors(V(0, 1, 0), y.normalize()); });
+  };
+  kemik("kok", V(0, 0, 0));
+  const bacaklar: { ust: number; alt: number; faz: number; on: boolean }[] = [];
+  const bacak = (ad: string, kalca: THREE.Vector3, diz: THREE.Vector3, faz: number, on: boolean, ana = 0) => { const u = kemik(ad + "u", kalca, ana); bacaklar.push({ ust: u, alt: kemik(ad + "a", diz, u), faz, on }); return bacaklar[bacaklar.length - 1]; };
+  let bas = 0, kuyruk = 0;
+  const goz = (x: number, y: number, z: number, r: number) => { for (const s of [-1, 1]) tak(new THREE.SphereGeometry(r, 14, 10), 0x140b06, bas, s * x, y, z); };
 
   if (insan) {
     const ten = 0xb98a66, post = 0x5e4630;
-    uzuv([[0, 1.75, 0, .2], [0, 2.1, .02, .3], [0, 2.55, .04, .4], [0, 2.85, .03, .2]], ten);
-    uzuv([[0, 1.55, 0, .22], [0, 1.8, .01, .33], [0, 2.1, .02, .32]], post);
+    uzuv([[0, 1.75, 0, .24], [0, 2.1, .01, .3], [0, 2.55, .03, .4], [0, 2.8, .03, .2]], ten);
+    uzuv([[0, 1.6, 0, .28], [0, 2, .02, .34]], post);
+    bas = kemik("bas", V(0, 2.85, .03));
+    uzuv([[0, 2.75, .02, .17], [0, 3.05, .06, .15], [0, 3.22, .04, .28]], ten, [0, bas]);
+    uzuv([[0, 3.2, -.14, .2], [0, 3.24, .14, .23]], ten, bas);
+    uzuv([[-.15, 3.23, .27, .06], [.15, 3.23, .27, .06]], ten, bas);
+    uzuv([[0, 3.18, .3, .06], [0, 3.05, .39, .06]], ten, bas);
+    uzuv([[0, 3.42, -.1, .2], [0, 3.25, -.25, .2], [0, 2.95, -.18, .12]], post, bas);
+    uzuv([[0, 2.98, .18, .1], [0, 2.86, .22, .09]], post, bas);
+    goz(.11, 3.15, .35, .032);
     for (const s of [-1, 1]) {
-      uzuv([[s * .2, 1.8, 0, .2], [s * .24, 1, .08, .13], [s * .25, .12, -.02, .09]], ten);
-      uzuv([[s * .25, .1, -.08, .09], [s * .25, .07, .35, .07]], ten);
-      uzuv([[s * .38, 2.6, 0, .16], [s * .6, 1.95, -.02, .11], [s * .66, 1.35, .12, .07], [s * .66, 1.15, .16, .05]], ten);
+      const b = bacak("b" + s, V(s * .2, 1.75, 0), V(s * .23, 1, .03), s > 0 ? 0 : Math.PI, false);
+      uzuv([[s * .2, 1.75, 0, .21], [s * .23, 1, .05, .13], [s * .25, .14, -.02, .09]], ten, [b.ust, b.alt]);
+      uzuv([[s * .25, .1, -.06, .09], [s * .25, .08, .34, .07]], ten, b.alt);
+      const kol = bacak("k" + s, V(s * .4, 2.6, 0), V(s * .58, 1.98, -.02), s > 0 ? Math.PI : 0, true);
+      uzuv([[s * .3, 2.6, 0, .18], [s * .58, 1.98, -.02, .11], [s * .65, 1.38, .08, .07], [s * .66, 1.2, .1, .08]], ten, [kol.ust, kol.alt, kol.alt]);
     }
-    uzuv([[0, 2.75, .02, .17], [0, 3, .08, .14]], ten, bas);
-    uzuv([[0, 3.2, -.2, .18], [0, 3.27, .02, .29], [0, 3.17, .24, .2]], ten, bas);
-    uzuv([[-.17, 3.22, .27, .05], [0, 3.23, .33, .06], [.17, 3.22, .27, .05]], ten, bas);
-    uzuv([[0, 3.18, .32, .06], [0, 3.04, .39, .07]], ten, bas);
-    uzuv([[0, 2.95, .15, .12], [0, 2.82, .2, .1]], post, bas);
-    uzuv([[0, 3.1, -.24, .2], [0, 3.46, -.05, .24], [0, 3.4, .2, .09]], post, bas);
-    goz(.11, 3.15, .31, .035);
   } else {
-    parca(t.govde, t.renk, model, t.cizgi);
-    parca(t.boyun, t.renk, bas, t.cizgi);
-    parca(t.kuyruk, t.renk, kuyruk);
-    const omuz = t.govde[3], kalca = t.govde[1];
-    for (const s of [-1, 1]) for (const [p, on] of [[omuz, true], [kalca, false]] as const) {
-      const x = s * t.ara, z = p[0], y = t.bacak, k = t.kalin, d = on ? .06 : -.16;
-      uzuv([[x * .8, p[1], z, k * 1.7], [x, y * .72, z + d * .4, k * 1.15], [x, y * .4, z + d, k * .72], [x, .14, z + d * .3, k * .66], [x, .08, z + d * .3 + .1, k * .85]], t.renk);
+    const g = (n: N[]) => n.map(([z, y, r]) => [0, y, z, r]);
+    uzuv(g(t.govde), t.renk);
+    bas = kemik("bas", V(0, t.boyun[0][1], t.boyun[0][0]));
+    uzuv(g(t.boyun), t.renk, [0, ...t.boyun.slice(2).map(() => bas)]);
+    kuyruk = kemik("kuyruk", V(0, t.kuyruk[0][1], t.kuyruk[0][0]));
+    uzuv([[0, t.govde[1][1], t.govde[1][0], .12], ...g(t.kuyruk)], t.renk, [0, ...t.kuyruk.slice(1).map(() => kuyruk)]);
+    for (const s of [-1, 1]) for (const on of [true, false]) {
+      const p = t.govde[on ? 3 : 1], x = s * t.ara, z = p[0], y = t.bacak, k = t.kalin, d = on ? .05 : -.18;
+      const b = bacak(`${s}${on}`, V(x * .8, p[1] - .15, z), V(x, y * .6, z + (on ? -.02 : .06)), (s > 0) === on ? 0 : Math.PI, on);
+      uzuv([[x * .6, p[1], z, k * 1.8], [x, y * .62, z + (on ? 0 : .07), k], [x, y * .32, z + d, k * .72], [x, .13, z + d * .4, k * .7], [x, .09, z + d * .4 + .14, k * .72]], t.renk, [b.ust, b.alt, b.alt, b.alt]);
     }
     const uc = t.boyun[t.boyun.length - 1], kafa = t.boyun[t.boyun.length - 2];
-    goz(kafa[2] * .9, kafa[1] + kafa[2] * .25, kafa[0] + kafa[2] * .35, .055);
+    goz(kafa[2] * .93, kafa[1] + kafa[2] * .22, kafa[0] + kafa[2] * .3, .05);
+    if (t.hortum) uzuv(g(t.hortum), t.renk, bas);
     for (const s of [-1, 1]) {
       if (t.kulak) {
-        const e = ekle(new THREE.SphereGeometry(t.kulak, 20, 14), duz(t.renk, .9), bas);
-        e.position.set(s * (kafa[2] + (t.hortum ? t.kulak * .6 : 0)), kafa[1] + (t.hortum ? 0 : kafa[2] + t.kulak * .4), kafa[0] - .12);
-        e.scale.set(t.hortum ? .25 : .7, t.hortum ? 1.25 : 1.3, t.hortum ? .9 : .35);
+        const e = tak(new THREE.SphereGeometry(t.kulak, 20, 14), t.renk, bas, s * (kafa[2] * (t.hortum ? 1 : .7)), kafa[1] + (t.hortum ? 0 : kafa[2] * .85 + t.kulak * .2), kafa[0] - .1);
+        e.scale.set(t.hortum ? .22 : .65, t.hortum ? 1.2 : 1.15, t.hortum ? .9 : .32);
       }
-      if (t.dis) {
-        const fildisi = 0xeee3c4;
-        if (t.hortum) uzuv([[s * .25, 2, 1.85, .12], [s * .38, 1.3, 1.95 + t.dis * .5, .09], [s * .5, 1.05, 2.2 + t.dis * .8, .06], [s * .25, 1.05 + t.dis * .45, 2.3 + t.dis * .8, .015]], fildisi, bas);
-        else uzuv([[s * uc[2] * .9, uc[1], uc[0] - .12, .055], [s * uc[2], uc[1] - t.dis * .6, uc[0] - .08, .04], [s * uc[2] * .9, uc[1] - t.dis, uc[0] - .18, .008]], fildisi, bas);
-      }
-      if (t.catal) uzuv([[s * .25, kafa[1] + .3, kafa[0], .1], [s * .75, kafa[1] + .35, kafa[0], .07], [s * .9, kafa[1] + .75, kafa[0] + .1, .01]], 0x33291f, bas);
+      if (t.dis && t.hortum) sivri([[s * .25, 2.05, 1.8, .11], [s * .36, 1.4, 1.95 + t.dis * .45, .085], [s * .46, 1.1, 2.2 + t.dis * .8, .055], [s * .25, 1.1 + t.dis * .45, 2.35 + t.dis * .8, .008]], 0xeee3c4, bas);
+      else if (t.dis) sivri([[s * uc[2] * .7, uc[1], uc[0] - .12, .05], [s * uc[2] * .9, uc[1] - t.dis * .6, uc[0] - .07, .035], [s * uc[2] * .8, uc[1] - t.dis, uc[0] - .17, .005]], 0xeee3c4, bas);
+      if (t.catal) sivri([[s * .2, kafa[1] + .25, kafa[0], .1], [s * .7, kafa[1] + .35, kafa[0], .07], [s * .85, kafa[1] + .75, kafa[0] + .1, .005]], 0x2b2118, bas);
     }
-    if (t.hortum) parca(t.hortum, t.renk, bas);
-    t.boynuz?.forEach(([z, h], i) => {
-      const y = uc[1] + (uc[0] - z) * .55 + .12;
-      for (const x of id === "uintatherium" ? [-.18, .18] : [0]) uzuv([[x, y, z, .12 - i * .01], [x, y + h * .6, z + h * .15, .07], [x, y + h, z + h * .08, .012]], 0x5a4a38, bas);
+    t.boynuz?.forEach(([z, boyu]) => {
+      const y = uc[1] + (uc[0] - z) * .5 + .08;
+      for (const x of id === "uintatherium" ? [-.17, .17] : [0]) sivri([[x, y, z, .12], [x, y + boyu * .6, z + boyu * .14, .065], [x, y + boyu, z + boyu * .06, .005]], 0x5a4a38, bas);
     });
-    if (t.yele) for (let i = 0; i < 22; i++) { const u = i / 21; uzuv([[0, 1.95 + u * .62, .85 + u * .65, .045], [0, 2.14 + u * .6, .75 + u * .65, .008]], 0x3d2814, bas); }
-    if (t.tuy) {
-      // tüyler: gövde yüzeyinden aşağı sarkan binlerce ince lif
-      const n = 3200, kil = new THREE.InstancedMesh(new THREE.ConeGeometry(.018, 1, 4).translate(0, -.5, 0), duz(t.renk, .95), n), o = new THREE.Object3D(), egri = new THREE.CatmullRomCurve3(t.govde.map(([z, y]) => V(0, y, z)));
-      for (let i = 0; i < n; i++) {
-        const u = (i * .618034) % 1, a = ((i * .754877) % 1) * Math.PI * 2, f = u * (t.govde.length - 1), k = Math.floor(f), r = THREE.MathUtils.lerp(t.govde[k][2], t.govde[Math.min(k + 1, t.govde.length - 1)][2], f - k);
-        const q = egri.getPoint(u);
-        o.position.set(Math.sin(a) * r * .97, q.y + Math.cos(a) * r * .97, q.z);
-        o.rotation.set(.25 + Math.sin(i) * .2, 0, Math.sin(a) * .45);
-        o.scale.set(1, t.tuy * (.6 + ((i * .41) % 1)) * (Math.cos(a) < 0 ? 1.4 : .7), 1); o.updateMatrix(); kil.setMatrixAt(i, o.matrix);
-        kil.setColorAt(i, new THREE.Color().setScalar(.75 + ((i * .37) % 1) * .45));
-      }
-      kil.castShadow = true; model.add(kil);
-    }
+    if (t.yele) uzuv([[0, t.boyun[0][1] + .28, t.boyun[0][0], .05], [0, t.boyun[1][1] + .2, t.boyun[1][0] - .08, .07], [0, t.boyun[2][1] + .22, t.boyun[2][0] - .05, .05]], 0x3d2814, bas);
   }
-  // boyuna ve kuyruğa kendi ekseni çevresinde hafif hareket
-  const pivot = (g: THREE.Group, y: number, z: number) => { g.position.set(0, y, z); g.children.forEach((c) => c.position.sub(g.position)); };
-  if (!insan) { pivot(bas, t.boyun[0][1], t.boyun[0][0]); pivot(kuyruk, t.kuyruk[0][1], t.kuyruk[0][0]); }
-  const salla = (ad: string, eksen: THREE.Vector3, aci: number) => new THREE.QuaternionKeyframeTrack(`${ad}.quaternion`, [0, 2, 4, 6, 8], [0, 1, 0, -.5, 0].flatMap((k) => new THREE.Quaternion().setFromAxisAngle(eksen, k * aci).toArray()));
-  const klip = new THREE.AnimationClip("Idle", 8, insan ? [salla("model", V(0, 1, 0), .06)] : [salla("bas", V(1, 0, 0), .09), salla("kuyruk", V(0, 1, 0), .3)]);
-  model.name = "model";
-  const olcu = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
-  model.scale.setScalar(boy / (insan ? olcu.y : olcu.z));
+
+  const deri = new THREE.SkinnedMesh(deriOr(P, !!t?.cizgi), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
+  deri.castShadow = deri.receiveShadow = true; deri.frustumCulled = false; model.add(deri);
+  model.updateMatrixWorld(true);
+  deri.bind(new THREE.Skeleton(kemikler));
+  if (t?.tuy) {
+    const n = 2600, kil = new THREE.InstancedMesh(new THREE.ConeGeometry(.016, 1, 4).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: t.renk, roughness: .95 }), n), o = new THREE.Object3D();
+    const egri = new THREE.CatmullRomCurve3(t.govde.map(([z, y]) => V(0, y, z)));
+    for (let i = 0; i < n; i++) {
+      const u = .05 + .9 * ((i * .618034) % 1), a = ((i * .754877) % 1) * Math.PI * 2, f = u * (t.govde.length - 1), k = Math.floor(f), r = THREE.MathUtils.lerp(t.govde[k][2], t.govde[k + 1][2], f - k), q = egri.getPoint(u);
+      o.position.set(Math.sin(a) * r * 1.02, q.y + Math.cos(a) * r * 1.02, q.z);
+      o.rotation.set(.3 + Math.sin(i) * .15, 0, Math.sin(a) * .5);
+      o.scale.set(1, t.tuy * (.6 + ((i * .41) % 1)) * (Math.cos(a) < 0 ? 1.3 : .6), 1); o.updateMatrix(); kil.setMatrixAt(i, o.matrix);
+    }
+    kil.castShadow = true; model.add(kil);
+  }
+
+  // Yürüyüş: çapraz bacaklar birlikte; diz yalnızca ayak havadayken bükülür
+  const SURE = 1.6, AN = 17, zaman = Array.from({ length: AN }, (_, i) => (i / (AN - 1)) * SURE), X = V(1, 0, 0), Y = V(0, 1, 0);
+  const iz = (no: number, eksen: THREE.Vector3, aci: (faz: number) => number) => new THREE.QuaternionKeyframeTrack(`${kemikler[no].name}.quaternion`, zaman, zaman.flatMap((z) => new THREE.Quaternion().setFromAxisAngle(eksen, aci((z / SURE) * Math.PI * 2)).toArray()));
+  const acik = insan ? .42 : .3;
+  const yuru = new THREE.AnimationClip("Walk", SURE, [
+    ...bacaklar.flatMap((b) => [
+      iz(b.ust, X, (f) => Math.sin(f + b.faz) * (insan && b.on ? .3 : acik)),
+      iz(b.alt, X, (f) => (insan && b.on ? -.25 : (insan ? 1 : b.on ? 1 : -.7) * Math.max(0, -Math.cos(f + b.faz)) * .7)),
+    ]),
+    iz(bas, X, (f) => Math.sin(f * 2) * .03),
+    ...(kuyruk ? [iz(kuyruk, Y, (f) => Math.sin(f) * .25)] : []),
+  ]);
+  const dur = new THREE.AnimationClip("Idle", SURE * 4, [iz(bas, X, (f) => Math.sin(f) * .08), ...(kuyruk ? [iz(kuyruk, Y, (f) => Math.sin(f) * .3)] : []), ...bacaklar.flatMap((b) => [iz(b.ust, X, () => 0), iz(b.alt, X, () => 0)])]);
+  dur.tracks.forEach((tr) => tr.scale(4));
+
+  const olcu = new THREE.Box3().setFromObject(model).getSize(V(0, 0, 0));
+  const olcek = boy / (insan ? olcu.y : olcu.z);
+  model.scale.setScalar(olcek);
   model.position.y = -new THREE.Box3().setFromObject(model).min.y;
-  return { model, klip };
+  const hiz = (4 * (insan ? 1.65 : t.bacak) * Math.sin(acik) * olcek) / SURE;
+  return { model, yuru, dur, hiz };
 }

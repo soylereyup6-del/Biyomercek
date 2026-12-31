@@ -31,11 +31,11 @@ const uzaklik = (p: P, q: THREE.Vector3) => {
 };
 
 // Bütün gövde parçalarını tek, boşluksuz bir deriye kaynaştırır ve kemiklere ağırlıklar
-function deriOr(P: P[], cizgi: boolean) {
+function deriOr(P: P[], cizgi: boolean, ince = 0) {
   const k = .11, min = V(9, 9, 9), max = V(-9, -9, -9);
   for (const p of P) for (const [c, r] of [[p.a, p.ra], [p.b, p.rb]] as const) { min.min(V(c.x - r, c.y - r, c.z - r)); max.max(V(c.x + r, c.y + r, c.z + r)); }
   min.subScalar(.2); max.addScalar(.2);
-  const h = Math.max(.045, (max.z - min.z) / 110), n = [0, 1, 2].map((i) => Math.ceil((max.getComponent(i) - min.getComponent(i)) / h) + 1);
+  const h = ince || Math.max(.045, (max.z - min.z) / 110), n = [0, 1, 2].map((i) => Math.ceil((max.getComponent(i) - min.getComponent(i)) / h) + 1);
   const adim = [1, n[0], n[0] * n[1]], f = new Float32Array(n[0] * n[1] * n[2]), q = new THREE.Vector3();
   for (let z = 0, i = 0; z < n[2]; z++) for (let y = 0; y < n[1]; y++) for (let x = 0; x < n[0]; x++, i++) {
     q.set(min.x + x * h, min.y + y * h, min.z + z * h);
@@ -60,7 +60,7 @@ function deriOr(P: P[], cizgi: boolean) {
     for (const p of P) { const d = uzaklik(p, q); if (d < ed) { ed = d; en = p; } w.set(p.kemik, Math.max(w.get(p.kemik) ?? 0, Math.exp(-Math.max(d, 0) / .07))); }
     const ilk = [...w].sort((m, r) => r[1] - m[1]).slice(0, 4), t = ilk.reduce((m, r) => m + r[1], 0);
     for (let j = 0; j < 4; j++) { kemik.push(ilk[j]?.[0] ?? 0); agir.push((ilk[j]?.[1] ?? 0) / t); }
-    c.copy(en.renk).multiplyScalar(.9 + .16 * Math.sin(q.x * 21 + q.z * 15) * Math.sin(q.y * 27 + q.z * 9));
+    c.copy(en.renk).multiplyScalar(.94 + .07 * Math.sin(q.x * 5.3 + q.y * 3.1) * Math.sin(q.z * 4.7 - q.y * 6.2) + .08 * (Math.abs(Math.sin(q.x * 91.7 + q.y * 47.3 + q.z * 63.1) * 437.5) % 1));
     if (cizgi && Math.sin(q.z * 12 + Math.sin(q.y * 5)) > .65 && q.y > 1.1) c.multiplyScalar(.62);
     col.push(c.r, c.g, c.b);
   }
@@ -118,13 +118,29 @@ export function temsiliHayvan(id: string, boy: number) {
     uzuv([[0, 3.18, .3, .06], [0, 3.05, .39, .06]], ten, bas);
     uzuv([[0, 3.42, -.1, .2], [0, 3.25, -.25, .2], [0, 2.95, -.18, .12]], post, bas);
     uzuv([[0, 2.98, .18, .1], [0, 2.86, .22, .09]], post, bas);
-    goz(.11, 3.15, .35, .032);
+    goz(.1, 3.17, .36, .03);
+    // tıknaz yapı: göğüs, omuz, kalça, baldır; belirgin kaş kemeri, geniş burun, kulak
+    for (const s of [-1, 1]) {
+      uzuv([[s * .06, 2.52, .2, .2], [s * .27, 2.55, .17, .19]], ten);
+      uzuv([[s * .14, 1.68, -.14, .2], [s * .2, 1.6, -.1, .17]], post);
+      uzuv([[s * .04, 3.27, .31, .045], [s * .19, 3.26, .25, .04]], ten, bas);
+      uzuv([[s * .28, 3.2, .02, .06], [s * .29, 3.1, .03, .04]], ten, bas);
+      tak(new THREE.SphereGeometry(.035, 8, 6), 0x3a2416, bas, s * .1, 3.225, .355).scale.set(1.5, .4, .7);
+    }
+    tak(new THREE.CapsuleGeometry(.014, .11, 4, 8), 0x7a4a3c, bas, 0, 2.945, .335).rotation.z = Math.PI / 2;
     for (const s of [-1, 1]) {
       const b = bacak("b" + s, V(s * .2, 1.75, 0), V(s * .23, 1, .03), s > 0 ? 0 : Math.PI, false);
+      uzuv([[s * .23, .88, -.05, .14], [s * .24, .6, -.04, .11]], ten, b.alt);
       uzuv([[s * .2, 1.75, 0, .21], [s * .23, 1, .05, .13], [s * .25, .14, -.02, .09]], ten, [b.ust, b.alt]);
       uzuv([[s * .25, .1, -.06, .09], [s * .25, .08, .34, .07]], ten, b.alt);
       const kol = bacak("k" + s, V(s * .4, 2.6, 0), V(s * .58, 1.98, -.02), s > 0 ? Math.PI : 0, true);
       uzuv([[s * .3, 2.6, 0, .18], [s * .58, 1.98, -.02, .11], [s * .65, 1.38, .08, .07], [s * .66, 1.2, .1, .08]], ten, [kol.ust, kol.alt, kol.alt]);
+      for (let j = 0; j < 4; j++) sivri([[s * .66, 1.18, .04 + j * .045, .024], [s * .66, 1.03, .06 + j * .05, .02], [s * .63, .96, .08 + j * .05, .012]], ten, kol.alt);
+      sivri([[s * .61, 1.22, .17, .03], [s * .57, 1.1, .23, .018]], ten, kol.alt);
+      if (s > 0) { // ahşap mızrak
+        sivri([[.7, .12, .2, .028], [.68, 1.3, .2, .032], [.66, 3.5, .2, .024]], 0x6b4a2a, kol.alt);
+        sivri([[.66, 3.48, .2, .055], [.66, 3.75, .2, .002]], 0x8d8a82, kol.alt);
+      }
     }
   } else {
     const g = (n: N[]) => n.map(([z, y, r]) => [0, y, z, r]);
@@ -157,10 +173,25 @@ export function temsiliHayvan(id: string, boy: number) {
     if (t.yele) uzuv([[0, t.boyun[0][1] + .28, t.boyun[0][0], .05], [0, t.boyun[1][1] + .2, t.boyun[1][0] - .08, .07], [0, t.boyun[2][1] + .22, t.boyun[2][0] - .05, .05]], 0x3d2814, bas);
   }
 
-  const deri = new THREE.SkinnedMesh(deriOr(P, !!t?.cizgi), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
+  const deri = new THREE.SkinnedMesh(deriOr(P, !!t?.cizgi, insan ? .028 : 0), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85 }));
   deri.castShadow = deri.receiveShadow = true; deri.frustumCulled = false; model.add(deri);
   model.updateMatrixWorld(true);
   deri.bind(new THREE.Skeleton(kemikler));
+  if (insan) {
+    // saç, sakal ve bele sarılı post: ince lifler
+    const lif = (n: number, renk: number, no: number, boyu: number, yer: (u: number, a: number) => [number, number, number]) => {
+      const m = new THREE.InstancedMesh(new THREE.ConeGeometry(.012, 1, 3).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: renk, roughness: .9 }), n), o = new THREE.Object3D();
+      for (let i = 0; i < n; i++) {
+        const u = (i * .618034) % 1, a = ((i * .754877) % 1) * Math.PI * 2, [x, y, z] = yer(u, a);
+        o.position.set(x, y, z).sub(yerler[no]); o.rotation.set(Math.sin(i * 7) * .25, 0, Math.sin(i * 3) * .25 + Math.sin(a) * .2);
+        o.scale.set(1, boyu * (.6 + ((i * .41) % 1) * .8), 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+      }
+      m.castShadow = true; kemikler[no].add(m);
+    };
+    lif(1100, 0x2e1d10, bas, .24, (u, a) => { const x = Math.sin(a) * .29 * Math.sqrt(u), z = -.04 + Math.cos(a) * .3 * Math.sqrt(u); return [x, 3.25 + Math.sqrt(Math.max(0, .09 - x * x - (z + .04) ** 2)), z > .2 ? .2 : z]; });
+    lif(380, 0x3a2615, bas, .16, (u, a) => [Math.sin(a) * .17, 2.9 + u * .1, .24 + Math.cos(a) * .07]);
+    lif(1500, 0x6a4c2e, 0, .26, (u, a) => [Math.sin(a) * .43, 1.62 + u * .42, Math.cos(a) * .37]);
+  }
   if (t?.tuy) {
     const n = 2600, kil = new THREE.InstancedMesh(new THREE.ConeGeometry(.016, 1, 4).translate(0, -.5, 0), new THREE.MeshStandardMaterial({ color: t.renk, roughness: .95 }), n), o = new THREE.Object3D();
     const egri = new THREE.CatmullRomCurve3(t.govde.map(([z, y]) => V(0, y, z)));

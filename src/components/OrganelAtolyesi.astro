@@ -18,6 +18,6 @@ const gruplar = [
 <script>
   document.querySelectorAll<HTMLButtonElement>("[data-yakin]").forEach((b) => (b.onclick = async () => {
     const { yakinBak } = await import("../scripts/yakin-bak");
-    yakinBak(b.dataset.yakin!, !!b.dataset.bakteri);
+    yakinBak(b.dataset.yakin!, !!b.dataset.bakteri, b.closest<HTMLElement>("#atolye")!);
   }));
 </script>

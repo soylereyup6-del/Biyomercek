@@ -1,11 +1,12 @@
 ---
+import "../styles/gecis.css";
 import Ortak from "../components/Ortak.astro";
 import Surgu from "../components/Surgu.astro";
 import Atmosfer from "../components/Atmosfer.astro";
 import EvrimMenu from "../components/EvrimMenu.astro";
 // Soy ağacı: [ad, ayrılma (milyon yıl, yaklaşık), ortak ata / ayırt edici özellik, alt dallar]
 const A = ["Son evrensel ortak ata (LUCA)", 4000, "Bugünkü tüm canlıların son ortak atası.", [["Bakteriler", 0, "Peptidoglikan duvarlı prokaryotlar."], ["Arkeler ve ökaryotlar", 3000, "Bu çatal bir birleşme değil, ortak ata demektir: ikisinin bilgi işleme sistemleri (RNA polimeraz, histon, protein sentezinin başlaması) birbirine benzer.", [["Diğer arkeler", 0, "Kendine özgü zar lipitleri."], ["Ökaryotlar", 1800, "Güçlü kanıtlara göre konak hücre Asgard arkeleri soyundandı; mitokondri, içe alınan bir alfaproteobakteriden köken aldı.", [["Bitkiler ve algler", 1500, "Siyanobakteri kökenli kloroplast.", [["Kırmızı algler", 0, "Fikobilin pigmentleri."], ["Yeşil bitkiler", 1000, "Klorofil a ve b.", [["Yeşil algler", 0, "Çoğu sucul."], ["Kara bitkileri", 470, "Korunan embriyo.", [["Karayosunları", 0, "Gerçek iletim demeti yok."], ["Damarlı bitkiler", 430, "Ksilem ve floem.", [["Eğreltiler", 0, "Sporla ürer."], ["Tohumlu bitkiler", 360, "Tohum.", [["Açık tohumlular", 0, "Kozalaklılar ve akrabaları."], ["Çiçekli bitkiler", 0, "Çiçek ve meyve."]]]]]]]]]]], ["SAR grubu", 0, "Diatomlar, siliyatlar, foraminiferler. Kitaptan daha yeni bir gruplama."], ["Mantar ve hayvan soyu", 1100, "Hareketli hücrelerde tek arka kamçı.", [["Mantarlar", 0, "Besini dışarıda sindirip emer."], ["Hayvanlar ve koanoflagellatlar", 900, "Hayvanların yaşayan en yakın akrabaları mantarlar değil, koanoflagellatlardır.", [["Koanoflagellatlar", 0, "Tek hücreli ya da koloni kuran, yakalı kamçılı canlılar."], ["Hayvanlar", 750, "Çok hücreli, besini yutan canlılar. İlk ayrılan dalın süngerler mi taraklılar mı olduğu tartışmalı.", [["Süngerler", 0, "Gerçek dokuları yok."], ["Taraklılar", 0, "Silli taraklarla yüzer."], ["Knidliler", 0, "Yakıcı hücreler."], ["İki yanlılar", 600, "Sağ-sol simetri ve üç germ tabakası. İki büyük kola ayrılır.", [["İlk ağızlılar", 580, "Protostomlar.", [["Lofotrokozoa", 560, "Molekül verisine dayanan grup.", [["Yassı solucanlar", 0, "Geleneksel ağaçta en erken dallardan sayılırdı; DNA verisi onları buraya yerleştirir."], ["Halkalı solucanlar", 0, "Bölmeli gövde."], ["Yumuşakçalar", 0, "Salyangoz, midye, ahtapot."]]], ["Deri değiştirenler", 560, "Ecdysozoa: dış örtülerini değiştirerek büyür.", [["Yuvarlak solucanlar", 0, "Nematodlar."], ["Eklembacaklılar", 0, "Böcek, örümcek, kabuklu."]]]]], ["İkincil ağızlılar", 570, "Döterostomlar.", [["Derisidikenliler", 0, "Denizyıldızı, denizkestanesi."], ["Kordalılar", 550, "Notokord, sırt sinir kordonu, yutak yarıkları.", [["Tulumlular", 0, "Larvasında kordalı özellikleri."], ["Başı kordalılar", 0, "Amfiyoksus."], ["Omurgalılar", 520, "Omurga ve kafatası.", [["Çenesiz balıklar", 0, "Taşemen ve bofa balığı."], ["Çeneliler", 450, "Çene.", [["Kıkırdaklı balıklar", 0, "Köpek balıkları."], ["Kemikli omurgalılar", 430, "Kemik iskelet.", [["Işın yüzgeçliler", 0, "Balıkların çoğu."], ["Lob yüzgeçliler", 415, "Etli, kemik destekli yüzgeç.", [["Akciğerli balıklar", 0, "Dört üyelilerin yaşayan en yakın akrabaları."], ["Dört üyeliler", 390, "Dört üye.", [["Amfibiler", 0, "Kurbağa, semender."], ["Amniyotlar", 320, "Amniyon zarlı yumurta.", [["Sürüngen soyu", 280, "Sauropsida.", [["Kertenkele ve yılanlar", 0, "Pullu deri."], ["Kaplumbağalar", 0, "Kabuk."], ["Timsah–kuş soyu", 250, "Arkozor atası.", [["Timsahlar", 0, "Dört odacıklı kalp."], ["Kuşlar", 0, "Yaşayan dinozorlar."]]]]], ["Memeliler", 180, "Kıl ve süt.", [["Tek delikliler", 0, "Yumurtlar."], ["Keseliler", 0, "Yavru kesede gelişir."], ["Plasentalılar", 90, "Plasenta ile uzun gelişim.", [["Kemiriciler", 0, "Fare, sincap."], ["İnsan ve şempanze soyu", 7, "İkisi ortak bir atadan ayrıldı; biri diğerinden türemedi.", [["Şempanzeler", 0, "İnsanın en yakın akrabalarından."], ["İnsan", 0, "İki ayak üzerinde yürüme, büyük beyin."]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]];
-const LAT = {
+const LAT: Record<string, string[]> = {
  "Hayvanlar ve koanoflagellatlar":["Choanozoa",""],
  "Koanoflagellatlar":["Choanoflagellata","Choanoflagellate"],
  "Lofotrokozoa":["Lophotrochozoa",""],
@@ -72,14 +73,14 @@ const LAT = {
  "İnsan":["Homo sapiens","Human"],
 };
 // yerleşim: yatay konum ayrılma yaşına, dikey konum yaprak sırasına göre
-const dugum = []; let sira = 0;
+const dugum: any[] = []; let sira = 0;
 const SAG = 1200; // yaşayan grupların hizası
-const x = (der) => 180 + der * 60;
-const RENK = { "Bakteriler":"#e7c46a", "Diğer arkeler":"#ff8a6b", "Bitkiler ve algler":"#6fe08a", "SAR grubu":"#c9a2ff", "Mantarlar":"#ffb347", "Hayvanlar":"#3fd0c9", "Sürüngen soyu":"#7fb8ff", "Memeliler":"#ff8fc0" };
-const kur = (d, ust, renk, der = 0) => {
-  const n = { id: dugum.length, ust: ust ? ust.id : -1, tr: d[0], ma: d[1], bilgi: d[2], lat: LAT[d[0]][0], wiki: LAT[d[0]][1], renk: RENK[d[0]] || renk, alt: [] };
+const x = (der: number) => 180 + der * 60;
+const RENK: Record<string, string> = { "Bakteriler":"#e7c46a", "Diğer arkeler":"#ff8a6b", "Bitkiler ve algler":"#6fe08a", "SAR grubu":"#c9a2ff", "Mantarlar":"#ffb347", "Hayvanlar":"#3fd0c9", "Sürüngen soyu":"#7fb8ff", "Memeliler":"#ff8fc0" };
+const kur = (d: any, ust: any, renk: string, der = 0): any => {
+  const n: any = { id: dugum.length, ust: ust ? ust.id : -1, tr: d[0], ma: d[1], bilgi: d[2], lat: LAT[d[0]][0], wiki: LAT[d[0]][1], renk: RENK[d[0]] || renk, alt: [] };
   dugum.push(n);
-  n.alt = (d[3] || []).map((c) => kur(c, n, n.renk, der + 1));
+  n.alt = (d[3] || []).map((c: any) => kur(c, n, n.renk, der + 1));
   n.y = n.alt.length ? (n.alt[0].y + n.alt[n.alt.length - 1].y) / 2 : 34 + sira++ * 50;
   n.x = n.alt.length ? x(der) : SAG;
   return n;

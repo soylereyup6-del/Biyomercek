@@ -2,28 +2,15 @@
 import UstCubuk from "./UstCubuk.astro";
 ---
 <UstCubuk />
-<!-- Ortak çubukta olmayan eski bağlantılar silinmedi -->
-<nav class="ust" id="ek-menu" aria-label="Ana sayfa bölümleri">
-  <div class="ana-menu">
-    <a href="#alanlar">Biyoloji Alanları</a>
-    <a href="#kesif-haritasi">Keşfet</a>
-    <a href="#lablar">Dijital Laboratuvarlar</a>
-    <a href="#canlilar">Canlılar</a>
-    <a href="#hakkinda">Bilimsel Kaynaklar</a>
-  </div>
-  <button class="arac" id="tema" type="button" aria-label="Açık veya koyu tema">Tema</button>
-</nav>
 <div id="lab-menu">
   <a href="#mikroskop">Mikroskop</a><a href="#hucre">Hücre</a><a href="#dna">Moleküller</a><a href="#bolunme">Bölünme</a><a href="#anatomi">Fotosentez</a><a href="#solunum">Solunum</a><a href="/atlas">Atlas</a>
       <a href="/evrim">Evrim</a>
 </div>
+<div class="uc-bosluk"></div>
 
 <style>
   @import "../styles/temel.css";
-  /* 68px sabit çubuk - 24px body boşluğu = 44px */
-  #ek-menu { top: 68px; z-index: 5; margin-top: 44px; align-items: center; flex-wrap: nowrap; width: min(1320px, 100vw - 32px); margin-inline: calc(50% - min(1320px, 100vw - 32px) / 2); }
-  #ek-menu a { margin: 0; }
-  .ana-menu { margin-inline: auto; align-items: center; font-size: 14px; min-width: 0; overflow-x: auto; white-space: nowrap; }
-  .arac { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--cizgi); border-radius: 6px; background: none; color: var(--metin); font-size: 14px; }
-  @media (max-width: 600px) { #ek-menu .ana-menu { order: 0; width: auto; flex: 1; } }
+  /* yalnız sabit çubuğun altında kalan yerlere boşluk */
+  #lab-menu { margin-top: 32px; }
+  @media (max-width: 980px) { #lab-menu[hidden] + .uc-bosluk { height: 20px; } }
 </style>

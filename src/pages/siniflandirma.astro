@@ -1,13 +1,17 @@
 ---
+import "../styles/gecis.css";
 import "../styles/genel.css";
+import UstCubuk from "../components/UstCubuk.astro";
 import { taksonlar } from "../data/taxonomy";
 ---
 <html lang="tr">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Yaşam ağacı | BiyoMercek</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" />
 <script is:inline>try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}</script></head>
 <body>
+<UstCubuk />
 <header>
-  <a class="btn" href="/">← BiyoMercek</a><h1>Yaşam Ağacı <small>Filogenetik Atlas · {taksonlar.length} takson</small></h1>
+ <h1>Yaşam Ağacı <small>Filogenetik Atlas · {taksonlar.length} takson</small></h1>
   <label class="ara">🔍<input id="ara" list="liste" placeholder="Türkçe, Latince ya da eski ad ara" aria-label="Takson ara" /><kbd>/</kbd></label><datalist id="liste"></datalist>
   <div class="seg" id="gorunum" role="group" aria-label="Görünüm"><button data-v="yatay" aria-pressed="true">⇢ Yatay</button><button data-v="dikey">⇣ Dikey</button><button data-v="radyal">◎ Radyal</button></div>
   <div class="seg" id="dil" role="group" aria-label="Ad dili"><button data-v="iki" aria-pressed="true">TR + LA</button><button data-v="la">LA</button><button data-v="tr">TR</button></div>
@@ -26,11 +30,11 @@ import { taksonlar } from "../data/taxonomy";
   header h1 { font: 700 1.15rem system-ui, sans-serif !important; margin: 0; } h1 small { display: block; font-size: .7rem; font-weight: 500; color: #94a3b8; }
   .btn, .seg button, .chip { font: inherit; font-size: .9rem; color: #e2e8f0; background: #ffffff0f; border: 1px solid #ffffff24; border-radius: 10px; padding: 8px 12px; cursor: pointer; text-decoration: none; transition: .2s; }
   .btn:hover, .seg button:hover, .chip:hover { background: #ffffff1f; color: #fff; }
-  :focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
-  .seg { display: flex; gap: 2px; } .seg button[aria-pressed="true"] { background: #2dd4bf33; border-color: #2dd4bf; color: #fff; }
+  :focus-visible { outline: 2px solid #f5b873; outline-offset: 2px; }
+  .seg { display: flex; gap: 2px; } .seg button[aria-pressed="true"] { background: #f5b87333; border-color: #f5b873; color: #fff; }
   .kiyas { border-color: #f59e0b99; } .kiyas[aria-pressed="true"] { background: #f59e0b; color: #111; }
   .ara { flex: 1; min-width: 200px; max-width: 420px; display: flex; gap: 8px; align-items: center; border: 1px solid #ffffff24; border-radius: 12px; padding: 0 10px; background: #ffffff0a; }
-  .ara:focus-within { border-color: #2dd4bf; box-shadow: 0 0 0 3px #2dd4bf33; }
+  .ara:focus-within { border-color: #f5b873; box-shadow: 0 0 0 3px #f5b87333; }
   .ara input { flex: 1; min-width: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; color: inherit; font: inherit; padding: 9px 0; } kbd { color: #94a3b8; }
   main { flex: 1; min-height: 0; position: relative; background: radial-gradient(ellipse at center, #13203a88, transparent 70%), radial-gradient(#ffffff0f 1px, transparent 1px) 0 0 / 24px 24px; }
   #agac { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
@@ -42,18 +46,27 @@ import { taksonlar } from "../data/taxonomy";
   #dugumler .la { fill: #94a3b8; font-weight: 400; } #dugumler .sayi { font-size: 10px; stroke: none; fill: #fff; }
   #dugumler g.secili > circle { stroke: #fff; stroke-width: 3; }
   #filtre { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; z-index: 20; }
-  #filtre button[aria-pressed="true"] { border-color: #2dd4bf; background: #2dd4bf33; }
+  #filtre button[aria-pressed="true"] { border-color: #f5b873; background: #f5b87333; }
   #dugumler > g.soluk { opacity: .18; }
   #mini { position: absolute; right: 10px; bottom: 86px; width: 200px; height: 140px; z-index: 25; cursor: crosshair; touch-action: none; background: #101a2ecc; border: 1px solid #ffffff24; border-radius: 10px; }
   @media (max-width: 700px) { #mini { width: 120px; height: 84px; } }
   #durum { z-index: 25; margin-top: 48px !important; position: absolute; top: 10px; left: 50%; translate: -50%; width: max-content; max-width: 90%; margin: 0; padding: 8px 16px; border-radius: 99px; background: #101a2eee; border: 1px solid #f59e0b99; }
   #dok { position: absolute; bottom: 20px; left: 50%; translate: -50%; display: flex; gap: 6px; width: max-content; max-width: 95%; overflow-x: auto; padding: 6px; border-radius: 16px; background: #101a2ecc; backdrop-filter: blur(12px); z-index: 30; }
-  #dok button { white-space: nowrap; } #endo[aria-pressed="true"] { border-color: #2dd4bf; } #dallar path.endo { stroke: #fde68a; stroke-dasharray: 7 6; opacity: 1; animation: ak 1s linear infinite; } @keyframes ak { to { stroke-dashoffset: -13; } } #dallar text { fill: #fde68a; font-size: 11px; } @media (prefers-reduced-motion: reduce) { #dallar path.endo { animation: none; } }
+  #dok button { white-space: nowrap; } #endo[aria-pressed="true"] { border-color: #f5b873; } #dallar path.endo { stroke: #fde68a; stroke-dasharray: 7 6; opacity: 1; animation: ak 1s linear infinite; } @keyframes ak { to { stroke-dashoffset: -13; } } #dallar text { fill: #fde68a; font-size: 11px; } @media (prefers-reduced-motion: reduce) { #dallar path.endo { animation: none; } }
   #kart { position: absolute; z-index: 40; right: 0; top: 0; bottom: 0; width: min(340px, 100%); box-sizing: border-box; overflow: auto; padding: 18px; background: #101a2ef5; border-left: 1px solid #ffffff1f; }
-  #kart[hidden], #durum[hidden] { display: none; } #kart h3 { font-size: .75rem; text-transform: uppercase; color: #94a3b8; margin: 16px 0 4px; } #kart a { color: #5eead4; }
+  #kart[hidden], #durum[hidden] { display: none; } #kart h3 { font-size: .75rem; text-transform: uppercase; color: #94a3b8; margin: 16px 0 4px; } #kart a { color: #f5b873; }
   .chip { padding: 4px 9px; margin: 0 4px 4px 0; }
   @media (max-width: 700px) { #kart { top: auto; left: 0; width: 100%; max-height: 65%; border-radius: 18px 18px 0 0; } }
   @media (prefers-reduced-motion: reduce) { #dugumler > g, #sahne.kay { transition: none; } }
+  /* üst menüyle aynı tasarım dili */
+  body { box-sizing: border-box; padding-top: 68px; font-family: "Inter", system-ui, sans-serif; }
+  body > header { background: rgba(2,6,23,.82); border-bottom: 1px solid rgba(255,255,255,.1); padding: 10px clamp(14px,4vw,40px); }
+  body > header h1 { font: 600 1.35rem "Fraunces", Georgia, serif !important; color: #f1ede6; }
+  .btn, .seg button, .chip, .ara { border-radius: 99px; border-color: rgba(255,255,255,.16); background: transparent; color: #f1ede6; }
+  .btn:hover, .seg button:hover, .chip:hover { background: rgba(255,255,255,.08); box-shadow: none; }
+  .seg button[aria-pressed="true"], #filtre button[aria-pressed="true"] { background: rgba(255,255,255,.08); border-color: #f5b873; box-shadow: inset 0 -2px #f5b873; color: #f1ede6; }
+  #filtre .btn, #dok, #mini, #durum, #kart { background-color: rgba(7,11,18,.92); }
+  @media (max-width: 700px) { body > header { gap: 6px; padding-block: 6px; } body > header h1 small { display: none; } }
 </style>
 <script>
   import { taksonlar, esAnlam, model, soyuTukenmis, yanilgi, type Takson } from "../data/taxonomy";
@@ -66,7 +79,7 @@ import { taksonlar } from "../data/taxonomy";
   let gx = 40, gy = 0, olcek = 1;
   const yer = new Map<string, [number, number]>(), ogeler = new Map<string, SVGGElement>();
   const soy = (id: string): string[] => id ? [id, ...soy(harita.get(id)!.parent_id)] : [];
-  const renkler: Record<string, string> = { bac: "#38bdf8", arc: "#f43f5e", plan: "#10b981", rhod: "#10b981", fung: "#a855f7", holo: "#f59e0b", amoe: "#2dd4bf", sar: "#6366f1", disc: "#22d3ee", meta: "#c084fc", euk: "#818cf8" };
+  const renkler: Record<string, string> = { bac: "#38bdf8", arc: "#f43f5e", plan: "#10b981", rhod: "#10b981", fung: "#a855f7", holo: "#f59e0b", amoe: "#f5b873", sar: "#6366f1", disc: "#22d3ee", meta: "#c084fc", euk: "#818cf8" };
   const renk = (id: string) => renkler[soy(id).find((i) => i in renkler) ?? ""] ?? "#e2e8f0";
   const kucuk = (t: Takson) => t.rank === "genus" || t.rank === "species";
   const ad = (t: Takson) => dil.value === "tr" ? t.name_tr : dil.value === "la" ? t.name_la : `${t.name_tr} · ${t.name_la}`;

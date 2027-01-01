@@ -8,14 +8,14 @@ const asamalar = [
 ];
 
 // Şematik sahneler (SVG). zar(): fosfolipit çift tabakası.
-const zar = (y) => Array.from({length:46},(_,i)=>{const x=10+i*17;return `<g fill="#d8a25a" stroke="#d8a25a" stroke-width="2"><circle cx="${x}" cy="${y}" r="7"/><path d="M${x-3} ${y+6}v20M${x+3} ${y+6}v20M${x-3} ${y+36}v20M${x+3} ${y+36}v20" fill="none"/><circle cx="${x}" cy="${y+62}" r="7"/></g>`}).join("");
-const yazi = (x,y,t,r="#fff") => `<text x="${x}" y="${y}" fill="${r}" font-size="17" text-anchor="middle">${t}</text>`;
-const git = (ic,yol,sure=4,bas=0) => `<g>${ic}<animateMotion path="${yol}" dur="${sure}s" begin="${bas}s" repeatCount="indefinite"/></g>`;
-const karbon = (n) => `<path d="${Array.from({length:n},(_,i)=>`${i?"L":"M"}${i*18-(n-1)*9} ${i%2?-7:7}`).join("")}" fill="none" stroke="#9fb" stroke-width="5"/>`+Array.from({length:n},(_,i)=>`<circle cx="${i*18-(n-1)*9}" cy="${i%2?-7:7}" r="6" fill="#444" stroke="#9fb"/>`).join("");
-const etiket = (t,r) => `<rect x="-34" y="-13" width="68" height="26" rx="6" fill="${r}"/>${yazi(0,6,t,"#08101f")}`;
+const zar = (y: number) => Array.from({length:46},(_,i)=>{const x=10+i*17;return `<g fill="#d8a25a" stroke="#d8a25a" stroke-width="2"><circle cx="${x}" cy="${y}" r="7"/><path d="M${x-3} ${y+6}v20M${x+3} ${y+6}v20M${x-3} ${y+36}v20M${x+3} ${y+36}v20" fill="none"/><circle cx="${x}" cy="${y+62}" r="7"/></g>`}).join("");
+const yazi = (x: number,y: number,t: string,r="#fff") => `<text x="${x}" y="${y}" fill="${r}" font-size="17" text-anchor="middle">${t}</text>`;
+const git = (ic: string,yol: string,sure=4,bas=0) => `<g>${ic}<animateMotion path="${yol}" dur="${sure}s" begin="${bas}s" repeatCount="indefinite"/></g>`;
+const karbon = (n: number) => `<path d="${Array.from({length:n},(_,i)=>`${i?"L":"M"}${i*18-(n-1)*9} ${i%2?-7:7}`).join("")}" fill="none" stroke="#9fb" stroke-width="5"/>`+Array.from({length:n},(_,i)=>`<circle cx="${i*18-(n-1)*9}" cy="${i%2?-7:7}" r="6" fill="#444" stroke="#9fb"/>`).join("");
+const etiket = (t: string,r: string) => `<rect x="-34" y="-13" width="68" height="26" rx="6" fill="${r}"/>${yazi(0,6,t,"#08101f")}`;
 const mito = `<path d="M30 190C30 40 200 20 400 30S770 60 770 190 600 360 400 350 30 340 30 190Z" fill="#5b2a3a" stroke="#e58b7b" stroke-width="6"/><path d="M60 190C60 70 200 55 260 60V200q20 30 40 0V60H430V180q20 30 40 0V62C640 65 740 100 740 190S620 325 540 322V220q-20-30-40 0V322H360V250q-20-30-40 0V320C180 320 60 300 60 190Z" fill="#8a4150" stroke="#ffc2a8" stroke-width="4"/>`;
-const maya = (ad) => `<ellipse cx="400" cy="190" rx="370" ry="165" fill="#1d3b4a" stroke="#6fd0c8" stroke-width="7"/>${yazi(400,55,ad)}`;
-const protein = (x,ad,r) => `<path d="M${x-42} 150q42-35 84 0q18 55-6 110q-36 30-72 0q-24-55-6-110Z" fill="${r}"/>${yazi(x,215,ad,"#08101f")}`;
+const maya = (ad: string) => `<ellipse cx="400" cy="190" rx="370" ry="165" fill="#1d3b4a" stroke="#6fd0c8" stroke-width="7"/>${yazi(400,55,ad)}`;
+const protein = (x: number,ad: string,r: string) => `<path d="M${x-42} 150q42-35 84 0q18 55-6 110q-36 30-72 0q-24-55-6-110Z" fill="${r}"/>${yazi(x,215,ad,"#08101f")}`;
 const arti = `<circle r="9" fill="#ff6b6b"/>${yazi(0,6,"+")}`;
 const elektron = `<circle r="7" fill="#ffe45c"/>${yazi(0,-10,"e⁻","#ffe45c")}`;
 const sahneler = [

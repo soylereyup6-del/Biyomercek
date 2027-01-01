@@ -442,7 +442,7 @@ function addCardiomyocyte(
   pts: [number, number, number][],
   R: number,
   detailed: boolean,
-  r: () => number
+  r: (a?: number, b?: number) => number
 ) {
   const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
   const shell = ekle(

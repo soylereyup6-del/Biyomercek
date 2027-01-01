@@ -418,3 +418,5 @@
   const baslat = () => { if (!basladi && location.hash === "#mikroskop") { basladi = true; lamSec(0); } };
   addEventListener("hashchange", baslat);
   baslat();
+
+export {};

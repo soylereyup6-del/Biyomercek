@@ -19,3 +19,5 @@
     secimler.forEach((b) => b.addEventListener("click", () => sec(b.dataset.organel!)));
     parcalar.forEach((p) => p.addEventListener("click", () => sec(p.dataset.id!)));
   });
+
+export {};

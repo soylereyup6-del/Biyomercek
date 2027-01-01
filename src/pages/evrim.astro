@@ -1,11 +1,12 @@
 ---
+import "../styles/gecis.css";
 import Ortak from "../components/Ortak.astro";
 import Surgu from "../components/Surgu.astro";
 import EvrimMenu from "../components/EvrimMenu.astro";
 import EvrimEk from "../components/EvrimEk.astro";
 import { EK } from "../data/evrim-ek";
 // [milyon yıl önce, dönem, başlık, olay, fosil kaydı, soy hatları, lav, okyanus, yeşil, buz, çeşitlilik]
-const D = [
+const D: any[][] = [
  [4540,"Hadeen","Ateşten bir gezegen","Dünya oluştu; yüzey büyük ölçüde ergimişti, gök cisimleri çarpıyordu.","Canlı fosili yok; en eski mineraller zirkon kristalleri (~4,4 milyar yıl).","—",1,0,0,0,0],
  [4000,"Hadeen–Arkeen","Okyanuslar","Yüzey soğudu, sıvı su birikti. Yaşamı hazırlayan kimyasal tepkimeler için ortam oluştu.","Kesin kabul gören canlı izi henüz yok.","—",.15,1,0,0,0],
  [3500,"Arkeen","İlk yaşam izleri","Tek hücreli prokaryotlar mikrop örtüleri oluşturdu.","Stromatolitler (~3,48 milyar yıl).","Bakteriler · Arkeler",0,1,0,0,1],
@@ -46,7 +47,7 @@ const D = [
  [0,"","Altıncı yok oluş mu?","İnsan etkisiyle tür kayıpları doğal arka plan hızının çok üzerinde. Birçok bilim insanı altıncı kitlesel yok oluşun başladığını savunuyor; henüz Büyük Beşli ölçeğine ulaşmadığını söyleyenler de var.","Habitat kaybı, aşırı kullanım, iklim değişikliği, kirlilik, istilacı türler.","—",0,1,0.7,0,7],
 ];
 // dönem -> [ortam, "Görünen ad|Vikipedi maddesi"]
-const C = {
+const C: Record<string, string[]> = {
  "Altıncı yok oluş mu?":["kor","Dodo|Dodo","Altın kurbağa|Golden_toad","Yangtze yunusu|Baiji"],
  "Triyas sonu yok oluşu":["kor","Konodont|Conodont","Fitozor|Phytosaur"],
  "Geç Devoniyen yok oluşu":["su","Dunkleosteus|Dunkleosteus"],
@@ -77,16 +78,16 @@ const C = {
  "Bugünkü Dünya":["spor","İnsan|Human","Şempanze|Chimpanzee"],
 };
 for (const k in EK) C[k]?.push(...(EK[k].g ?? []).filter((x) => !C[k].some((y) => y.split("|")[1] === x.split("|")[1])));
-const bul = (l, m) => (l.find(([alt]) => m >= alt) || [0, ""])[1];
+const bul = (l: any[][], m: number) => (l.find(([alt]) => m >= alt) || [0, ""])[1];
 const EON = [[4000,"Hadeen"],[2500,"Arkeen"],[538.8,"Proterozoik"],[0,"Fanerozoik"]];
 const ERA = [[4000,"—"],[3600,"Eoarkeen"],[3200,"Paleoarkeen"],[2800,"Mezoarkeen"],[2500,"Neoarkeen"],[1600,"Paleoproterozoik"],[1000,"Mezoproterozoik"],[538.8,"Neoproterozoik"],[251.9,"Paleozoik"],[66,"Mezozoik"],[0,"Senozoik"]];
 const DONEM = [[2500,"—"],[2300,"Sideriyen"],[1800,"—"],[1600,"Statheriyen"],[720,"—"],[635,"Kriyojeniyen"],[538.8,"Ediyakaran"],[486.9,"Kambriyen"],[443.1,"Ordovisyen"],[419.6,"Silüriyen"],[358.9,"Devoniyen"],[298.9,"Karbonifer"],[251.9,"Permiyen"],[201.4,"Triyas"],[143.1,"Jura"],[66,"Kretase"],[23,"Paleojen"],[2.58,"Neojen"],[0,"Kuvaterner"]];
 const CAG = [[66,""],[56,"Paleosen"],[33.9,"Eosen"],[23,"Oligosen"],[5.33,"Miyosen"],[2.58,"Pliyosen"],[0.0117,"Pleyistosen"],[0,"Holosen"]];
 // İnsan soyu: [ad, başlangıç, bitiş (milyon yıl), yakın akraba mı]
-const HOMO = [["Sahelanthropus",7,6],["Ardipithecus",5.8,4.4],["Australopithecus",4.2,2],["Homo habilis",2.4,1.4],["Homo erectus",1.9,.11],["H. heidelbergensis",.7,.2],["Neandertal (kuzen)",.4,.04,1],["Homo sapiens",.3,0]];
+const HOMO: any[][] = [["Sahelanthropus",7,6],["Ardipithecus",5.8,4.4],["Australopithecus",4.2,2],["Homo habilis",2.4,1.4],["Homo erectus",1.9,.11],["H. heidelbergensis",.7,.2],["Neandertal (kuzen)",.4,.04,1],["Homo sapiens",.3,0]];
 const insan = ["İnsan soyunun başlangıcı","İki ayak üzerinde","İlk Homo","Homo Afrika dışında","Homo sapiens"];
 // Kitlesel yok oluşlar: [yaklaşık kaybolan tür yüzdesi, not]
-const YOK = {
+const YOK: Record<string, any[]> = {
  "Ordovisyen sonu yok oluşu":[86,"Tahmini tür kaybı; çoğunlukla deniz canlıları."],
  "Geç Devoniyen yok oluşu":[75,"Tahmini tür kaybı; uzun süreye yayıldı."],
  "En büyük yok oluş":[96,"Üst tahmin. Bazı yeni hesaplar deniz türlerinde yaklaşık %81 veriyor."],
@@ -96,9 +97,9 @@ const YOK = {
 };
 
 // Zaman çubuğu: jeolojik zaman renkleri (ICS) ve kitlesel yok oluş çizgileri
-const oran = (i) => (Math.max(0, Math.min(D.length - 1, i)) / (D.length - 1)) * 100;
-const sinir = (ma) => oran(D.findIndex((d) => d[0] < ma) - 0.5);
-const DILIM = [[4000, "#ae027e"], [2500, "#f0047f"], [538.8, "#f73563"], [251.9, "#99c08d"], [66, "#67c5ca"], [-1, "#f2f91d"]];
+const oran = (i: number) => (Math.max(0, Math.min(D.length - 1, i)) / (D.length - 1)) * 100;
+const sinir = (ma: number) => oran(D.findIndex((d) => d[0] < ma) - 0.5);
+const DILIM: [number, string][] = [[4000, "#ae027e"], [2500, "#f0047f"], [538.8, "#f73563"], [251.9, "#99c08d"], [66, "#67c5ca"], [-1, "#f2f91d"]];
 const dilimler = DILIM.map(([ma, renk], k) => `${renk} ${k ? sinir(DILIM[k - 1][0]) : 0}% ${k === DILIM.length - 1 ? 100 : sinir(ma)}%`).join(", ");
 const yokCizgi = D.flatMap((d, i) => (d[2] in YOK && d[0] ? [`linear-gradient(90deg, transparent calc(${oran(i)}% - 2px), #ff3b52 calc(${oran(i)}% - 2px) calc(${oran(i)}% + 2px), transparent calc(${oran(i)}% + 2px))`] : []));
 const serit = [...yokCizgi, `linear-gradient(90deg, ${dilimler})`].join(", ");
@@ -117,7 +118,7 @@ const serit = [...yokCizgi, `linear-gradient(90deg, ${dilimler})`].join(", ");
     <ul class="basamak">{[["Eon",bul(EON,d[0])],["Era",bul(ERA,d[0])],["Dönem",bul(DONEM,d[0])],["Çağ",bul(CAG,d[0])]].filter(([, v]) => v && v !== "—").map(([k, v]) => <li><small>{k}</small>{v}</li>)}</ul><h2>{d[2]}</h2><p>{d[3]}</p>
     {d[2] in YOK && <div class={YOK[d[2]][0] ? "olum" : "olum simdi"}>
       <b>{YOK[d[2]][0] ? `%${YOK[d[2]][0]}` : "1 milyon"}</b><span>{YOK[d[2]][0] ? "Kitlesel yok oluş · tür kaybı" : "tür tehdit altında"}</span>
-      <div class="izgara" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i class={i < (YOK[d[2]][0] || 13) ? "kayip" : ""} style={`--n:${i}`}></i>)}</div>
+      <div class="izgara" aria-hidden="true">{Array.from({ length: 100 }, (_: unknown, i: number) => <i class={i < (YOK[d[2]][0] || 13) ? "kayip" : ""} style={`--n:${i}`}></i>)}</div>
       <small>{YOK[d[2]][1]}</small></div>}
     {d[2] === "Altıncı yok oluş mu?" && <p class="ek">Sık sık “Antroposen yok oluşu” ya da “Holosen yok oluşu” denir. Antroposen resmî bir jeolojik çağ değildir: öneri 2024’te Uluslararası Jeoloji Bilimleri Birliği’nce reddedildi, tartışma sürüyor. Resmî olarak Holosen’deyiz.</p>}
     <dl><dt>{d[2] === "Altıncı yok oluş mu?" ? "Başlıca nedenler" : "Fosil kaydı"}</dt><dd>{d[4]}</dd>{!insan.includes(d[2]) && !(d[2] in YOK) && <Fragment><dt>Soy hatları</dt><dd>{d[5]}</dd><dt>Çeşitlilik (şematik)</dt><dd><i style={`width:${d[10]*10}%`}></i></dd></Fragment>}</dl>

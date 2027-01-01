@@ -143,3 +143,5 @@
   addEventListener("hashchange", dur);
   yaz();
   (function dongu(simdi: number) { kare(simdi); requestAnimationFrame(dongu); })(0);
+
+export {};

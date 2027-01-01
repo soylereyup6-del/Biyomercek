@@ -438,3 +438,5 @@
   });
   document.querySelectorAll<HTMLButtonElement>("[data-ornek]").forEach((b) => (b.onclick = () => { giris.value = b.dataset.ornek!; cevir(); }));
   cevir();
+
+export {};

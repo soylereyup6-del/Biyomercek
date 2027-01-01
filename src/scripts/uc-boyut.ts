@@ -180,3 +180,5 @@
   } catch {
     kutu.textContent = "Bu cihazda 3D görüntü açılamadı. Üstteki 2D hücreyi kullanabilirsin.";
   }
+
+export {};

@@ -185,3 +185,5 @@
       gez(bolum === "uc" ? document.querySelector<HTMLElement>('[data-tur][aria-pressed="true"]')!.dataset.tur! : bolum, id);
     });
   });
+
+export {};

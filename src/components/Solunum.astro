@@ -1,0 +1,104 @@
+---
+// Yeni aşama eklemek için bu listeye bir nesne eklemek yeterli.
+const asamalar = [
+  { ad: "Glikoliz", yer: "Sitoplazma (sitozol)", giren: "1 glikoz, 2 NAD⁺, yatırım olarak 2 ATP", cikan: "2 pirüvat, 2 NADH, net 2 ATP", anlatim: "Glikoz iki kez fosforillenir (2 ATP harcanır), üç karbonlu iki moleküle ayrılır ve 4 ATP üretilir. Net kazanç 2 ATP’dir. Oksijen gerektirmez." },
+  { ad: "Pirüvat oksidasyonu", yer: "Mitokondri matriksi", giren: "2 pirüvat, 2 koenzim A, 2 NAD⁺", cikan: "2 asetil-CoA, 2 CO₂, 2 NADH", anlatim: "Her pirüvattan bir karbon CO₂ olarak ayrılır; kalan iki karbonlu grup koenzim A’ya bağlanır." },
+  { ad: "Krebs döngüsü", yer: "Mitokondri matriksi", giren: "2 asetil-CoA, 6 NAD⁺, 2 FAD, 2 ADP (veya GDP)", cikan: "4 CO₂, 6 NADH, 2 FADH₂, 2 ATP (veya GTP)", anlatim: "Asetil grubu oksaloasetatla birleşip sitratı oluşturur. Bir dizi tepkimeden sonra oksaloasetat yenilenir. Döngü glikoz başına iki kez döner." },
+  { ad: "Elektron taşıma zinciri ve ATP sentaz", yer: "Mitokondri iç zarı", giren: "10 NADH, 2 FADH₂, 6 O₂", cikan: "yaklaşık 26–28 ATP, H₂O", anlatim: "Elektronlar Kompleks I veya II’den koenzim Q, Kompleks III, sitokrom c ve Kompleks IV’e aktarılır. I, III ve IV protonları matriksten zarlar arası boşluğa pompalar. Son elektron alıcısı O₂’dir ve su oluşur. Protonlar ATP sentazdan geri akarken enzimin halkası döner ve ATP yapılır." },
+];
+
+// Şematik sahneler (SVG). zar(): fosfolipit çift tabakası.
+const zar = (y) => Array.from({length:46},(_,i)=>{const x=10+i*17;return `<g fill="#d8a25a" stroke="#d8a25a" stroke-width="2"><circle cx="${x}" cy="${y}" r="7"/><path d="M${x-3} ${y+6}v20M${x+3} ${y+6}v20M${x-3} ${y+36}v20M${x+3} ${y+36}v20" fill="none"/><circle cx="${x}" cy="${y+62}" r="7"/></g>`}).join("");
+const yazi = (x,y,t,r="#fff") => `<text x="${x}" y="${y}" fill="${r}" font-size="17" text-anchor="middle">${t}</text>`;
+const git = (ic,yol,sure=4,bas=0) => `<g>${ic}<animateMotion path="${yol}" dur="${sure}s" begin="${bas}s" repeatCount="indefinite"/></g>`;
+const karbon = (n) => `<path d="${Array.from({length:n},(_,i)=>`${i?"L":"M"}${i*18-(n-1)*9} ${i%2?-7:7}`).join("")}" fill="none" stroke="#9fb" stroke-width="5"/>`+Array.from({length:n},(_,i)=>`<circle cx="${i*18-(n-1)*9}" cy="${i%2?-7:7}" r="6" fill="#444" stroke="#9fb"/>`).join("");
+const etiket = (t,r) => `<rect x="-34" y="-13" width="68" height="26" rx="6" fill="${r}"/>${yazi(0,6,t,"#08101f")}`;
+const mito = `<path d="M30 190C30 40 200 20 400 30S770 60 770 190 600 360 400 350 30 340 30 190Z" fill="#5b2a3a" stroke="#e58b7b" stroke-width="6"/><path d="M60 190C60 70 200 55 260 60V200q20 30 40 0V60H430V180q20 30 40 0V62C640 65 740 100 740 190S620 325 540 322V220q-20-30-40 0V322H360V250q-20-30-40 0V320C180 320 60 300 60 190Z" fill="#8a4150" stroke="#ffc2a8" stroke-width="4"/>`;
+const maya = (ad) => `<ellipse cx="400" cy="190" rx="370" ry="165" fill="#1d3b4a" stroke="#6fd0c8" stroke-width="7"/>${yazi(400,55,ad)}`;
+const protein = (x,ad,r) => `<path d="M${x-42} 150q42-35 84 0q18 55-6 110q-36 30-72 0q-24-55-6-110Z" fill="${r}"/>${yazi(x,215,ad,"#08101f")}`;
+const arti = `<circle r="9" fill="#ff6b6b"/>${yazi(0,6,"+")}`;
+const elektron = `<circle r="7" fill="#ffe45c"/>${yazi(0,-10,"e⁻","#ffe45c")}`;
+const sahneler = [
+ maya("Sitozol: glikoliz")+git(karbon(6),"M90 190L330 190",5)+git(karbon(3),"M360 180Q480 90 670 110",5)+git(karbon(3),"M360 200Q480 290 670 270",5)+git(etiket("ATP","#ffd45c"),"M200 320L260 215",3)+git(etiket("ATP","#ffd45c"),"M450 190L720 190",3)+git(etiket("NADH","#8fd3ff"),"M420 180L500 320",4),
+ mito+yazi(400,130,"Matriks: pirüvat → asetil-CoA")+git(karbon(3),"M100 190L380 190",5)+git(karbon(2)+yazi(0,32,"asetil-CoA"),"M400 180L690 180",5)+git(etiket("CO₂","#ccc"),"M390 180Q420 80 600 20",5)+git(etiket("NADH","#8fd3ff"),"M390 200L450 330",5),
+ mito+`<circle cx="400" cy="190" r="100" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 8"/>`+yazi(400,195,"Krebs döngüsü")+yazi(400,80,"sitrat (6C)")+yazi(400,312,"oksaloasetat (4C)")+git(karbon(6),"M400 90a100 100 0 1 1 -1 0",9)+git(etiket("CO₂","#ccc"),"M495 160L720 90",3)+git(etiket("NADH","#8fd3ff"),"M490 240L680 300",3,1)+git(etiket("FADH₂","#c9a6ff"),"M310 240L120 300",4)+git(etiket("ATP","#ffd45c"),"M305 150L110 100",4,2),
+ zar(160)+yazi(110,30,"Zarlar arası boşluk")+yazi(80,360,"Matriks")+protein(90,"I","#6fa8ff")+protein(200,"II","#7ee0a0")+protein(350,"III","#c79bff")+protein(500,"IV","#ff9ec4")+`<ellipse cx="270" cy="195" rx="22" ry="14" fill="#ffd45c"/>`+yazi(270,201,"Q","#000")+`<ellipse cx="428" cy="140" rx="30" ry="15" fill="#ffa45c"/>`+yazi(428,146,"cyt c","#000")
+  +`<rect x="660" y="150" width="70" height="80" rx="20" fill="#58c9b9"/><g transform="translate(695 190)"><g><path d="M-30 0H30M0-34V34" stroke="#08101f" stroke-width="6"/><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="2s" repeatCount="indefinite"/></g></g><rect x="687" y="230" width="16" height="45" fill="#58c9b9"/><path d="M650 300q5-40 45-30q40-10 45 30q-10 40-45 30q-35 10-45-30Z" fill="#58c9b9"/>`+yazi(695,365,"ATP sentaz")
+  +git(elektron,"M90 240L90 195L270 195L350 195L428 140L500 195L500 260",6)+git(elektron,"M200 245L200 195L270 195L350 195",5)
+  +[90,350,500].map((x,i)=>git(arti,`M${x+25} 320L${x+25} 70`,3,i*.6)).join("")+git(arti,"M695 60L695 300",2)+git(arti,"M695 60L695 300",2,1)
+  +git(yazi(0,0,"O₂","#9cf"),"M620 340L520 270",5)+git(yazi(0,0,"H₂O","#9cf"),"M500 280L440 370",5)+git(etiket("ATP","#ffd45c"),"M720 310L780 250",2),
+ maya("Maya: alkol fermantasyonu")+git(karbon(3)+yazi(0,32,"pirüvat"),"M100 190L330 190",4)+git(etiket("CO₂","#ccc"),"M340 180Q400 90 560 70",4)+git(karbon(2)+yazi(0,32,"etanol"),"M350 200L690 210",4)+git(etiket("NADH","#8fd3ff"),"M200 320L340 220",4)+git(etiket("NAD⁺","#fff"),"M360 220L520 320",4),
+ `<path d="M30 190Q200 60 400 70T770 190Q600 320 400 310T30 190Z" fill="#6b2430" stroke="#ff8f8f" stroke-width="5"/>`+[140,190,240].map(y=>`<path d="M90 ${y}H710" stroke="#d4606e" stroke-width="16" stroke-dasharray="34 8"/>`).join("")+yazi(400,105,"Kas hücresi: laktik asit fermantasyonu")+git(karbon(3)+yazi(0,32,"pirüvat"),"M100 165L370 165",4)+git(karbon(3)+yazi(0,32,"laktat"),"M390 215L700 215",4)+git(etiket("NADH","#8fd3ff"),"M250 320L380 190",4)+git(etiket("NAD⁺","#fff"),"M400 190L530 320",4),
+];
+const tablo = [
+  ["Genel denklem", "6CO₂ + 6H₂O + ışık → C₆H₁₂O₆ + 6O₂", "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + enerji (ATP + ısı)"],
+  ["Yer (ökaryot)", "Kloroplast", "Sitozol ve mitokondri"],
+  ["Enerji", "Işık enerjisi kimyasal enerjiye çevrilir", "Besindeki enerji ATP’ye aktarılır"],
+  ["Kimler yapar?", "Bitkiler, algler, siyanobakteriler", "Bitkiler ve hayvanlar dâhil çoğu ökaryot, birçok prokaryot"],
+];
+---
+<section id="solunum">
+  <h2>Hücresel solunum: glikozdan ATP’ye</h2>
+  <p>C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + enerji. Bir glikozun yolculuğunu adım adım izle. (Şematik özet)</p>
+  <div class="adimlar" role="group" aria-label="Solunum aşamaları">
+    {["Glikoliz","Pirüvat oksidasyonu","Krebs döngüsü","ETS ve ATP sentaz"].map((a,i)=><button type="button" aria-pressed={i===0?"true":"false"}>Oksijenli {i+1}: {a}</button>)}
+    {["Alkol","Laktik asit"].map(a=><button type="button" aria-pressed="false">Oksijensiz: {a}</button>)}
+    <button type="button" id="durdur">Durdur</button>
+  </div>
+  <div class="sahne">
+    {sahneler.map((ic,i)=><svg viewBox="0 0 800 380" role="img" aria-label="Solunum aşamasının şematik animasyonu" style={i?"display:none":""} set:html={ic} />)}
+  </div>
+  <div aria-live="polite">
+    {asamalar.map((a, i) => (
+      <article hidden={i > 0}>
+        <h3>{a.ad}</h3>
+        <p><b>Yer:</b> {a.yer}</p>
+        <p><b>Kullanılan:</b> {a.giren}</p>
+        <p><b>Oluşan:</b> {a.cikan}</p>
+        <p>{a.anlatim}</p>
+      </article>
+    ))}
+    <article hidden><h3>Alkol fermantasyonu (oksijensiz)</h3><p>Glikolizden gelen 2 pirüvattan 2 CO₂ ayrılır, NADH kullanılarak 2 etanol oluşur. NAD⁺ yenilenir. Kazanç yalnız glikolizdeki net 2 ATP’dir. Hamurun kabarması bu CO₂ iledir.</p></article>
+    <article hidden><h3>Laktik asit fermantasyonu (oksijensiz)</h3><p>Yoğun egzersizde kas hücresinde pirüvat, NADH ile laktata indirgenir; CO₂ çıkmaz. NAD⁺ yenilendiği için glikoliz sürer. Kazanç net 2 ATP’dir.</p></article>
+  </div>
+  <p>Toplam, glikoz başına <b>yaklaşık 30–32 ATP</b>. Değer, sitozoldeki NADH’nin mitokondriye hangi mekikle aktarıldığına ve koşullara göre değişir. Bazı eski kaynaklarda 36–38 yazar.</p>
+  <h3>Oksijen yoksa: fermantasyon</h3>
+  <p><b>Laktik asit:</b> pirüvat laktata indirgenir (kas hücreleri, yoğurt bakterileri). <b>Alkol:</b> pirüvattan CO₂ ayrılır ve etanol oluşur (maya). İkisi de NAD⁺’yı yenileyerek glikolizin sürmesini sağlar; kazanç glikoz başına 2 ATP’dir. Fermantasyon, son elektron alıcısı olarak oksijen dışında inorganik bir madde kullanan anaerobik solunumdan farklıdır.</p>
+  <h3>Fotosentez ile karşılaştırma</h3>
+  <div class="kaydir"><table>
+    <tr><th></th><th>Fotosentez</th><th>Aerobik solunum</th></tr>
+    {tablo.map(([k, f, s]) => <tr><th>{k}</th><td>{f}</td><td>{s}</td></tr>)}
+  </table></div>
+  <p><small>Kaynak: <a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a>, 7. ve 8. bölümler.</small></p>
+</section>
+
+<style>
+  @import "../styles/temel.css";
+  .adimlar { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { border-width: 3px; font-weight: 600; }
+  .sahne { background: #0d1424; border-radius: 20px; overflow-x: auto; margin-top: 12px; }
+  .sahne :global(svg) { display: block; width: 100%; min-width: 560px; }
+  article { border: 1px solid currentColor; border-radius: 16px; padding: 4px 18px; margin: 16px 0; }
+  .kaydir { overflow-x: auto; }
+  table { border-collapse: collapse; min-width: 520px; }
+  th, td { border: 1px solid currentColor; padding: 8px; text-align: left; }
+</style>
+<script>
+  const dugmeler = document.querySelectorAll<HTMLButtonElement>("#solunum .adimlar button:not(#durdur)");
+  const kartlar = document.querySelectorAll<HTMLElement>("#solunum article");
+  const sahneler = document.querySelectorAll<SVGSVGElement>("#solunum .sahne svg");
+  const durdur = document.querySelector<HTMLButtonElement>("#durdur")!;
+  let dur = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const uygula = () => {
+    sahneler.forEach((s) => { if (dur) { s.setCurrentTime(1.5); s.pauseAnimations(); } else s.unpauseAnimations(); });
+    durdur.textContent = dur ? "Oynat" : "Durdur";
+  };
+  durdur.addEventListener("click", () => { dur = !dur; uygula(); });
+  uygula();
+  dugmeler.forEach((d, i) => d.addEventListener("click", () => {
+    dugmeler.forEach((x, j) => x.setAttribute("aria-pressed", String(i === j)));
+    kartlar.forEach((k, j) => (k.hidden = i !== j));
+    sahneler.forEach((s, j) => (s.style.display = i === j ? "" : "none"));
+  }));
+</script>

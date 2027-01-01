@@ -1,0 +1,54 @@
+---
+import "../styles/genel.css";
+import veri from "../data/kuslar.json";
+type Kus = { id: string; latince: string; turkce?: string; takim: string; familya: string; cins: string; gorsel?: { url: string; sayfa: string; lisans: string; sahip: string } };
+const kuslar = (veri as Kus[]).toSorted((a, b) => (a.takim + a.familya + a.latince).localeCompare(b.takim + b.familya + b.latince));
+const takimlar = [...new Set(kuslar.map((k) => k.takim))];
+---
+<html lang="tr">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ornitoloji: Türkiye’nin kuşları | BiyoMercek</title>
+  <script is:inline>try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}</script>
+</head>
+<body>
+<main>
+  <p><a href="/">← Ana sayfa</a></p>
+  <h1>Ornitoloji: Türkiye’nin kuşları</h1>
+  <p>Sınıflandırma: Eukarya › Animalia › Chordata › Aves › takım › familya › cins › tür.</p>
+  {kuslar.length === 0 ? <p><b>Kuş verisi henüz indirilmedi.</b> Proje klasöründe <code>node kus-indir.mjs</code> komutunu çalıştır.</p> : <>
+    <p>{kuslar.length} tür. GBIF gözlem kayıtlarından derlenmiştir; resmî Türkiye kuş listesi değildir.</p>
+    <input id="ara" type="search" placeholder="Türkçe veya Latince ad, familya ara" aria-label="Kuş ara" />
+    {takimlar.map((t) => <details>
+      <summary>{t} ({kuslar.filter((k) => k.takim === t).length})</summary>
+      <ul>{kuslar.filter((k) => k.takim === t).map((k) => <li data-ara={`${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr")}>
+        {k.gorsel && <img src={k.gorsel.url} alt={k.turkce ?? k.latince} loading="lazy" />}
+        <h3>{k.turkce ?? k.latince}</h3>
+        <p><i>{k.latince}</i><br />Takım: {k.takim}<br />Familya: {k.familya}<br />Cins: <i>{k.cins}</i></p>
+        {k.gorsel && <small>Fotoğraf: {k.gorsel.sahip}, <a href={k.gorsel.sayfa}>{k.gorsel.lisans}</a></small>}
+      </li>)}</ul>
+    </details>)}
+  </>}
+  <p><small>Kaynaklar: <a href="https://www.gbif.org">GBIF.org</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.</small></p>
+</main>
+</body>
+</html>
+<style>
+  main { max-width: 1100px; margin: auto; padding: 24px; }
+  input { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; }
+  summary { cursor: pointer; font-size: 1.2rem; padding: 10px 0; }
+  ul { list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  li { border: 1px solid currentColor; border-radius: 14px; padding: 12px; }
+  li[hidden] { display: none; }
+  img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; }
+</style>
+<script>
+  document.querySelector<HTMLInputElement>("#ara")?.addEventListener("input", (e) => {
+    const q = (e.target as HTMLInputElement).value.trim().toLocaleLowerCase("tr");
+    document.querySelectorAll<HTMLDetailsElement>("details").forEach((d) => {
+      let var_ = false;
+      d.querySelectorAll<HTMLElement>("li").forEach((li) => { li.hidden = !li.dataset.ara!.includes(q); var_ ||= !li.hidden; });
+      d.hidden = !var_; d.open = !!q && var_;
+    });
+  });
+</script>

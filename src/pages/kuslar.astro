@@ -2,6 +2,8 @@
 import UstCubuk from "../components/UstCubuk.astro";
 import GunDongusu from "../components/GunDongusu.astro";
 import veri from "../data/kuslar.json";
+import ozellik from "../data/birdTraits.json";
+const gocVar = Object.values(ozellik.birds as Record<string, { traits: { migration?: unknown } }>).some((b) => b.traits.migration);
 const takimlar = [...new Set(veri.map((k) => k.takim))].sort();
 const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtıcılar"],["gece","Gece Kuşları"],["otucu","Ötücüler"]];
 ---
@@ -22,7 +24,7 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
       <h1>Ornitoloji</h1>
       <p>Sazlıktan gece ormanına, Türkiye’de gözlenen kuşları yaşam alanlarının içinden keşfet.</p>
       <p class="sira"><a class="d ana" href="#turler">Türleri Keşfet</a><a class="d" href="/siniflandirma">Sınıflandırmada Aves’i Gör</a></p>
-      <div class="sira haplar">{filtreler.map(([k,a]) => <button type="button" data-f={k} aria-pressed={k ? "false" : "true"}>{a}</button>)}<button type="button" disabled title="Göç verisi henüz eklenmedi">Göçmenler (veri yok)</button></div>
+      <div class="sira haplar">{filtreler.map(([k,a]) => <button type="button" data-f={k} aria-pressed={k ? "false" : "true"}>{a}</button>)}{gocVar && <button type="button" data-f="gocmen" aria-pressed="false">Göçmenler</button>}</div>
     </div>
     <a class="kaydir" href="#turler">Keşfetmek için kaydır ↓</a>
   </section>
@@ -80,8 +82,31 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
 <script>
   import veri from "../data/kuslar.json";
   import bilgi from "../data/kus-bilgi.json";
+  import ozellikler from "../data/birdTraits.json";
   type Kus = { id: string; latince: string; turkce?: string; takim: string; familya: string; cins: string; kayit: number; gorsel?: { url: string; sayfa: string; lisans: string; sahip: string } };
-  type Bilgi = { sahaNotu?: string; boy?: string; kanat?: string; bolumler?: Record<string, string> };
+  type Bilgi = { sahaNotu?: string; bolumler?: Record<string, string> };
+  type TraitValue<T = number> = { value: T; unit?: string; measurementType?: "empirical" | "predicted" | "literature"; s: string };
+  type Traits = Record<string, TraitValue<any>>;
+  const veriler = ozellikler as unknown as { sources: Record<string, { source: string; license: string; urlOrDoi: string }>; birds: Record<string, { traits: Traits }> };
+  const oz = (k: Kus): Traits => veriler.birds[k.id]?.traits ?? {};
+  const etiketler: Record<string, string> = { bodyLength: "Vücut uzunluğu", wingspan: "Kanat açıklığı", mass: "Vücut kütlesi", wingArea: "Kanat alanı", wingLength: "Kapalı kanat boyu", beakCulmen: "Gaga uzunluğu", beakDepth: "Gaga yüksekliği", beakWidth: "Gaga genişliği", tail: "Kuyruk uzunluğu", tarsus: "Tarsus uzunluğu", hwi: "El-kanat indeksi (HWI)", habitat: "Habitat", niche: "Beslenme nişi", level: "Beslenme düzeyi", lifestyle: "Yaşam biçimi", migration: "Göç", nocturnal: "Gece etkinliği", diet: "Diyet", strata: "Beslenme katmanı", iucn: "IUCN kategorisi" };
+  const cevir: Record<string, string> = { Forest: "Orman", Woodland: "Açık orman", Shrubland: "Çalılık", Grassland: "Çayır", Wetland: "Sulak alan", Riverine: "Akarsu", Coastal: "Kıyı", Marine: "Deniz", Desert: "Çöl", Rock: "Kayalık", "Human Modified": "İnsan eliyle değişmiş alan",
+    Carnivore: "Etçil", Herbivore: "Otçul", Omnivore: "Hepçil", Scavenger: "Leşçil", Invertivore: "Omurgasızla beslenen", Granivore: "Tohumcul", Frugivore: "Meyvecil", Nectarivore: "Nektarcıl", Vertivore: "Omurgalıyla beslenen", "Aquatic predator": "Su avcısı", "Herbivore aquatic": "Sucul otçul", "Herbivore terrestrial": "Karasal otçul",
+    Aerial: "Havada", Terrestrial: "Yerde", Insessorial: "Tünekte", Aquatic: "Suda", Generalist: "Karma",
+    Inv: "omurgasız", Vend: "memeli ve kuş", Vect: "sürüngen ve amfibi", Vfish: "balık", Vunk: "diğer omurgalı", Scav: "leş", Fruit: "meyve", Nect: "nektar", Seed: "tohum", PlantO: "diğer bitki",
+    watbelowsurf: "su altı", wataroundsurf: "su yüzeyi", ground: "yer", understory: "alt çalı katı", midhigh: "orta-üst ağaç katı", canopy: "ağaç tacı", aerial: "hava" };
+  const yazi = (a: string, v: any): string => a === "migration" ? ["", "Yerleşik", "Kısmi göçmen", "Göçmen"][v] : a === "nocturnal" ? (v ? "Gece etkin" : "Gündüz etkin") : Array.isArray(v) ? v.map(([x, y]) => `${cevir[x] ?? x} %${y}`).join(", ") : typeof v === "number" ? v.toLocaleString("tr") : cevir[v] ?? v;
+  const kunye = (k: Kus, alanlar: string[]) => {
+    const dl = el("dl"), t = oz(k);
+    for (const a of alanlar) {
+      const x = t[a]; if (!x) continue;
+      const tahmin = x.measurementType === "predicted", dd = el("dd", `${tahmin ? "~ " : ""}${yazi(a, x.value)}${x.unit && x.unit !== "%" ? " " + x.unit : ""}`);
+      const kay = veriler.sources[x.s];
+      dd.title = tahmin ? "Model tahmini — Fox et al. 2026, CC BY 4.0" : `${kay?.source}, ${kay?.license}`;
+      const d = el("div"); d.append(el("dt", etiketler[a]), dd); dl.append(d);
+    }
+    return dl;
+  };
   const kuslar = (veri as Kus[]).toSorted((a, b) => b.kayit - a.kayit);
   const gruplar: Record<string, string[]> = {
     su: ["Anseriformes","Charadriiformes","Pelecaniformes","Suliformes","Podicipediformes","Gaviiformes","Phoenicopteriformes","Ciconiiformes","Gruiformes"],
@@ -95,9 +120,7 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
     const b = (bilgi as Record<string, Bilgi>)[k.latince], parca: Element[] = [];
     if (k.gorsel) { const i = el("img", "", "foto") as HTMLImageElement; i.src = k.gorsel.url; i.alt = k.turkce ?? k.latince; i.loading = "lazy"; parca.push(i); }
     const h = el(baslik, k.turkce ?? k.latince); if (baslik === "h2") h.id = "detay-ad";
-    const dl = el("dl");
-    for (const [ad, deger] of [["Vücut uzunluğu", b?.boy ?? "Henüz eklenmedi"], ["Kanat açıklığı", b?.kanat ?? "Henüz eklenmedi"], ["Cins", k.cins], ["GBIF kaydı", k.kayit.toLocaleString("tr")]]) { const d = el("div"); d.append(el("dt", ad), el("dd", deger)); dl.append(d); }
-    parca.push(h, el("p", k.latince, "latin"), el("span", `${k.takim} › ${k.familya}`, "rozet"), dl);
+    parca.push(h, el("p", k.latince, "latin"), el("span", `${k.takim} › ${k.familya}`, "rozet"), kunye(k, baslik === "h2" ? Object.keys(etiketler) : ["bodyLength", "wingspan", "mass", "iucn"]));
     return { parca, b };
   };
   const kredi = (k: Kus) => { const s = el("small"); if (k.gorsel) { const a = el("a", k.gorsel.lisans) as HTMLAnchorElement; a.href = k.gorsel.sayfa; s.append(`Fotoğraf: ${k.gorsel.sahip}, `, a); } return s; };
@@ -105,12 +128,13 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
     const { parca, b } = govde(k, "h2");
     if (b?.sahaNotu) { const q = el("blockquote"); q.append(el("b", "Saha Notu"), el("p", b.sahaNotu)); parca.push(q); }
     for (const [ad, m] of Object.entries(b?.bolumler ?? {})) parca.push(el("h3", ad), el("p", m));
-    if (!b) parca.push(el("p", "Bu türün ayrıntılı metni henüz eklenmedi."));
+    const kullanilan = [...new Set(Object.values(oz(k)).map((x) => x.s))];
+    for (const id of kullanilan) { const y = veriler.sources[id], p = el("small"), l = el("a", `${y.source}, ${y.license}`) as HTMLAnchorElement; l.href = y.urlOrDoi; p.append("Veri: ", l); parca.push(p); }
     $("#detay article").replaceChildren(...parca, kredi(k)); detay.showModal();
   };
   const ciz = () => {
     const q = ara.value.trim().toLocaleLowerCase("tr");
-    const s = kuslar.filter((k) => (!filtre || gruplar[filtre].includes(k.takim)) && (!sec.value || k.takim === sec.value) && `${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr").includes(q));
+    const s = kuslar.filter((k) => (!filtre || (filtre === "gocmen" ? oz(k).migration?.value >= 2 : gruplar[filtre].includes(k.takim))) && (!sec.value || k.takim === sec.value) && `${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr").includes(q));
     liste.replaceChildren(...s.slice(0, adet).map((k) => { const li = el("li"), d = el("button", "Ayrıntıları aç", "d") as HTMLButtonElement; d.type = "button"; d.onclick = () => ac(k); li.append(...govde(k, "h3").parca, el("br"), d, kredi(k)); return li; }));
     $("#sayi").textContent = s.length ? `${s.length} tür` : "Eşleşen tür yok. Aramayı ya da filtreyi değiştir."; daha.hidden = s.length <= adet;
   };

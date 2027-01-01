@@ -9,11 +9,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "kus-verisi": "node scripts/enrichBirdData.mjs"
   },
   "dependencies": {
     "@types/three": "^0.188.0",
     "astro": "^7.5.2",
     "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0"
   }
 }

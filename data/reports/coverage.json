@@ -1,0 +1,33 @@
+{
+  "toplam": 587,
+  "dolulukYuzde": {
+    "wingspan": 98.6,
+    "mass": 100,
+    "wingLength": 99.7,
+    "beakCulmen": 99.7,
+    "beakDepth": 99.7,
+    "beakWidth": 99.7,
+    "tail": 99.7,
+    "tarsus": 99.7,
+    "hwi": 99.7,
+    "habitat": 99.7,
+    "niche": 99.7,
+    "level": 99.7,
+    "lifestyle": 99.7,
+    "migration": 99.7,
+    "diet": 96.4,
+    "strata": 96.4,
+    "nocturnal": 96.4,
+    "iucn": 89.4,
+    "wingArea": 52.8,
+    "bodyLength": 1
+  },
+  "kanatAcikligi": {
+    "empirical": 389,
+    "predicted": 183,
+    "literature": 7
+  },
+  "eslesmeyen": [
+    "Phylloscopus sibillatrix"
+  ]
+}

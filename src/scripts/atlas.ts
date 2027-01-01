@@ -4,6 +4,7 @@ import { organelYap } from "./organel-model";
 import { kur as bitkiKur } from "./bitki-3b";
 import { kur as hayvanKur } from "./hayvan-3b";
 import { kur as bakteriKur } from "./bakteri-3b";
+import { gercek, gercekKur, yukle, hazir as yuklu, bilgiler } from "./gercek";
 import { semaKur } from "./sema";
 import { sema } from "../data/sema";
 import { modeller } from "../data/atlas";
@@ -78,6 +79,7 @@ const isik = new THREE.DirectionalLight(0xffffff, 2); isik.position.set(3, 4, 6)
 let oynat = false;
 // temsili hareket: organeller hafifçe salınır; DNA ve ribozom kendi ekseninde döner
 function canlandir(t: number) {
+  if (location.hash === "#iskelet" || location.hash === "#beyin") return;
   const id = location.hash.slice(1); // kalp atımı ve soluk alıp verme (temsili)
   if (id === "kalp") return void grup.scale.setScalar(1 + .04 * Math.max(0, Math.sin(t * 7)));
   if (id === "solunum") return grup.children.forEach((o) => { if (o.name === "Akciğerler") o.scale.x = .95 * (1 + .08 * Math.sin(t * 1.6)); });
@@ -111,7 +113,7 @@ const gorev: Record<string, string> = {
   "Sindirim enzimi": "Asidik ortamda makromolekülleri parçalar.", "Bağlı ribozom": "Salgı ve zar proteinlerini ER’ye doğru üretir.", "Düz ER tübülü": "Lipit üretimi, zehirsizleştirme ve Ca²⁺ depolama.",
 };
 const iliski: Record<string, string> = { cekirdek: "Granüllü ER, ribozom, DNA", mitokondri: "Kloroplast, peroksizom", kloroplast: "Mitokondri, hücre duvarı olan bitki hücresi", er: "Çekirdek, Golgi, ribozom", golgi: "ER, lizozom, hücre zarı", ribozom: "Granüllü ER, çekirdek (rRNA)", koful: "Hücre duvarı (turgor)", zar: "Golgi keseleri, hücre duvarı", duvar: "Hücre zarı, koful", peroksizom: "ER, mitokondri", lizozom: "Golgi, hücre zarı", duzer: "Granüllü ER, Golgi", granuluer: "Ribozom, Golgi, çekirdek", dna: "Çekirdek, ribozom", noron: "Hücre zarı, mitokondri", "bitki-hucresi": "Kloroplast, merkezi koful, hücre duvarı", "hayvan-hucresi": "Lizozom, sentrozom", "bakteri-hucresi": "Ribozom, DNA" };
-const bilgiVer = (ad: string) => ($("#parca").textContent = ad ? `${ad}. ${gorev[ad] ?? ""}` : "");
+const bilgiVer = (ad: string) => ($("#parca").textContent = ad ? `${ad}. ${gorev[ad] ?? bilgiler[ad] ?? ""}` : "");
 function sec(ad: string) {
   secili.forEach((o) => (o.material as THREE.MeshStandardMaterial).emissive?.set(0));
   secili = parcaListe().filter((o) => ad && o.name === ad);
@@ -138,6 +140,7 @@ function yap(id: string): { g: THREE.Group; adlar: [string, number, number, numb
     for (const c of g.children) c.traverse((o) => { o.name = c.name; if (o instanceof THREE.Mesh) { o.material = (o.material as THREE.Material).clone(); o.material.clippingPlanes = /^(Kamçı|Pilus|Fimbria)/.test(o.name) ? [] : [duzlem]; } });
     return { g, adlar: [] };
   }
+  if (gercek[id]) return { g: gercekKur(id, mat), adlar: [] };
   if (sema[id]) return { g: semaKur(id, mat), adlar: [] };
   if (["dna", "noron", "mitokondri", "kloroplast", "cekirdek", "lizozom", "duzer", "granuluer"].includes(id)) return { g: ozel(id), adlar: [] };
   const h = organelYap(id, mat);
@@ -147,10 +150,12 @@ function yap(id: string): { g: THREE.Group; adlar: [string, number, number, numb
 const parcaListe = () => { const l: THREE.Mesh[] = []; grup.traverse((o) => { if (o instanceof THREE.Mesh) l.push(o); }); return l; };
 function ac(id: string) {
   const m = modeller.find((x) => x.id === id) ?? modeller[0];
+  $("#yukleme").textContent = ""; $("#kaynak").textContent = gercek[m.id] ? `3B model: ${gercek[m.id]}` : "";
+  if (gercek[m.id] && !yuklu(m.id)) { grup.visible = false; etiketler.textContent = ""; noktalar = []; return yukle(m.id, (t) => ($("#yukleme").textContent = t), () => { if (location.hash.slice(1) === m.id) ac(m.id); }); }
   grup.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
   sahne.remove(grup); etiketler.textContent = ""; noktalar = []; sec("");
   const hazir = yap(m.id);
-  grup = hazir.g; grup.scale.setScalar(1); $("#sema").hidden = !sema[m.id]; sahne.add(grup);
+  grup = hazir.g; grup.scale.setScalar(1); $("#sema").hidden = !sema[m.id] || !!gercek[m.id]; sahne.add(grup);
   const kutu = new THREE.Box3().setFromObject(grup), orta = kutu.getCenter(V(0, 0)), boy = kutu.getSize(V(0, 0));
   grup.position.sub(orta);
   uzaklik = Math.max(boy.y, boy.x / Math.max(kamera.aspect, .6)) * 1.8; sigdir();
@@ -180,6 +185,7 @@ $("#ara").oninput = suz; $("#kat").onchange = suz;
 addEventListener("hashchange", () => ac(location.hash.slice(1))); ac(location.hash.slice(1));
 // kategori kartlarına 3B önizleme: her model bir kez çizilip resme çevrilir
 if (r) requestAnimationFrame(() => document.querySelectorAll<HTMLImageElement>("img[data-onizle]").forEach((img) => {
+  if (gercek[img.dataset.onizle!]) return void img.remove();
   const { g } = yap(img.dataset.onizle!), s = new THREE.Scene(), k = new THREE.PerspectiveCamera(40, 1.6, .1, 100);
   s.background = sahne.background; const kutu = new THREE.Box3().setFromObject(g), boy = kutu.getSize(V(0, 0)); g.position.sub(kutu.getCenter(V(0, 0)));
   k.position.z = Math.max(boy.x / 1.6, boy.y) * 1.6; s.add(g, new THREE.HemisphereLight(0xffffff, 0x556644, 3));

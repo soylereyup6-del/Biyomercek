@@ -15,14 +15,14 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
   </nav>
   <section>
     <p id="yol"></p><p><button id="ust">↑ Üst düzey</button> <button id="alt">↓ Alt düzey</button> <small>Düzeyler arası geçiş temsilidir.</small></p>
-    <div id="alan"><div id="etiketler"></div></div>
+    <div id="alan"><div id="etiketler"></div><p id="yukleme" role="status"></p></div>
     <div class="arac">
       {[["don","Döndür / durdur"],["sifirla","Sıfırla"],["yaklas","Yakınlaştır"],["uzaklas","Uzaklaştır"],["tam","Tam ekran"],["etiket","Etiketler"],["bilgi","Bilgi"],["katman","Katmanlar"],["anim","Animasyon başlat / durdur"],["asil","Özgün görünüm"]].map(([i, t]) => <button data-i={i}>{t}</button>)}
       <label>Kesit <input id="kesit" type="range" min="0" max="100" value="100" /></label>
     </div>
     <div id="katman"></div><p id="parca" aria-live="polite"></p>
   </section>
-  <aside id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><h3>Temel bilgi</h3><p id="sema"><b>Şematik taslak:</b> biçim ve oranlar anatomik olarak gerçekçi değildir.</p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
+  <aside id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><h3>Temel bilgi</h3><p id="kaynak"></p><p id="sema"><b>Şematik taslak:</b> biçim ve oranlar anatomik olarak gerçekçi değildir.</p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
     <p><small>Modeller temsilidir, ölçekli değildir. Başvuru kaynağı: <a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a>; metinler henüz tek tek doğrulanmadı.</small></p></aside>
 </main><script>import "../../scripts/atlas.ts";</script></body></html>
 <style is:global>
@@ -37,6 +37,7 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
   .kartlar, .hucreler { grid-column: 1 / -1; margin: 0; padding: 0; } .hucreler a { margin-right: 12px; }
   .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 8px; list-style: none; }
   .kartlar li > * { display: block; height: 100%; box-sizing: border-box; background: #fff; padding: 10px; border-bottom: 3px solid #256b29; } .kartlar span { opacity: .6; border-color: #bbb; } .kartlar img { display: block; width: 100%; aspect-ratio: 8/5; } .kartlar b { display: block; font-size: 28px; } .kartlar small { display: block; }
+  #yukleme { position: absolute; inset: 45% 0 auto; text-align: center; margin: 0; pointer-events: none; } #katman { max-height: 160px; overflow: auto; }
   .arac { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } #katman label { display: inline-block; margin: 8px 12px 0 0; }
   #bilgi { background: #fff; padding: 16px; align-self: start; }
   @media (max-width: 900px) { .atlas { grid-template-columns: 1fr; } #alan { height: 60vh; } #etiketler button { font-size: 10px; } }

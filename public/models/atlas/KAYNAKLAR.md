@@ -1,0 +1,4 @@
+# 3B model kaynakları (erişim: 1 Ocak 2027), lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- kalp.glb: VH_M_Heart v1.2, HuBMAP Human Reference Atlas. https://github.com/hubmapconsortium/ccf-3d-reference-object-library (değişiklik: yalnızca ad/renk, görüntüleyicide)
+- beyin.glb: Allen_M_Brain v1.2, aynı kaynak. Değişiklik: meshopt sıkıştırma.
+- iskelet.glb: BodyParts3D 4.0, © The Database Center for Life Science. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html ; sadeleştirilmiş kopya: https://github.com/ashemag/human-atlas . Değişiklik: iskelet parçaları seçildi (diş ve diş eti hariç), GLB'ye çevrildi, sıkıştırıldı.

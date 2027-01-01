@@ -28,7 +28,7 @@ kas|Kas sistemi|Systema musculare|İnsan|Hareketi sağlar.|İskelet kasları ten
 kalp|Kalp|Cor|İnsan|Kanı pompalar.|Sağ taraf akciğerlere, sol taraf vücuda kan gönderir. Kişinin sağı ekranda soldadır.
 solunum|Solunum sistemi|Systema respiratorium|İnsan|Gaz alışverişi yapar.|Diyafram kasılınca göğüs hacmi artar ve hava içeri girer.
 sindirim|Sindirim sistemi|Systema digestorium|İnsan|Besinleri parçalar ve emer.|Emilimin çoğu ince bağırsakta olur.
-beyin|Sinir sistemi|Systema nervosum|İnsan|Bilgiyi işler ve yanıtları yönetir.|Beyin ve omurilik merkezi sinir sistemini oluşturur.
+beyin|İnsan beyni|Encephalon|İnsan|Bilgiyi işler ve yanıtları yönetir.|Beyin ve omurilik merkezi sinir sistemini oluşturur.
 bosaltim|Boşaltım sistemi|Systema urinarium|İnsan|İdrar üretir ve atar.|Böbrek su ve iyon dengesini düzenler.
 nefron|Nefron|Nephronum|İnsan|Böbreğin işlevsel birimidir.|Glomerulusta süzülme, tübüllerde geri emilim ve salgılama olur.
 bitki-hucresi|Bitki hücresi|Cellula plantae|Hücre|Duvar, kloroplast ve büyük koful taşıyan ökaryot hücre.|Plazmodezmalar komşu hücrelerin sitoplazmalarını bağlar.

@@ -1,0 +1,67 @@
+// Gerçek anatomi modelleri (CC BY 4.0, bkz. public/models/atlas/KAYNAKLAR.md)
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+
+const hra = "HuBMAP Human Reference Atlas, CC BY 4.0";
+export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0" };
+const onbellek: Record<string, THREE.Group> = {};
+
+const sozluk: [RegExp, string, string?][] = [
+  [/mitral valve/, "Mitral kapak", "Sol kulakçıktan sol karıncığa tek yönlü geçiş sağlar."],
+  [/tricuspid valve/, "Triküspit kapak", "Sağ kulakçıktan sağ karıncığa tek yönlü geçiş sağlar."],
+  [/aortic valve/, "Aort kapağı", "Kanın aorttan sol karıncığa geri dönmesini önler."],
+  [/pulmonary valve/, "Pulmoner kapak", "Kanın akciğer atardamarından sağ karıncığa dönmesini önler."],
+  [/papillary/, "Papiller kas", "Kirişlerle kapakçıkları tutar; kapakların ters dönmesini önler."],
+  [/left cardiac atrium/, "Sol atriyum", "Akciğerlerden pulmoner venlerle gelen oksijenli kanı alır."],
+  [/right cardiac atrium/, "Sağ atriyum", "Vena kavalardan gelen oksijence fakir kanı alır ve sağ karıncığa iletir."],
+  [/right ventricle/, "Sağ ventrikül", "Kanı akciğerlere pompalar."],
+  [/left ventricle/, "Sol ventrikül", "Kanı aort ile vücuda pompalar; duvarı daha kalındır."],
+  [/septum.*interventricular|interventricular septum/, "Karıncıklar arası bölme", "Sağ ve sol kanın karışmasını önler."],
+  [/\bfemur\b/, "Femur (uyluk kemiği)", "Vücudun en uzun kemiğidir; kalça ve diz eklemine katılır."],
+  [/\btibia\b/, "Tibia (kaval kemiği)", "Baldırın ağırlık taşıyan kemiğidir."], [/\bfibula\b/, "Fibula", "Baldırın ince dış kemiğidir."],
+  [/patella/, "Patella (diz kapağı)"], [/humerus/, "Humerus (pazı kemiği)", "Omuz ve dirsek eklemine katılır."],
+  [/\bradius\b/, "Radius (döner kemik)"], [/\bulna\b/, "Ulna (dirsek kemiği)"], [/clavicle/, "Klavikula (köprücük kemiği)"], [/scapula/, "Skapula (kürek kemiği)"],
+  [/sternum|manubrium|xiphoid/, "Sternum bölümü", "Göğüs kafesini önden kapatır."], [/\brib\b/, "Kaburga", "Akciğer ve kalbi korur."],
+  [/vertebra|\batlas\b|\baxis\b/, "Omur", "Omuriliği korur ve gövdeyi destekler."], [/sacrum/, "Sakrum"], [/coccyx/, "Kuyruk sokumu"], [/hip bone/, "Kalça kemiği"],
+  [/mandible/, "Mandibula (alt çene)"], [/maxilla/, "Maksilla (üst çene)"], [/frontal bone/, "Alın kemiği"], [/parietal bone/, "Yan kafa kemiği"], [/occipital bone/, "Art kafa kemiği"], [/temporal bone/, "Şakak kemiği"],
+  [/metacarpal/, "El tarak kemiği"], [/metatarsal/, "Ayak tarak kemiği"], [/phalanx/, "Parmak kemiği"], [/calcaneus/, "Topuk kemiği"], [/cartilage/, "Kıkırdak"],
+  [/hippocamp/, "Hipokampus", "Yeni anıların oluşmasında görevlidir."], [/amygdal/, "Amigdala", "Duygusal, özellikle tehditle ilgili bilgiyi işler."],
+  [/thalam/, "Talamus bölgesi", "Duyu bilgisini kortekse aktaran merkezdir."], [/cerebell/, "Serebellum (beyincik)", "Denge ve hareket eşgüdümü."],
+  [/medulla/, "Omurilik soğanı", "Solunum ve dolaşımın düzenlenmesine katılır."], [/\bpons/, "Pons"], [/midbrain/, "Orta beyin"],
+  [/caudate|putamen|pallid/, "Bazal çekirdek", "Hareket kontrolüne katılır."], [/gyrus|cortex|lobule/, "Beyin korteksi bölgesi"],
+];
+const bul = (ham: string) => sozluk.find(([d]) => d.test(ham));
+function adla(ham: string) {
+  const t = ham.replace(/^(VH_M_|Allen_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ");
+  const s = bul(t.toLowerCase()), yan = /\bleft\b/i.test(t) ? "Sol " : /\bright\b/i.test(t) ? "Sağ " : "";
+  if (!s) return { ad: t, bilgi: "" };
+  const hazir = /^(Sol|Sağ) /.test(s[1]);
+  return { ad: `${hazir ? "" : yan}${s[1]} (${t})`, bilgi: s[2] ?? "" };
+}
+export const bilgiler: Record<string, string> = {};
+
+export function yukle(id: string, durum: (m: string) => void, bitti: () => void) {
+  durum("Model yükleniyor…");
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(`/models/atlas/${id}.glb`,
+    (g) => { onbellek[id] = g.scene; durum(""); bitti(); },
+    (e) => e.total && durum(`Model yükleniyor… %${Math.round((e.loaded / e.total) * 100)}`),
+    () => durum("Model yüklenemedi. Bağlantınızı denetleyip sayfayı yenileyin."));
+}
+export const hazir = (id: string) => !!onbellek[id];
+
+export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
+  const ic = onbellek[id].clone(true), dis = new THREE.Group();
+  ic.traverse((o) => {
+    if (!(o instanceof THREE.Mesh)) return;
+    const ham = o.name || o.parent?.name || "", { ad, bilgi } = adla(ham);
+    o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+    const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+    const renk = id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
+    o.material = mat(renk.getHex()); o.name = ad; bilgiler[ad] = bilgi;
+  });
+  const kutu = new THREE.Box3().setFromObject(ic), boy = kutu.getSize(new THREE.Vector3());
+  ic.scale.multiplyScalar(5 / Math.max(boy.x, boy.y, boy.z));
+  ic.position.multiplyScalar(5 / Math.max(boy.x, boy.y, boy.z));
+  dis.add(ic); return dis;
+}

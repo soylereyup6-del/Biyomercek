@@ -1,0 +1,41 @@
+---
+import "../styles/genel.css";
+// ad;Latince ad;grup;ortam
+const ham = `Aslan;Panthera leo;Memeli;Kara|Kaplan;Panthera tigris;Memeli;Kara|Boz ayı;Ursus arctos;Memeli;Kara|Kurt;Canis lupus;Memeli;Kara|Kızıl tilki;Vulpes vulpes;Memeli;Kara|Vaşak;Lynx lynx;Memeli;Kara|Afrika savan fili;Loxodonta africana;Memeli;Kara|Zürafa;Giraffa camelopardalis;Memeli;Kara|Yaban domuzu;Sus scrofa;Memeli;Kara|Mavi balina;Balaenoptera musculus;Memeli;Deniz|Şişe burunlu yunus;Tursiops truncatus;Memeli;Deniz|Akdeniz foku;Monachus monachus;Memeli;Deniz|Leylek;Ciconia ciconia;Kuş;Kara|Serçe;Passer domesticus;Kuş;Kara|Flamingo;Phoenicopterus roseus;Kuş;Tatlı su|Kızıl şahin;Buteo rufinus;Kuş;Kara|İmparator penguen;Aptenodytes forsteri;Kuş;Deniz|Deve kuşu;Struthio camelus;Kuş;Kara|Nil timsahı;Crocodylus niloticus;Sürüngen;Tatlı su|Yeşil deniz kaplumbağası;Chelonia mydas;Sürüngen;Deniz|İribaş deniz kaplumbağası;Caretta caretta;Sürüngen;Deniz|Tosbağa;Testudo graeca;Sürüngen;Kara|Bukalemun;Chamaeleo chamaeleon;Sürüngen;Kara|Yarı sucul yılan;Natrix natrix;Sürüngen;Tatlı su|Ova kurbağası;Pelophylax ridibundus;Amfibi;Tatlı su|Siğilli kara kurbağası;Bufo bufo;Amfibi;Kara|Benekli semender;Salamandra salamandra;Amfibi;Kara|Aksolotl;Ambystoma mexicanum;Amfibi;Tatlı su|Sazan;Cyprinus carpio;Balık;Tatlı su|Atlantik somonu;Salmo salar;Balık;Deniz|Hamsi;Engraulis encrasicolus;Balık;Deniz|Büyük beyaz köpek balığı;Carcharodon carcharias;Balık;Deniz|Zebra balığı;Danio rerio;Balık;Tatlı su|Bal arısı;Apis mellifera;Böcek;Kara|Karasinek;Musca domestica;Böcek;Kara|Sirke sineği;Drosophila melanogaster;Böcek;Kara|Yedi noktalı uğur böceği;Coccinella septempunctata;Böcek;Kara|İpek böceği;Bombyx mori;Böcek;Kara|Kral kelebeği;Danaus plexippus;Böcek;Kara|Avrupa bahçe örümceği;Araneus diadematus;Örümceksi;Kara|Kene;Ixodes ricinus;Örümceksi;Kara|Su piresi;Daphnia magna;Kabuklu;Tatlı su|Mavi yengeç;Callinectes sapidus;Kabuklu;Deniz|Ahtapot;Octopus vulgaris;Yumuşakça;Deniz|Kara midye;Mytilus galloprovincialis;Yumuşakça;Deniz|Bahçe salyangozu;Cornu aspersum;Yumuşakça;Kara|Toprak solucanı;Lumbricus terrestris;Halkalı solucan;Kara|Tıbbi sülük;Hirudo verbana;Halkalı solucan;Tatlı su|Ay denizanası;Aurelia aurita;Sölenter;Deniz|Hidra;Hydra vulgaris;Sölenter;Tatlı su|Kırmızı denizyıldızı;Echinaster sepositus;Derisi dikenli;Deniz|Banyo süngeri;Spongia officinalis;Sünger;Deniz`;
+const bitki = `Turba yosunu;Sphagnum palustre;Karayosunu|Kartal eğreltisi;Pteridium aquilinum;Eğrelti|Tarla atkuyruğu;Equisetum arvense;Eğrelti|Kızılçam;Pinus brutia;Açık tohumlu|Toros sediri;Cedrus libani;Açık tohumlu|Ginkgo;Ginkgo biloba;Açık tohumlu|Buğday;Triticum aestivum;Tek çenekli|Mısır;Zea mays;Tek çenekli|Çiğdem;Crocus ancyrensis;Tek çenekli|Lale;Tulipa gesneriana;Tek çenekli|Zeytin;Olea europaea;Çift çenekli|Saçlı meşe;Quercus cerris;Çift çenekli|Nohut;Cicer arietinum;Çift çenekli|Ayçiçeği;Helianthus annuus;Çift çenekli|Arabidopsis;Arabidopsis thaliana;Çift çenekli`;
+const oku = (s: string, alem: string) => s.split("|").map((x) => { const [ad, latince, grup, ortam = ""] = x.split(";"); return { ad, latince, grup, ortam, alem }; });
+const hepsi = [...oku(ham, "Hayvan"), ...oku(bitki, "Bitki")];
+const secenek = (k: "alem" | "grup" | "ortam") => [...new Set(hepsi.map((t) => t[k]).filter(Boolean))];
+const filtreler = [["alem", "Âlem"], ["grup", "Grup"], ["ortam", "Yaşam ortamı (hayvanlar)"]] as const;
+---
+<html lang="tr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Canlı kataloğu | BiyoMercek</title>
+<script is:inline>try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}</script></head>
+<body><main>
+  <p><a href="/">← Ana sayfa</a> · <a href="/siniflandirma">Sınıflandırma ağacı</a></p>
+  <h1>Hayvan ve bitki kataloğu</h1>
+  <input id="ara" type="search" placeholder="Ad ya da Latince ad ara" aria-label="Canlı ara" />
+  {filtreler.map(([k, etiket]) => <label>{etiket} <select data-k={k}><option value="">Tümü</option>{secenek(k).map((s) => <option>{s}</option>)}</select></label>)}
+  <p id="say" aria-live="polite">{hepsi.length} tür</p>
+  <ul>{hepsi.map((t) => <li data-alem={t.alem} data-grup={t.grup} data-ortam={t.ortam}><b>{t.ad}</b><br /><i>{t.latince}</i><br /><small>{t.grup}{t.ortam && ` · ${t.ortam}`}</small></li>)}</ul>
+</main></body></html>
+<style>
+  main { max-width: 1000px; margin: auto; padding: 24px; }
+  input, select { font: inherit; padding: 8px; max-width: 100%; }
+  label { display: inline-block; margin: 10px 12px 0 0; }
+  ul { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+  li { border: 1px solid currentColor; border-radius: 12px; padding: 12px; } li[hidden] { display: none; }
+</style>
+<script>
+  const main = document.querySelector("main")!;
+  main.addEventListener("input", () => {
+    const q = main.querySelector("input")!.value.trim().toLocaleLowerCase("tr");
+    let n = 0;
+    main.querySelectorAll("li").forEach((li) => {
+      li.hidden = !li.textContent!.toLocaleLowerCase("tr").includes(q) ||
+        [...main.querySelectorAll("select")].some((s) => s.value !== "" && li.dataset[s.dataset.k!] !== s.value);
+      if (!li.hidden) n++;
+    });
+    main.querySelector("#say")!.textContent = n ? `${n} tür` : "Eşleşen tür yok.";
+  });
+</script>

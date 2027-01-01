@@ -1,0 +1,322 @@
+---
+import "../styles/genel.css";
+import { taksonlar } from "../data/taxonomy";
+---
+<html lang="tr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Yaşam ağacı | BiyoMercek</title>
+<script is:inline>try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}</script></head>
+<body>
+<header>
+  <a class="btn" href="/">← BiyoMercek</a><h1>Yaşam Ağacı <small>Filogenetik Atlas · {taksonlar.length} takson</small></h1>
+  <label class="ara">🔍<input id="ara" list="liste" placeholder="Türkçe, Latince ya da eski ad ara" aria-label="Takson ara" /><kbd>/</kbd></label><datalist id="liste"></datalist>
+  <div class="seg" id="gorunum" role="group" aria-label="Görünüm"><button data-v="yatay" aria-pressed="true">⇢ Yatay</button><button data-v="dikey">⇣ Dikey</button><button data-v="radyal">◎ Radyal</button></div>
+  <div class="seg" id="dil" role="group" aria-label="Ad dili"><button data-v="iki" aria-pressed="true">TR + LA</button><button data-v="la">LA</button><button data-v="tr">TR</button></div>
+  <button class="btn kiyas" id="kiyas" aria-pressed="false">⚖ Karşılaştır</button><button class="btn" id="sifirla" title="İlk görünüme dön">↺ Sıfırla</button>
+</header>
+<main><svg id="agac" role="tree" aria-label="Filogenetik ağaç"><g id="sahne"><g id="dallar"></g><g id="dugumler"></g></g></svg>
+<p id="durum" aria-live="polite" hidden></p>
+<div id="filtre"><button class="btn" data-f="vert">Omurgalılar</button><button class="btn" data-f="inv">Omurgasızlar</button><button class="btn" data-f="model">Model canlılar</button><button class="btn" data-f="tuk">† Tükenmiş</button><button class="btn" id="iki">2 domain görünümü</button><button class="btn" id="quiz">Akrabalık testi</button></div>
+<svg id="mini" aria-label="Mini harita"></svg>
+<div id="dok"><button class="btn" data-z="0.8" aria-label="Uzaklaştır">−</button><button class="btn" data-z="1.25" aria-label="Yakınlaştır">+</button><button class="btn" id="sigdir">Sığdır</button><button class="btn" id="ac">1 seviye aç</button><button class="btn" id="daralt">Daralt</button><button class="btn" id="endo" aria-pressed="false">Endosimbiyoz</button><button class="btn" id="lejant">Lejant</button><button class="btn" id="virus">Virüsler</button><button class="btn" id="kopya">Bağlantı</button><button class="btn" id="indir">SVG indir</button><button class="btn" id="png">PNG indir</button><button class="btn" id="harita">Mini harita</button></div>
+<aside id="kart" hidden></aside></main>
+</body></html>
+<style is:global>
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #070b12; color: #e2e8f0; }
+  header { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 14px; border-bottom: 1px solid #ffffff14; }
+  header h1 { font: 700 1.15rem system-ui, sans-serif !important; margin: 0; } h1 small { display: block; font-size: .7rem; font-weight: 500; color: #94a3b8; }
+  .btn, .seg button, .chip { font: inherit; font-size: .9rem; color: #e2e8f0; background: #ffffff0f; border: 1px solid #ffffff24; border-radius: 10px; padding: 8px 12px; cursor: pointer; text-decoration: none; transition: .2s; }
+  .btn:hover, .seg button:hover, .chip:hover { background: #ffffff1f; color: #fff; }
+  :focus-visible { outline: 2px solid #2dd4bf; outline-offset: 2px; }
+  .seg { display: flex; gap: 2px; } .seg button[aria-pressed="true"] { background: #2dd4bf33; border-color: #2dd4bf; color: #fff; }
+  .kiyas { border-color: #f59e0b99; } .kiyas[aria-pressed="true"] { background: #f59e0b; color: #111; }
+  .ara { flex: 1; min-width: 200px; max-width: 420px; display: flex; gap: 8px; align-items: center; border: 1px solid #ffffff24; border-radius: 12px; padding: 0 10px; background: #ffffff0a; }
+  .ara:focus-within { border-color: #2dd4bf; box-shadow: 0 0 0 3px #2dd4bf33; }
+  .ara input { flex: 1; min-width: 0; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: none !important; color: inherit; font: inherit; padding: 9px 0; } kbd { color: #94a3b8; }
+  main { flex: 1; min-height: 0; position: relative; background: radial-gradient(ellipse at center, #13203a88, transparent 70%), radial-gradient(#ffffff0f 1px, transparent 1px) 0 0 / 24px 24px; }
+  #agac { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #sahne.kay { transition: transform .5s; }
+  #dallar path { fill: none; stroke-width: 2.2; opacity: .6; } #dallar.vurgulu path { opacity: .3; }
+  #dallar.vurgulu path.soy { opacity: 1; stroke-width: 3.5; filter: drop-shadow(0 0 5px currentColor); }
+  #dugumler > g { cursor: pointer; transition: transform .35s; }
+  #dugumler text { fill: #f8fafc; font: 600 13px system-ui, sans-serif; paint-order: stroke; stroke: #070b12; stroke-width: 4px; }
+  #dugumler .la { fill: #94a3b8; font-weight: 400; } #dugumler .sayi { font-size: 10px; stroke: none; fill: #fff; }
+  #dugumler g.secili > circle { stroke: #fff; stroke-width: 3; }
+  #filtre { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; z-index: 20; }
+  #filtre button[aria-pressed="true"] { border-color: #2dd4bf; background: #2dd4bf33; }
+  #dugumler > g.soluk { opacity: .18; }
+  #mini { position: absolute; right: 10px; bottom: 86px; width: 200px; height: 140px; z-index: 25; cursor: crosshair; touch-action: none; background: #101a2ecc; border: 1px solid #ffffff24; border-radius: 10px; }
+  @media (max-width: 700px) { #mini { width: 120px; height: 84px; } }
+  #durum { z-index: 25; margin-top: 48px !important; position: absolute; top: 10px; left: 50%; translate: -50%; width: max-content; max-width: 90%; margin: 0; padding: 8px 16px; border-radius: 99px; background: #101a2eee; border: 1px solid #f59e0b99; }
+  #dok { position: absolute; bottom: 20px; left: 50%; translate: -50%; display: flex; gap: 6px; width: max-content; max-width: 95%; overflow-x: auto; padding: 6px; border-radius: 16px; background: #101a2ecc; backdrop-filter: blur(12px); z-index: 30; }
+  #dok button { white-space: nowrap; } #endo[aria-pressed="true"] { border-color: #2dd4bf; } #dallar path.endo { stroke: #fde68a; stroke-dasharray: 7 6; opacity: 1; animation: ak 1s linear infinite; } @keyframes ak { to { stroke-dashoffset: -13; } } #dallar text { fill: #fde68a; font-size: 11px; } @media (prefers-reduced-motion: reduce) { #dallar path.endo { animation: none; } }
+  #kart { position: absolute; z-index: 40; right: 0; top: 0; bottom: 0; width: min(340px, 100%); box-sizing: border-box; overflow: auto; padding: 18px; background: #101a2ef5; border-left: 1px solid #ffffff1f; }
+  #kart[hidden], #durum[hidden] { display: none; } #kart h3 { font-size: .75rem; text-transform: uppercase; color: #94a3b8; margin: 16px 0 4px; } #kart a { color: #5eead4; }
+  .chip { padding: 4px 9px; margin: 0 4px 4px 0; }
+  @media (max-width: 700px) { #kart { top: auto; left: 0; width: 100%; max-height: 65%; border-radius: 18px 18px 0 0; } }
+  @media (prefers-reduced-motion: reduce) { #dugumler > g, #sahne.kay { transition: none; } }
+</style>
+<script>
+  import { taksonlar, esAnlam, model, soyuTukenmis, yanilgi, type Takson } from "../data/taxonomy";
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector(s) as T;
+  const harita = new Map(taksonlar.map((t) => [t.id, t]));
+  const svg = $<SVGSVGElement>("#agac"), sahne = $<SVGGElement>("#sahne"), kart = $("#kart");
+  const gorunum = { value: "yatay" }, dil = { value: "iki" }, ara = $<HTMLInputElement>("#ara");
+  const ilk = ["luca", "euk", "amor", "diaf", "opis", "holo", "filo", "choz"]; // açılışta domainler ve ana âlemler
+  let acik = new Set(ilk), vurgu = new Set<string>(), secili: string[] = [], kiyas = false;
+  let gx = 40, gy = 0, olcek = 1;
+  const yer = new Map<string, [number, number]>(), ogeler = new Map<string, SVGGElement>();
+  const soy = (id: string): string[] => id ? [id, ...soy(harita.get(id)!.parent_id)] : [];
+  const renkler: Record<string, string> = { bac: "#38bdf8", arc: "#f43f5e", plan: "#10b981", rhod: "#10b981", fung: "#a855f7", holo: "#f59e0b", amoe: "#2dd4bf", sar: "#6366f1", disc: "#22d3ee", meta: "#c084fc", euk: "#818cf8" };
+  const renk = (id: string) => renkler[soy(id).find((i) => i in renkler) ?? ""] ?? "#e2e8f0";
+  const kucuk = (t: Takson) => t.rank === "genus" || t.rank === "species";
+  const ad = (t: Takson) => dil.value === "tr" ? t.name_tr : dil.value === "la" ? t.name_la : `${t.name_tr} · ${t.name_la}`;
+  const la = (t: Takson) => `<tspan class="la"${kucuk(t) ? ' font-style="italic"' : ""}>${t.name_la}</tspan>`;
+  const yazi = (t: Takson) => dil.value === "tr" || (dil.value === "iki" && t.name_tr === t.name_la && !kucuk(t)) ? t.name_tr : dil.value === "la" ? la(t) : `${t.name_tr}  ${la(t)}`;
+  const alt = (t: Takson): number => t.children.reduce((n, c) => n + 1 + alt(c), 0);
+  const tasi = () => { sahne.style.transform = `translate(${gx}px,${gy}px) scale(${olcek})`; mini(); };
+  function mini() {
+    const p = [...yer];
+    if (!p.length) return;
+    const xs = p.map(([, n]) => n[0]), ys = p.map(([, n]) => n[1]);
+    const x = Math.min(...xs) - 60, y = Math.min(...ys) - 60, w = Math.max(...xs) - x + 60, h = Math.max(...ys) - y + 60;
+    const m = $("#mini");
+    m.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
+    const r = Math.max(w / 200, h / 140) * 2;
+    m.innerHTML = p.map(([id, n]) => { const u = yer.get(harita.get(id)!.parent_id); return (u ? `<path d="M${u}L${n}" stroke="${renk(id)}" opacity=".6" fill="none" vector-effect="non-scaling-stroke"/>` : "") + `<circle cx="${n[0]}" cy="${n[1]}" r="${r}" fill="${renk(id)}"/>`; }).join("") +
+      `<rect x="${-gx / olcek}" y="${-gy / olcek}" width="${svg.clientWidth / olcek}" height="${svg.clientHeight / olcek}" fill="#ffffff22" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+  }
+  // Mini haritaya dokun ya da sürükle: görünüm oraya gider
+  const git = (e: PointerEvent) => {
+    const m = $<SVGSVGElement>("#mini"), n = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.getScreenCTM()!.inverse());
+    gx = svg.clientWidth / 2 - n.x * olcek; gy = svg.clientHeight / 2 - n.y * olcek; tasi();
+  };
+  $<SVGSVGElement>("#mini").addEventListener("pointerdown", (e) => { (e.currentTarget as Element).setPointerCapture(e.pointerId); git(e); });
+  $<SVGSVGElement>("#mini").addEventListener("pointermove", (e) => { if (e.buttons) git(e); });
+  let filtre = "";
+  const uyar = (id: string) => filtre === "vert" ? soy(id).includes("vertebrata") : filtre === "inv" ? soy(id).includes("anim") && !soy(id).includes("vertebrata") && !soy("vertebrata").includes(id) : filtre === "model" ? model.has(id) : filtre === "tuk" ? soyuTukenmis.has(id) : true;
+
+  let endo = false;
+  function ciz() {
+    const liste: { t: Takson; d: number; y: number }[] = [];
+    let yaprak = 0, derin = 1;
+    (function gez(t: Takson, d: number): number {
+      const c = acik.has(t.id) ? t.children : [];
+      const ys = c.map((x) => gez(x, d + 1));
+      const y = ys.length ? (ys[0] + ys[ys.length - 1]) / 2 : yaprak++;
+      liste.push({ t, d, y }); derin = Math.max(derin, d);
+      return y;
+    })(harita.get("luca")!, 0);
+    const mod = gorunum.value;
+    const R = Math.max(230, (yaprak * 60) / (2 * Math.PI * derin));
+    const nokta = (d: number, y: number): [number, number] => {
+      if (mod === "yatay") return [d * 210, y * 42];
+      if (mod === "dikey") return [y * 190, d * 120];
+      const a = (y / yaprak) * 2 * Math.PI;
+      return [d * R * Math.cos(a), d * R * Math.sin(a)];
+    };
+    yer.clear();
+    liste.forEach((n) => yer.set(n.t.id, nokta(n.d, n.y)));
+    $("#dallar").innerHTML = liste.filter((n) => n.t.parent_id).map((n) => {
+      const [x, y] = yer.get(n.t.id)!, [px, py] = yer.get(n.t.parent_id)!;
+      const mx = (px + x) / 2, my = (py + y) / 2;
+      const yol = mod === "yatay" ? `C${mx},${py} ${mx},${y} ${x},${y}` : mod === "dikey" ? `C${px},${my} ${x},${my} ${x},${y}` : `Q${mx * 1.08},${my * 1.08} ${x},${y}`;
+      return `<path class="${vurgu.has(n.t.id) ? "soy" : ""}" stroke="${renk(n.t.id)}" style="color:${renk(n.t.id)}" d="M${px},${py}${yol}"/>`;
+    }).join("");
+    if (endo) for (const [a, b, e] of [["alphaproteobacteria", "euk", "mitokondri"], ["cyan", "plan", "plastit"]]) {
+      const p = yer.get(a), q = yer.get(b);
+      if (p && q) { const mx = (p[0] + q[0]) / 2 + 90, my = (p[1] + q[1]) / 2; $("#dallar").innerHTML += `<path class="endo" d="M${p}Q${mx},${my} ${q}"/><text x="${mx - 40}" y="${my}">${e} →</text>`; }
+    }
+    $("#dallar").classList.toggle("vurgulu", vurgu.size > 0);
+    ogeler.forEach((g, id) => { if (!yer.has(id)) { g.remove(); ogeler.delete(id); } });
+    for (const { t } of liste) {
+      let g = ogeler.get(t.id);
+      if (!g) {
+        g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.dataset.id = t.id; g.setAttribute("tabindex", "0"); g.setAttribute("role", "treeitem");
+        const [px, py] = yer.get(t.parent_id) ?? [0, 0];
+        g.style.transform = `translate(${px}px,${py}px)`;
+        $("#dugumler").append(g); ogeler.set(t.id, g); g.getBoundingClientRect();
+      }
+      const [x, y] = yer.get(t.id)!;
+      g.style.transform = `translate(${x}px,${y}px)`;
+      g.setAttribute("class", `${secili.includes(t.id) ? "secili" : ""} ${uyar(t.id) ? "" : "soluk"}`);
+      g.setAttribute("aria-label", ad(t));
+      const sol = mod === "radyal" && x < 0;
+      if (t.children.length) g.setAttribute("aria-expanded", String(acik.has(t.id)));
+      const r = t.rank === "root" || t.rank === "domain" ? 13 : t.rank === "species" ? 7 : 10;
+      const dik = mod === "dikey";
+      g.innerHTML = `<circle r="${r}" fill="${renk(t.id)}"/>${t.children.length ? `<text class="sayi" text-anchor="middle" y="3.5">${acik.has(t.id) ? "−" : "+" + alt(t)}</text>` : ""}<text x="${dik ? 0 : sol ? -r - 7 : r + 7}" y="${dik ? r + 18 : -8}" text-anchor="${dik ? "middle" : sol ? "end" : "start"}">${yazi(t)}</text><title>${t.name_tr} (${t.name_la})</title>`;
+    }
+    tasi();
+  }
+  const kaydir = () => { sahne.classList.add("kay"); tasi(); setTimeout(() => sahne.classList.remove("kay"), 550); };
+  function odakla(id: string) {
+    const [x, y] = yer.get(id)!;
+    gx = svg.clientWidth / 3 - x * olcek; gy = svg.clientHeight / (innerWidth < 700 ? 4 : 2) - y * olcek; kaydir();
+  }
+  function sigdir() {
+    const p = [...yer.values()], xs = p.map((n) => n[0]), ys = p.map((n) => n[1]);
+    const x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 280, y0 = Math.min(...ys) - 40, y1 = Math.max(...ys) + 90;
+    olcek = Math.max(innerWidth < 700 ? 0.55 : 0.3, Math.min(1.2, svg.clientWidth / (x1 - x0), svg.clientHeight / (y1 - y0)));
+    gx = (svg.clientWidth - (x0 + x1) * olcek) / 2; gy = (svg.clientHeight - (y0 + y1) * olcek) / 2; kaydir();
+  }
+  function bilgi(t: Takson) {
+    const yol = soy(t.id).reverse().map((i) => `<button class="chip" data-git="${i}">${harita.get(i)!.name_la}</button>`).join("");
+    const kardes = harita.get(t.parent_id)?.children.filter((c) => c !== t).map((c) => c.name_tr).join(", ");
+    const satir = (b: string, v?: string) => v ? `<h3>${b}</h3><p>${v}</p>` : "";
+    kart.innerHTML = `<button class="chip" id="kapat">Kapat</button> <button class="chip" id="akarsi">Karşılaştırmaya ekle</button><p>${model.has(t.id) ? "🔬 Model organizma " : ""}${soyuTukenmis.has(t.id) ? "† Soyu tükenmiş" : ""}</p><h2>${t.name_tr}<br><small>${kucuk(t) ? `<i>${t.name_la}</i>` : t.name_la}</small></h2><p>${t.short_desc}</p>` +
+      satir("Konum", yol) + satir("Eski / eş anlamlı", esAnlam[t.id]) + satir("Alt dallar", t.children.map((c) => `<button class="chip" data-git="${c.id}">${c.name_tr}</button>`).join("")) + satir("Sık yapılan yanılgı", yanilgi[t.id]) + satir("Köken", t.etymology) + satir("Ayırt edici özellikler", t.synapomorphies.join(", ")) +
+      satir("Kardeş grup", t.sister_group_hint) + satir("Ağaçta aynı daldan çıkanlar", kardes) + satir("Ekoloji ve örnekler", t.examples.join(", ")) +
+      satir("Ayrışma (tahmini)", t.divergence_mya ? `yaklaşık ${t.divergence_mya} milyon yıl önce` : "");
+    kart.innerHTML += `<h3>Kaynakta ara</h3><p><a target="_blank" rel="noopener" href="https://www.gbif.org/species/search?q=${encodeURIComponent(t.name_la)}">GBIF</a> · <a target="_blank" rel="noopener" href="https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?name=${encodeURIComponent(t.name_la)}">NCBI</a></p>`;
+    kart.hidden = false;
+    kart.querySelectorAll<HTMLElement>("[data-git]").forEach((b) => (b.onclick = () => sec(b.dataset.git!, true)));
+    $("#akarsi").onclick = () => { kiyasla(true); sec(t.id); };
+    $("#kapat").onclick = () => (kart.hidden = true);
+  }
+  function sec(id: string, aramadan = false) {
+    const t = harita.get(id)!;
+    soy(id).slice(1).forEach((i) => acik.add(i));
+    if (kiyas) {
+      secili = secili.length === 1 ? [secili[0], id] : [id];
+      vurgu = new Set(secili.flatMap(soy));
+      if (secili.length === 2) {
+        const [a, b] = secili, sb = soy(b), m = soy(a).find((i) => sb.includes(i))!;
+        const ma = harita.get(m)!;
+        vurgu = new Set([...soy(a), ...sb].filter((i) => !soy(m).includes(i)));
+        secili = [a, b, m];
+        bilgi(ma);
+        kart.insertAdjacentHTML("afterbegin", `<p><b>${harita.get(a)!.name_tr}</b> ile <b>${t.name_tr}</b> için en yakın ortak ata grubu: <b>${ad(ma)}</b>. Vurgulu dallar ayrıldıktan sonraki yollarıdır.</p>`);
+        $("#durum").textContent = "Yeni karşılaştırma için bir canlı daha seç.";
+      } else { kart.hidden = true; $("#durum").textContent = `${t.name_tr} seçildi. Şimdi ikinci canlıyı seç.`; }
+    } else {
+      history.replaceState(null, "", "?taxon=" + id);
+      if (!aramadan) acik.has(id) ? acik.delete(id) : acik.add(id);
+      secili = [id]; vurgu = new Set(soy(id)); bilgi(t);
+    }
+    ciz();
+    if (aramadan) odakla(id);
+  }
+  const secenek = (t: Takson) => `${t.name_tr} (${t.name_la})${esAnlam[t.id] ? " · eski: " + esAnlam[t.id] : ""}`;
+  $("#liste").innerHTML = taksonlar.map((t) => `<option value="${secenek(t)}">`).join("");
+  ara.onchange = () => {
+    const q = ara.value.trim().toLocaleLowerCase("tr");
+    const t = q && (taksonlar.find((x) => secenek(x) === ara.value) ?? taksonlar.find((x) => secenek(x).toLocaleLowerCase("tr").includes(q) || x.name_la.toLowerCase().includes(ara.value.toLowerCase())));
+    if (t) { sec(t.id, true); ara.value = ""; } else { $("#durum").textContent = "Eşleşen takson yok."; $("#durum").hidden = false; }
+  };
+  const sifirla = () => { acik = new Set(ilk); vurgu.clear(); secili = []; kart.hidden = true; ciz(); sigdir(); };
+  $("#sifirla").onclick = sifirla;
+  for (const [id, durum] of [["#gorunum", gorunum], ["#dil", dil]] as const) $(id).onclick = (e) => {
+    const b = (e.target as Element).closest("button");
+    if (!b) return;
+    durum.value = b.dataset.v!;
+    $(id).querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    ciz(); if (id === "#gorunum") sigdir();
+  };
+  const kiyasla = (acikMi: boolean) => { kiyas = acikMi; $("#kiyas").setAttribute("aria-pressed", String(kiyas)); secili = []; vurgu.clear(); kart.hidden = true; $("#durum").textContent = "Birinci canlıyı seç ya da ara (Esc: çık)"; $("#durum").hidden = !kiyas; ciz(); };
+  $("#kiyas").onclick = () => kiyasla(!kiyas);
+  $("#sigdir").onclick = sigdir;
+  $("#daralt").onclick = () => { acik = new Set(["luca"]); vurgu.clear(); secili = []; ciz(); sigdir(); };
+  $("#ac").onclick = () => { [...yer.keys()].forEach((i) => acik.add(i)); ciz(); sigdir(); };
+  document.querySelectorAll<HTMLElement>("[data-z]").forEach((b) => (b.onclick = () => { const r = svg.getBoundingClientRect(); yakinlastir(Number(b.dataset.z), r.left + r.width / 2, r.top + r.height / 2); }));
+  const not = (h: string) => { kart.innerHTML = `<button class="chip" id="kapat">Kapat</button>${h}`; kart.hidden = false; $("#kapat").onclick = () => (kart.hidden = true); };
+  $("#lejant").onclick = () => not(`<h2>Lejant</h2>${Object.entries({ Bakteri: "bac", Arke: "arc", "Ökaryot kökü": "euk", Bitki: "plan", Mantar: "fung", Hayvan: "holo", Amebozoa: "amoe", SAR: "sar" }).map(([a, i]) => `<p style="color:${renkler[i]}">● ${a}</p>`).join("")}<p>+sayı: kapalı alt takson. Kesikli çizgi: endosimbiyoz. Dal uzunluğu zamanı göstermez.</p>`);
+  $("#virus").onclick = () => not("<h2>Virüsler, viroidler, prionlar</h2><p>Hücresel değildirler ve ortak bir ribozomal genleri yoktur; bu yüzden LUCA ağacında tek bir dal olarak gösterilmezler.</p><p>Baltimore sistemi virüsleri genom tipine ve mRNA üretme yoluna göre yedi gruba ayırır. Viroidler çıplak RNA, prionlar hatalı katlanmış proteindir.</p>");
+  $("#endo").onclick = () => { endo = !endo; $("#endo").setAttribute("aria-pressed", String(endo)); if (endo) ["bac", "bdati", "pdati", "pseu", "alphaproteobacteria", "cyan"].slice(0, 4).forEach((i) => acik.add(i)); ciz(); sigdir(); };
+  $("#kopya").onclick = () => navigator.clipboard?.writeText(location.href).then(() => ($("#kopya").textContent = "Kopyalandı"), () => ($("#kopya").textContent = "Kopyalanamadı"));
+  $("#indir").onclick = () => {
+    const k = svg.cloneNode(true) as SVGSVGElement;
+    k.setAttribute("xmlns", "http://www.w3.org/2000/svg"); k.style.background = "#070b12";
+    k.setAttribute("width", String(svg.clientWidth)); k.setAttribute("height", String(svg.clientHeight));
+    k.insertAdjacentHTML("afterbegin", "<style>path{fill:none;stroke-width:2}text{fill:#f8fafc;font:13px sans-serif}</style>");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(k)], { type: "image/svg+xml" }));
+    a.download = "yasam-agaci.svg"; a.click(); URL.revokeObjectURL(a.href);
+  };
+  svg.addEventListener("keydown", (e) => {
+    const t = harita.get((e.target as SVGElement).dataset.id ?? "");
+    if (!t || !e.key.startsWith("Arrow")) return;
+    e.preventDefault();
+    const es = harita.get(t.parent_id)?.children ?? [t];
+    const id = e.key === "ArrowLeft" ? t.parent_id : e.key === "ArrowRight" ? (acik.has(t.id) ? t.children[0]?.id : undefined) : es[es.indexOf(t) + (e.key === "ArrowUp" ? -1 : 1)]?.id;
+    if (id) { ogeler.get(id)?.focus(); odakla(id); }
+  });
+  const yolAc = (id: string) => soy(id).slice(1).forEach((i) => acik.add(i));
+  document.querySelectorAll<HTMLElement>("[data-f]").forEach((b) => (b.onclick = () => {
+    filtre = filtre === b.dataset.f ? "" : b.dataset.f!;
+    document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b && !!filtre)));
+    acik = new Set(ilk); vurgu.clear(); secili = []; kart.hidden = true;
+    if (filtre === "vert") { yolAc("tetr"); acik.add("tetr"); }
+    if (filtre === "inv") ["anim", "bila", "prot", "deut", "ecdy", "spir"].forEach((i) => { yolAc(i); acik.add(i); });
+    if (filtre === "model" || filtre === "tuk") (filtre === "model" ? model : soyuTukenmis).forEach(yolAc);
+    $("#durum").textContent = "Omurgasızlar doğal bir grup (klad) değildir; yalnız omurgalı olmayan hayvanların ortak adıdır.";
+    $("#durum").hidden = filtre !== "inv"; ciz(); sigdir();
+  }));
+  $("#iki").onclick = () => {
+    const e = harita.get("euk")!, iki = e.parent_id === "luca";
+    const eski = harita.get(e.parent_id)!, yeni = harita.get(iki ? "asg" : "luca")!;
+    eski.children.splice(eski.children.indexOf(e), 1); yeni.children.push(e); e.parent_id = yeni.id;
+    $("#iki").setAttribute("aria-pressed", String(iki));
+    vurgu.clear(); secili = []; kart.hidden = true; yolAc("euk"); ciz(); sigdir();
+  };
+  function soru() {
+    const turler = taksonlar.filter((t) => t.rank === "species");
+    const sec3 = () => turler[Math.floor(Math.random() * turler.length)];
+    const derin = (a: string, b: string) => soy(a).filter((i) => soy(b).includes(i)).length;
+    let a = sec3(), b = sec3(), c = sec3();
+    while (new Set([a, b, c]).size < 3 || derin(a.id, b.id) === derin(a.id, c.id)) { a = sec3(); b = sec3(); c = sec3(); }
+    const dogru = derin(a.id, b.id) > derin(a.id, c.id) ? b : c;
+    not(`<h2>Akrabalık testi</h2><p><b>${a.name_tr}</b> hangisine daha yakın akraba?</p><button class="chip" data-c="${b.id}">${b.name_tr}</button><button class="chip" data-c="${c.id}">${c.name_tr}</button>`);
+    kart.querySelectorAll<HTMLElement>("[data-c]").forEach((x) => (x.onclick = () => {
+      const bildi = x.dataset.c === dogru.id;
+      kiyasla(true); sec(a.id); sec(dogru.id); sigdir();
+      kart.insertAdjacentHTML("afterbegin", `<p><b>${bildi ? "Doğru!" : "Yanlış."} ${a.name_tr}, ${dogru.name_tr} ile daha yakın.</b> <button class="chip" id="yeni">Yeni soru</button></p>`);
+      $("#yeni").onclick = () => { kiyasla(false); soru(); };
+    }));
+  }
+  $("#quiz").onclick = soru;
+  $("#harita").onclick = () => { const m = $<SVGSVGElement>("#mini"); m.style.display = m.style.display === "none" ? "" : "none"; };
+  $("#png").onclick = () => {
+    const k = svg.cloneNode(true) as SVGSVGElement;
+    k.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    k.setAttribute("width", String(svg.clientWidth)); k.setAttribute("height", String(svg.clientHeight));
+    k.insertAdjacentHTML("afterbegin", "<style>path{fill:none;stroke-width:2}text{fill:#f8fafc;font:13px sans-serif}</style>");
+    const img = new Image();
+    img.onload = () => {
+      const t = document.createElement("canvas"); t.width = svg.clientWidth * 2; t.height = svg.clientHeight * 2;
+      const c = t.getContext("2d")!; c.fillStyle = "#070b12"; c.fillRect(0, 0, t.width, t.height); c.drawImage(img, 0, 0, t.width, t.height);
+      const a = document.createElement("a"); a.href = t.toDataURL("image/png"); a.download = "yasam-agaci.png"; a.click();
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(k));
+  };
+  addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== ara) { e.preventDefault(); ara.focus(); }
+    if (e.key === "Escape") { if (kiyas) kiyasla(false); kart.hidden = true; ara.blur(); }
+  });
+
+  // Kaydırma, iki parmak ve tekerlekle yakınlaştırma
+  const parmak = new Map<number, PointerEvent>();
+  let yol = 0, hedef: string | undefined;
+  const yakinlastir = (k: number, x: number, y: number) => {
+    const r = svg.getBoundingClientRect(), yeni = Math.min(3, Math.max(0.2, olcek * k)), o = yeni / olcek;
+    gx = x - r.left - (x - r.left - gx) * o; gy = y - r.top - (y - r.top - gy) * o; olcek = yeni; tasi();
+  };
+  svg.addEventListener("pointerdown", (e) => { parmak.set(e.pointerId, e); svg.setPointerCapture(e.pointerId); if (parmak.size === 1) { yol = 0; hedef = (e.target as Element).closest<SVGGElement>("[data-id]")?.dataset.id; } else hedef = undefined; });
+  svg.addEventListener("pointermove", (e) => {
+    const onceki = parmak.get(e.pointerId);
+    if (!onceki) return;
+    const diger = [...parmak.values()].find((p) => p.pointerId !== e.pointerId);
+    const dx = e.clientX - onceki.clientX, dy = e.clientY - onceki.clientY;
+    yol += Math.abs(dx) + Math.abs(dy);
+    if (diger) yakinlastir(Math.hypot(e.clientX - diger.clientX, e.clientY - diger.clientY) / (Math.hypot(onceki.clientX - diger.clientX, onceki.clientY - diger.clientY) || 1), diger.clientX, diger.clientY);
+    else { gx += dx; gy += dy; tasi(); }
+    parmak.set(e.pointerId, e);
+  });
+  svg.addEventListener("pointerup", (e) => { parmak.delete(e.pointerId); if (hedef && yol < 8) sec(hedef); hedef = undefined; });
+  svg.addEventListener("pointercancel", (e) => parmak.delete(e.pointerId));
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); yakinlastir(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY); }, { passive: false });
+  svg.addEventListener("keydown", (e) => { const id = (e.target as SVGElement).dataset.id; if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sec(id); } });
+  sifirla();
+  const istenen = new URLSearchParams(location.search).get("taxon");
+  if (istenen && harita.has(istenen)) sec(istenen, true);
+</script>

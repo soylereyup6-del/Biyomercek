@@ -1,0 +1,56 @@
+<section id="fotosentez-deneyi" class="fd">
+  <h2>Fotosentez deneyi: C3, C4, CAM</h2>
+  <p>Işığı, CO₂’i ve suyu değiştir; üç fotosentez tipini karşılaştır. <b>Şematik modeldir, gerçek ölçüm değildir.</b></p>
+  <label>Işık: <output></output> µmol foton/m²/s<input type="range" name="isik" min="0" max="2000" step="50" value="800" /></label>
+  <label>CO₂: <output></output> ppm<input type="range" name="co2" min="0" max="1200" step="25" value="425" /></label>
+  <label>Topraktaki su: %<output></output><input type="range" name="su" min="0" max="100" step="5" value="80" /></label>
+  <div class="satir">C3 (buğday, pirinç) <meter data-tip="c3" min="0" max="110" aria-label="C3 hızı"></meter> <span></span></div>
+  <div class="satir">C4 (mısır, şeker kamışı) <meter data-tip="c4" min="0" max="110" aria-label="C4 hızı"></meter> <span></span></div>
+  <div class="satir">CAM (ananas, kaktüs) <meter data-tip="cam" min="0" max="110" aria-label="CAM hızı"></meter> <span></span></div>
+  <p class="yorum" aria-live="polite"></p>
+  <ul>
+    <li><b>C3:</b> CO₂ doğrudan Calvin döngüsüne girer. Sıcak ve kurakta fotorespirasyon kaybı artar.</li>
+    <li><b>C4:</b> CO₂ önce mezofilde tutulur, sonra demet kını hücresinde yoğunlaştırılır (alanda ayrım).</li>
+    <li><b>CAM:</b> Stomalar gece açılır, CO₂ malik asit olarak depolanır, gündüz kullanılır (zamanda ayrım).</li>
+  </ul>
+</section>
+
+<style>
+  .fd label { display: block; margin: 12px 0; }
+  .fd input { display: block; width: 100%; min-height: 32px; }
+  .satir { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) 3ch; gap: 10px; align-items: center; margin: 8px 0; }
+  meter { width: 100%; height: 20px; }
+</style>
+
+<script>
+  const kok = document.querySelector<HTMLElement>("#fotosentez-deneyi")!;
+  // en: en yüksek bağıl hız, kI/kC: yarı doyum, esik: CO₂ telafi noktası, kurak: susuzluğa duyarlılık
+  const tipler = {
+    c3: { en: 100, kI: 250, kC: 300, esik: 50, kurak: 0.9 },
+    c4: { en: 110, kI: 600, kC: 60, esik: 5, kurak: 0.7 },
+    cam: { en: 40, kI: 300, kC: 60, esik: 5, kurak: 0.3 },
+  };
+  function hesapla() {
+    const [isik, co2, su] = [...kok.querySelectorAll("input")].map((g) => {
+      g.parentElement!.querySelector("output")!.textContent = g.value;
+      return Number(g.value);
+    });
+    const kuruluk = 1 - su / 100;
+    for (const [ad, t] of Object.entries(tipler)) {
+      // Su azalınca stomalar kapanır: yapraktaki CO₂ ve genel etkinlik düşer.
+      const c = Math.max(0, co2 * (1 - t.kurak * kuruluk * 0.7) - t.esik);
+      const hiz = t.en * (isik / (isik + t.kI)) * (c / (c + t.kC)) * (1 - t.kurak * kuruluk * 0.6);
+      const m = kok.querySelector<HTMLMeterElement>(`meter[data-tip="${ad}"]`)!;
+      m.value = hiz;
+      m.nextElementSibling!.textContent = String(Math.round(hiz));
+    }
+    kok.querySelector(".yorum")!.textContent =
+      isik === 0 ? "Işık yok: ışığa bağımlı tepkimeler durur, net şeker üretimi olmaz."
+      : su < 35 ? "Su az: stomalar kapanıyor. CAM en az, C3 en çok etkilenir."
+      : co2 < 200 ? "CO₂ az: CO₂’i yoğunlaştıran C4 avantajlıdır."
+      : isik < 300 ? "Sınırlayıcı etken ışık."
+      : "Işık ya da CO₂’i artırıp eğrinin nerede doyduğunu gözle. Sayılar bağıl hızdır.";
+  }
+  kok.addEventListener("input", hesapla);
+  hesapla();
+</script>

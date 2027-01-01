@@ -53,4 +53,8 @@ import { siteAdi } from "../data/site";
     #menu-panel.acik { display: flex; }
     #menu-panel .ana-menu { flex-direction: column; align-items: flex-start; width: 100%; margin: 0; order: 0; font: 400 24px Fraunces, serif; }
   }
+  /* yapışkan cam çubuk; arka plan ::before'da, mobil menü bozulmasın */
+  .ust { position: sticky; top: 0; z-index: 30; isolation: isolate; }
+  .ust::before { content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--zemin) 82%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--cizgi); }
+  .marka { color: var(--metin); }
 </style>

@@ -1,54 +1,124 @@
 ---
-import "../styles/genel.css";
+import UstCubuk from "../components/UstCubuk.astro";
+import GunDongusu from "../components/GunDongusu.astro";
 import veri from "../data/kuslar.json";
-type Kus = { id: string; latince: string; turkce?: string; takim: string; familya: string; cins: string; gorsel?: { url: string; sayfa: string; lisans: string; sahip: string } };
-const kuslar = (veri as Kus[]).toSorted((a, b) => (a.takim + a.familya + a.latince).localeCompare(b.takim + b.familya + b.latince));
-const takimlar = [...new Set(kuslar.map((k) => k.takim))];
+const takimlar = [...new Set(veri.map((k) => k.takim))].sort();
+const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtıcılar"],["gece","Gece Kuşları"],["otucu","Ötücüler"]];
 ---
 <html lang="tr">
 <head>
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ornitoloji: Türkiye’nin kuşları | BiyoMercek</title>
-  <script is:inline>try { if (localStorage.getItem("tema") === "acik") document.documentElement.dataset.tema = "acik"; } catch {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" />
 </head>
 <body>
+<GunDongusu />
+<UstCubuk />
 <main>
-  <p><a href="/">← Ana sayfa</a></p>
-  <h1>Ornitoloji: Türkiye’nin kuşları</h1>
-  <p>Sınıflandırma: Eukarya › Animalia › Chordata › Aves › takım › familya › cins › tür.</p>
-  {kuslar.length === 0 ? <p><b>Kuş verisi henüz indirilmedi.</b> Proje klasöründe <code>node kus-indir.mjs</code> komutunu çalıştır.</p> : <>
-    <p>{kuslar.length} tür. GBIF gözlem kayıtlarından derlenmiştir; resmî Türkiye kuş listesi değildir.</p>
-    <input id="ara" type="search" placeholder="Türkçe veya Latince ad, familya ara" aria-label="Kuş ara" />
-    {takimlar.map((t) => <details>
-      <summary>{t} ({kuslar.filter((k) => k.takim === t).length})</summary>
-      <ul>{kuslar.filter((k) => k.takim === t).map((k) => <li data-ara={`${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr")}>
-        {k.gorsel && <img src={k.gorsel.url} alt={k.turkce ?? k.latince} loading="lazy" />}
-        <h3>{k.turkce ?? k.latince}</h3>
-        <p><i>{k.latince}</i><br />Takım: {k.takim}<br />Familya: {k.familya}<br />Cins: <i>{k.cins}</i></p>
-        {k.gorsel && <small>Fotoğraf: {k.gorsel.sahip}, <a href={k.gorsel.sayfa}>{k.gorsel.lisans}</a></small>}
-      </li>)}</ul>
-    </details>)}
-  </>}
-  <p><small>Kaynaklar: <a href="https://www.gbif.org">GBIF.org</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.</small></p>
+  <section class="giris">
+    <div class="metin">
+      <p class="ust-etiket">AVES · KUŞ BİLİMİ</p>
+      <h1>Ornitoloji</h1>
+      <p>Sazlıktan gece ormanına, Türkiye’de gözlenen kuşları yaşam alanlarının içinden keşfet.</p>
+      <p class="sira"><a class="d ana" href="#turler">Türleri Keşfet</a><a class="d" href="/siniflandirma">Sınıflandırmada Aves’i Gör</a></p>
+      <div class="sira haplar">{filtreler.map(([k,a]) => <button type="button" data-f={k} aria-pressed={k ? "false" : "true"}>{a}</button>)}<button type="button" disabled title="Göç verisi henüz eklenmedi">Göçmenler (veri yok)</button></div>
+    </div>
+    <a class="kaydir" href="#turler">Keşfetmek için kaydır ↓</a>
+  </section>
+  <section id="turler">
+    <h2>Türler</h2>
+    <p class="not">{veri.length} tür, GBIF gözlem kayıtlarından derlendi. Resmî Türkiye kuş listesi değildir. Arka plan görselleri temsilîdir.</p>
+    <div id="ara" class="sira">
+      <input type="search" placeholder="Türkçe ya da Latince ad, familya" aria-label="Kuş ara" />
+      <select aria-label="Takıma göre süz"><option value="">Bütün takımlar</option>{takimlar.map((t) => <option>{t}</option>)}</select>
+    </div>
+    <p id="sayi" class="not" role="status"></p>
+    <ul id="liste"></ul>
+    <button type="button" class="d" id="daha">Daha fazla göster</button>
+    <p class="not">Kaynaklar: <a href="https://www.gbif.org">GBIF.org</a>, <a href="https://www.wikidata.org">Wikidata</a>, <a href="https://commons.wikimedia.org">Wikimedia Commons</a>.</p>
+  </section>
 </main>
+<dialog id="detay" aria-labelledby="detay-ad"><button type="button" class="d kapat">Kapat</button><article></article></dialog>
 </body>
 </html>
-<style>
-  main { max-width: 1100px; margin: auto; padding: 24px; }
-  input { font: inherit; width: 100%; box-sizing: border-box; padding: 10px; }
-  summary { cursor: pointer; font-size: 1.2rem; padding: 10px 0; }
-  ul { list-style: none; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-  li { border: 1px solid currentColor; border-radius: 14px; padding: 12px; }
-  li[hidden] { display: none; }
-  img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; }
+<style is:global>
+  :root { --font-display: "Fraunces", Georgia, serif; --font-editorial: "Lora", Georgia, serif; --font-ui: "Inter", system-ui, sans-serif; color-scheme: dark; }
+  html { background: #070b12; scroll-behavior: smooth; scroll-padding-top: 84px; }
+  body { margin: 0; color: #e2dcd1; font: 16px/1.6 var(--font-ui); font-variant-numeric: tabular-nums; }
+  h1, h2, h3 { font-family: var(--font-display); font-optical-sizing: auto; color: #f1ede6; line-height: 1.15; margin: 0; }
+  a { color: var(--scene-accent); } :focus-visible { outline: 2px solid var(--scene-accent); outline-offset: 3px; }
+  .giris { position: relative; min-height: 82dvh; padding: 110px clamp(18px,6vw,90px) 190px; box-sizing: border-box; }
+  .metin { max-width: 32rem; text-shadow: 0 1px 12px rgba(0,0,0,.7); animation: yuksel .7s both; }
+  @keyframes yuksel { from { opacity: 0; transform: translateY(16px); } }
+  .ust-etiket { letter-spacing: .24em; font-size: 12px; color: var(--scene-accent); margin: 0; }
+  h1 { font-size: clamp(48px,8vw,88px); }
+  .metin > p { font: 400 18px/1.7 var(--font-editorial); } .metin > .ust-etiket { font: 600 12px var(--font-ui); }
+  .sira { display: flex; flex-wrap: wrap; gap: 10px; }
+  .d, .haplar button, input, select { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(11,17,27,.72); color: #f1ede6; font: 500 14px var(--font-ui); text-decoration: none; cursor: pointer; }
+  .d.ana { background: var(--scene-accent); color: #070b12; border-color: transparent; text-shadow: none; }
+  .haplar button { padding: 0 13px; font-size: 13px; } .haplar [aria-pressed="true"] { border-color: var(--scene-accent); box-shadow: inset 0 -2px var(--scene-accent); } .haplar :disabled { opacity: .55; cursor: default; }
+  .kaydir { position: absolute; left: 50%; bottom: 14px; translate: -50%; white-space: nowrap; font-size: 12px; color: #e2dcd1; text-decoration: none; animation: nefes 3s ease-in-out infinite; transition: visibility .3s; }
+  .kaydi .kaydir { visibility: hidden; } @keyframes nefes { 50% { opacity: .35; transform: translateY(5px); } }
+  #turler { max-width: 1140px; margin: auto; padding: 48px 18px; } h2 { font-size: 36px; }
+  .not { color: #b8b2a7; font-size: 14px; } #ara input { flex: 1; min-width: 220px; cursor: text; }
+  #liste { list-style: none; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill,minmax(250px,1fr)); }
+  #liste li { padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.09); background: rgba(11,17,27,.72); backdrop-filter: blur(12px); transition: translate .25s, box-shadow .25s; }
+  #liste li:hover { translate: 0 -4px; box-shadow: 0 0 0 1px var(--scene-accent), 0 10px 30px rgba(0,0,0,.4); }
+  img.foto { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; }
+  h3 { font-size: 21px; margin-top: 8px; } .latin { font: italic 400 16px var(--font-editorial); margin: 2px 0 10px; }
+  .rozet { font-size: 12px; color: var(--scene-accent); }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; font-size: 13px; } dt { color: #b8b2a7; } dd { margin: 0; }
+  small { display: block; margin-top: 8px; color: #b8b2a7; font-size: 11px; }
+  #detay { width: min(720px,94vw); max-height: 90dvh; box-sizing: border-box; padding: 20px; border-radius: 18px; border: 1px solid rgba(255,255,255,.12); background: #0b111b; color: inherit; } #detay::backdrop { background: rgba(3,6,12,.75); backdrop-filter: blur(6px); }
+  #detay article { max-width: 65ch; margin: auto; font: 400 17px/1.8 var(--font-editorial); } #detay h2 { font-size: 40px; margin-top: 12px; } #detay article p { margin: 0 0 1.25em; }
+  #detay h3 { border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; margin: 24px 0 8px; } #detay h3::before { content: "◆ "; font-size: 12px; color: var(--scene-accent); }
+  #detay h3 + p::first-letter { float: left; font: 600 3.2em/1 var(--font-display); padding-right: 8px; color: var(--scene-accent); }
+  blockquote { margin: 20px 0; padding-left: 16px; border-left: 2px solid var(--scene-accent); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .metin, .kaydir { animation: none; } #liste li { transition: none; } }
 </style>
 <script>
-  document.querySelector<HTMLInputElement>("#ara")?.addEventListener("input", (e) => {
-    const q = (e.target as HTMLInputElement).value.trim().toLocaleLowerCase("tr");
-    document.querySelectorAll<HTMLDetailsElement>("details").forEach((d) => {
-      let var_ = false;
-      d.querySelectorAll<HTMLElement>("li").forEach((li) => { li.hidden = !li.dataset.ara!.includes(q); var_ ||= !li.hidden; });
-      d.hidden = !var_; d.open = !!q && var_;
-    });
-  });
+  import veri from "../data/kuslar.json";
+  import bilgi from "../data/kus-bilgi.json";
+  type Kus = { id: string; latince: string; turkce?: string; takim: string; familya: string; cins: string; kayit: number; gorsel?: { url: string; sayfa: string; lisans: string; sahip: string } };
+  type Bilgi = { sahaNotu?: string; boy?: string; kanat?: string; bolumler?: Record<string, string> };
+  const kuslar = (veri as Kus[]).toSorted((a, b) => b.kayit - a.kayit);
+  const gruplar: Record<string, string[]> = {
+    su: ["Anseriformes","Charadriiformes","Pelecaniformes","Suliformes","Podicipediformes","Gaviiformes","Phoenicopteriformes","Ciconiiformes","Gruiformes"],
+    yirtici: ["Accipitriformes","Falconiformes","Strigiformes"], gece: ["Strigiformes","Caprimulgiformes"], otucu: ["Passeriformes"],
+  };
+  const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
+  const ara = $<HTMLInputElement>("#ara input"), sec = $<HTMLSelectElement>("#ara select"), liste = $("#liste"), daha = $<HTMLButtonElement>("#daha"), detay = $<HTMLDialogElement>("#detay");
+  let filtre = "", adet = 24;
+  const el = (etiket: string, metin = "", sinif = "") => { const e = document.createElement(etiket); e.textContent = metin; e.className = sinif; return e; };
+  const govde = (k: Kus, baslik: string) => {
+    const b = (bilgi as Record<string, Bilgi>)[k.latince], parca: Element[] = [];
+    if (k.gorsel) { const i = el("img", "", "foto") as HTMLImageElement; i.src = k.gorsel.url; i.alt = k.turkce ?? k.latince; i.loading = "lazy"; parca.push(i); }
+    const h = el(baslik, k.turkce ?? k.latince); if (baslik === "h2") h.id = "detay-ad";
+    const dl = el("dl");
+    for (const [ad, deger] of [["Vücut uzunluğu", b?.boy ?? "Henüz eklenmedi"], ["Kanat açıklığı", b?.kanat ?? "Henüz eklenmedi"], ["Cins", k.cins], ["GBIF kaydı", k.kayit.toLocaleString("tr")]]) { const d = el("div"); d.append(el("dt", ad), el("dd", deger)); dl.append(d); }
+    parca.push(h, el("p", k.latince, "latin"), el("span", `${k.takim} › ${k.familya}`, "rozet"), dl);
+    return { parca, b };
+  };
+  const kredi = (k: Kus) => { const s = el("small"); if (k.gorsel) { const a = el("a", k.gorsel.lisans) as HTMLAnchorElement; a.href = k.gorsel.sayfa; s.append(`Fotoğraf: ${k.gorsel.sahip}, `, a); } return s; };
+  const ac = (k: Kus) => {
+    const { parca, b } = govde(k, "h2");
+    if (b?.sahaNotu) { const q = el("blockquote"); q.append(el("b", "Saha Notu"), el("p", b.sahaNotu)); parca.push(q); }
+    for (const [ad, m] of Object.entries(b?.bolumler ?? {})) parca.push(el("h3", ad), el("p", m));
+    if (!b) parca.push(el("p", "Bu türün ayrıntılı metni henüz eklenmedi."));
+    $("#detay article").replaceChildren(...parca, kredi(k)); detay.showModal();
+  };
+  const ciz = () => {
+    const q = ara.value.trim().toLocaleLowerCase("tr");
+    const s = kuslar.filter((k) => (!filtre || gruplar[filtre].includes(k.takim)) && (!sec.value || k.takim === sec.value) && `${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr").includes(q));
+    liste.replaceChildren(...s.slice(0, adet).map((k) => { const li = el("li"), d = el("button", "Ayrıntıları aç", "d") as HTMLButtonElement; d.type = "button"; d.onclick = () => ac(k); li.append(...govde(k, "h3").parca, el("br"), d, kredi(k)); return li; }));
+    $("#sayi").textContent = s.length ? `${s.length} tür` : "Eşleşen tür yok. Aramayı ya da filtreyi değiştir."; daha.hidden = s.length <= adet;
+  };
+  const yeni = () => { adet = 24; ciz(); };
+  ara.oninput = yeni; sec.onchange = yeni; daha.onclick = () => { adet += 24; ciz(); };
+  document.querySelectorAll<HTMLButtonElement>("[data-f]").forEach((d) => (d.onclick = () => {
+    filtre = d.dataset.f!; document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === d))); yeni(); $("#turler").scrollIntoView();
+  }));
+  $<HTMLButtonElement>("#detay .kapat").onclick = () => detay.close();
+  ciz();
 </script>

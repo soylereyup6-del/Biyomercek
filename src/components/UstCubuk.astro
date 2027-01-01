@@ -1,0 +1,37 @@
+---
+const yol = Astro.url.pathname.replace(/\/$/, "") || "/";
+const linkler = [["/","Ana Sayfa"],["/siniflandirma","Sınıflandırma"],["/kuslar","Ornitoloji"],["/atlas","Atlas"],["/evrim","Evrim"],["/katalog","Katalog"]];
+---
+<header class="uc">
+  <a class="marka" href="/"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M7 18q5-7 9 0 4-7 9 0"/></svg>BiyoMercek</a>
+  <nav id="uc-menu" aria-label="Site">{linkler.map(([h,a]) => <a href={h} aria-current={yol === h ? "page" : undefined}>{a}</a>)}</nav>
+  <a class="btn" href="/kuslar#ara">Kuş ara</a>
+  <button class="btn ac" type="button" aria-expanded="false" aria-controls="uc-menu">Menü</button>
+</header>
+<style>
+  .uc { position: fixed; inset: 0 0 auto; z-index: 20; height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 clamp(14px,4vw,40px); font: 500 14px var(--font-ui, system-ui); }
+  .uc::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(2,6,23,.2); backdrop-filter: blur(4px); border-bottom: 1px solid rgba(255,255,255,.05); transition: .35s; }
+  .uc.koyu::before { background: rgba(2,6,23,.82); backdrop-filter: blur(12px); border-color: rgba(255,255,255,.1); }
+  a { color: #e2dcd1; text-decoration: none; }
+  .marka { display: flex; align-items: center; gap: 9px; color: #f1ede6; font: 600 21px var(--font-display, serif); }
+  nav { margin: 0 auto; display: flex; gap: 4px; }
+  nav a { padding: 9px 13px; border-radius: 99px; }
+  nav a:hover, nav a[aria-current] { background: rgba(255,255,255,.08); }
+  nav a[aria-current] { box-shadow: inset 0 -2px var(--scene-accent, #9bb8f0); }
+  .btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 99px; border: 1px solid rgba(255,255,255,.16); background: transparent; color: #f1ede6; font: inherit; cursor: pointer; }
+  .ac { display: none; }
+  @media (max-width: 900px) {
+    .marka { margin-right: auto; }
+    .ac { display: inline-flex; }
+    nav { position: fixed; top: 68px; right: 0; width: min(300px,84vw); height: calc(100dvh - 68px); flex-direction: column; padding: 18px; background: rgba(7,11,18,.96); transform: translateX(100%); visibility: hidden; transition: .3s; }
+    nav.acik { transform: none; visibility: visible; }
+  }
+</style>
+<script>
+  const uc = document.querySelector(".uc")!, ac = uc.querySelector<HTMLButtonElement>(".ac")!, menu = document.getElementById("uc-menu")!;
+  const kay = () => uc.classList.toggle("koyu", scrollY > 40);
+  addEventListener("scroll", kay, { passive: true }); kay();
+  const ayarla = (a: boolean) => { menu.classList.toggle("acik", a); ac.setAttribute("aria-expanded", String(a)); ac.textContent = a ? "Kapat" : "Menü"; };
+  ac.onclick = () => ayarla(!menu.classList.contains("acik"));
+  addEventListener("keydown", (e) => e.key === "Escape" && ayarla(false));
+</script>

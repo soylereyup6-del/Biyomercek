@@ -1,0 +1,74 @@
+---
+const s = [
+  ["sulak-alan","Sulak Alan Şafağı","Sazlık & Göç Koridoru","#f5b873","right 45%","76% center","◒","Gün doğumunda sazlık, balıkçıl ve kuş sürüsü"],
+  ["orman-dere","Orman İçi Dere","Erithacus rubecula · Vadi Ekosistemi","#9dc08b","center 58%","28% 58%","☀","Yosunlu dalda kızılgerdan ve orman deresi"],
+  ["gol-martilar","Göl Kıyısı Gün Batımı","Laridae · Açık Su Ekosistemi","#82b9ec","center 56%","42% 56%","◓","Gün batımında gölde yüzen martılar"],
+  ["gece-baykus","Dolunayda Gece Ormanı","Tyto alba & Strigiformes · Nokturnal Yaşam","#9bb8f0","center 44%","26% 42%","☾","Dolunayda peçeli baykuş, ağaçkakan ve dere"],
+  ["kus-cesitliligi","Kuş Çeşitliliği","Temsilî kompozisyon · farklı bölgelerin türleri","#f2a7a0","center 50%","12% 50%","✦","Ağaçta, gökyüzünde ve göl kıyısında farklı kuş türleri"],
+];
+---
+<div id="arka" aria-hidden="true">
+  {s.map((x,i) => <img class={i ? "" : "aktif"} src={i ? undefined : `/images/ornitoloji-${x[0]}.jpg`} data-src={`/images/ornitoloji-${x[0]}.jpg`} alt="" loading={i ? undefined : "eager"} fetchpriority={i ? undefined : "high"} style={`--p:${x[4]};--m:${x[5]}`} />)}
+  <div class="ortu gunduz"></div><div class="ortu gece"></div><div class="ortu ortak"></div><div class="ortu perde"></div>
+</div>
+<div class="cubuk" role="group" aria-label="Günün saatine göre yaşam alanı">
+  <p aria-live="off"><b>01 · {s[0][1]}</b><span>{s[0][2]}</span></p>
+  <div>
+    {s.map((x,i) => <button type="button" class="s" aria-pressed={i === 0 ? "true" : "false"} aria-label={`${x[1]}: ${x[7]}`} data-ad={x[1]} data-not={x[2]} data-renk={x[3]}>{x[6]} 0{i+1}<em>{x[1]}</em><i></i></button>)}
+    <button type="button" id="dur" aria-label="Döngüyü duraklat">❚❚</button>
+  </div>
+</div>
+<style is:global>
+  @property --scene-accent { syntax: "<color>"; inherits: true; initial-value: #f5b873; }
+  :root { transition: --scene-accent 1.8s; }
+  #arka { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  #arka img, #arka .ortu { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #arka img { object-fit: cover; object-position: var(--p); opacity: 0; transform: scale(1); transition: opacity 2s, transform 0s 2s; }
+  #arka img.aktif { opacity: 1; transform: scale(1.055); transition: opacity 2s, transform 10s ease-out; }
+  .ortu { transition: opacity 2s; }
+  .gunduz { background: linear-gradient(95deg, rgba(7,11,18,.8), rgba(7,11,18,.46) 44%, rgba(7,11,18,.14)); }
+  .gece { opacity: 0; background: radial-gradient(ellipse 38% 34% at 22% 38%, rgba(5,9,18,.28), transparent), linear-gradient(95deg, rgba(5,9,18,.46), rgba(5,9,18,.22) 48%, rgba(5,9,18,.08)); }
+  .gece-aktif .gece { opacity: 1; } .gece-aktif .gunduz { opacity: 0; }
+  .ortak { background: linear-gradient(to bottom, rgba(7,11,18,.55), transparent 130px), linear-gradient(to top, rgba(7,11,18,.94), rgba(7,11,18,.38) 30%, transparent 68%); }
+  #arka .perde { background: #070b12; opacity: var(--po, 0); backdrop-filter: blur(var(--bl, 0px)); transition: none; }
+  .cubuk { position: absolute; z-index: 5; right: clamp(12px,3vw,36px); bottom: 64px; max-width: calc(100% - 24px); font: 500 12px var(--font-ui); color: #f1ede6; }
+  .cubuk p { margin: 0 0 8px; text-align: right; text-shadow: 0 1px 8px #000; } .cubuk p span { display: block; color: #e2dcd1; }
+  .cubuk > div { display: flex; gap: 2px; padding: 5px; border-radius: 16px; background: rgba(11,17,27,.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); }
+  .cubuk button { position: relative; min-width: 44px; min-height: 44px; padding: 0 9px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
+  .cubuk em { display: none; font-style: normal; margin-left: 6px; }
+  .cubuk [aria-pressed="true"] { background: rgba(255,255,255,.1); } .cubuk [aria-pressed="true"] em { display: inline; }
+  .cubuk i { position: absolute; left: 8px; right: 8px; bottom: 4px; height: 2px; background: var(--scene-accent); transform: scaleX(0); transform-origin: left; }
+  .cubuk [aria-pressed="true"] i { animation: dol 8.5s linear forwards; }
+  .cubuk.durdu i { animation-play-state: paused; }
+  @keyframes dol { to { transform: scaleX(1); } }
+  @media (max-width: 700px) { #arka img { object-position: var(--m); } .cubuk { left: 12px; right: auto; } .cubuk p { text-align: left; } .cubuk em { display: none !important; } }
+  @media (prefers-reduced-motion: reduce) { #arka img { transform: none !important; } :root { transition: none; } .cubuk i { animation: none !important; transform: none; } .cubuk button:not([aria-pressed="true"]) i { display: none; } }
+</style>
+<script>
+  const arka = document.getElementById("arka")!, imgs = [...arka.querySelectorAll("img")];
+  const cubuk = document.querySelector<HTMLElement>(".cubuk")!, dugmeler = [...cubuk.querySelectorAll<HTMLButtonElement>(".s")], dur = document.getElementById("dur") as HTMLButtonElement;
+  const az = matchMedia("(prefers-reduced-motion: reduce)");
+  let n = 0, elle = false;
+  const durum = () => {
+    cubuk.classList.toggle("durdu", elle || document.hidden);
+    dur.disabled = az.matches; dur.textContent = elle || az.matches ? "▶" : "❚❚";
+    dur.setAttribute("aria-label", az.matches ? "Hareket azaltıldığı için döngü kapalı" : elle ? "Döngüyü oynat" : "Döngüyü duraklat");
+  };
+  const goster = (i: number) => {
+    n = i; const d = dugmeler[i];
+    imgs[i].src ||= imgs[i].dataset.src!;
+    imgs.forEach((g, j) => g.classList.toggle("aktif", j === i));
+    dugmeler.forEach((b) => b.setAttribute("aria-pressed", "false")); void d.offsetWidth; d.setAttribute("aria-pressed", "true");
+    arka.classList.toggle("gece-aktif", i === 3);
+    document.documentElement.style.setProperty("--scene-accent", d.dataset.renk!);
+    cubuk.querySelector("b")!.textContent = `0${i + 1} · ${d.dataset.ad}`;
+    cubuk.querySelector("p span")!.textContent = d.dataset.not!;
+  };
+  dugmeler.forEach((b, i) => (b.onclick = () => goster(i)));
+  cubuk.addEventListener("animationend", () => goster((n + 1) % dugmeler.length));
+  dur.onclick = () => { elle = !elle; durum(); };
+  document.addEventListener("visibilitychange", durum); az.addEventListener("change", durum);
+  imgs.slice(1).forEach((g) => { const y = new Image(); y.src = g.dataset.src!; y.onload = () => (g.src = y.src); });
+  const kay = () => { const p = Math.min(scrollY / (innerHeight * 0.8), 1); arka.style.setProperty("--po", String(p ? 0.22 + 0.64 * p : 0)); arka.style.setProperty("--bl", `${10 * p}px`); document.body.classList.toggle("kaydi", scrollY > 40); };
+  addEventListener("scroll", kay, { passive: true }); kay(); durum();
+</script>

@@ -1,0 +1,51 @@
+// id, ad, bilimsel ad, kategori, temel bilgi, ileri bilgi
+export const modeller = `balik|Balık anatomisi|Pisces|Hayvan|Solungaçla solunum yapar.|Kalbi iki odacıklıdır; tek dolaşım görülür. Yüzme kesesi her balıkta yoktur.
+kurbaga|Kurbağa anatomisi|Anura|Hayvan|Suda ve karada yaşayan omurgalı.|Üç odacıklı kalp; deri solunumu da yapar.
+surungen|Sürüngen anatomisi|Reptilia (geleneksel grup)|Hayvan|Pullu derili omurgalı.|Çoğunda kalp üç odacıklıdır; timsahlarda dört.
+kus|Kuş anatomisi|Aves|Hayvan|Tüylü, sıcakkanlı omurgalı.|Hava keseleri akciğerde tek yönlü hava akışını sağlar.
+memeli|Memeli anatomisi|Mammalia|Hayvan|Süt bezleri ve kıl taşır.|Diyafram solunumda görevlidir.
+bocek|Böcek anatomisi|Insecta|Hayvan|Üç vücut bölümü ve altı bacağı vardır.|Açık dolaşım; gazlar trakelerle taşınır.
+epitel|Epitel doku|Textus epithelialis|Doku|Yüzeyleri örter.|Bazal lamina üzerinde sıkı dizilmiş hücreler; bu örnek tek katlı prizmatiktir.
+bagdoku|Bağ doku|Textus connectivus|Doku|Destekler ve bağlar.|Hücreler, lifler ve ara maddeden oluşur.
+kasdoku|Kas doku (iskelet)|Textus muscularis|Doku|Kasılır.|İskelet kası lifleri çok çekirdeklidir; çekirdekler kenardadır.
+bitkidoku|Bitki dokuları|Textus plantarum|Doku|Meristem ve temel dokular.|Ksilem ve floem kök ve gövde modellerindedir.
+maya|Maya|Saccharomyces cerevisiae|Mikroorganizma|Tek hücreli mantar.|Tomurcuklanarak çoğalır.
+paramesyum|Paramesyum|Paramecium|Mikroorganizma|Silli tek hücreli.|Makro ve mikronükleus taşır.
+amip|Amip|Amoeba|Mikroorganizma|Yalancı ayaklarla hareket eder.|Fagositozla beslenir.
+oglena|Öglena|Euglena|Mikroorganizma|Kamçılı tek hücreli.|Işıkta fotosentez yapar, karanlıkta dışarıdan beslenebilir.
+virus|Virüs (T4 tipi faj)|Tequatrovirus|Mikroorganizma|Hücresel olmayan yapıdır.|Yalnızca konak hücrede çoğalır.
+rna|Taşıyıcı RNA (tRNA)|RNA transferens|Molekül|Amino asidi ribozoma taşır.|Yonca yaprağı ikincil yapısı üçüncül yapıda L biçimine katlanır.
+kromozom|Kromozom|Chromosoma|Molekül|Sıkı paketlenmiş DNA ve proteinlerdir.|DNA histonlara sarılarak nükleozom, ardından kromatin ve kromozom oluşturur.
+atp|ATP|Adenosinum triphosphas|Molekül|Hücrenin enerji aktarım molekülüdür.|Hidrolizle ADP ve inorganik fosfat oluşur.
+protein|Protein yapı düzeyleri|Proteinum|Molekül|Amino asit zinciri katlanarak işlev kazanır.|Dördüncül yapı birden çok polipeptit içerir; bu modelde gösterilmemiştir.
+bitki|Bitkinin genel yapısı|Plantae|Bitki|Kök, gövde, yaprak, çiçek, meyve ve tohum.|Kök su alır; yaprak fotosentez yapar.
+kok|Kök enine kesiti|Radix|Bitki|Su ve mineral alan organdır.|Çift çenekli kök örneği: merkezde yıldız biçimli ksilem, kolları arasında floem.
+govde|Gövde enine kesiti|Caulis|Bitki|Yaprakları taşır ve maddeleri iletir.|Çift çenekli gövdede demetler halka dizilir; tek çeneklide dağınıktır (gösterilmedi).
+yaprak|Yaprak enine kesiti|Folium|Bitki|Fotosentezin ana organıdır.|Palizat parankiması kloroplastça zengindir; gaz alışverişi stomalardan olur.
+cicek|Çiçek|Flos|Bitki|Üreme organıdır.|Polen tepeciğe ulaşır; tohum taslağı tohuma, yumurtalık meyveye dönüşür.
+iskelet|İskelet sistemi|Systema skeletale|İnsan|Destek ve koruma sağlar.|Yetişkinde yaklaşık 206 kemik vardır; burada ana gruplar gösterilir.
+kas|Kas sistemi|Systema musculare|İnsan|Hareketi sağlar.|İskelet kasları tendonlarla kemiğe bağlanır.
+kalp|Kalp|Cor|İnsan|Kanı pompalar.|Sağ taraf akciğerlere, sol taraf vücuda kan gönderir. Kişinin sağı ekranda soldadır.
+solunum|Solunum sistemi|Systema respiratorium|İnsan|Gaz alışverişi yapar.|Diyafram kasılınca göğüs hacmi artar ve hava içeri girer.
+sindirim|Sindirim sistemi|Systema digestorium|İnsan|Besinleri parçalar ve emer.|Emilimin çoğu ince bağırsakta olur.
+beyin|Sinir sistemi|Systema nervosum|İnsan|Bilgiyi işler ve yanıtları yönetir.|Beyin ve omurilik merkezi sinir sistemini oluşturur.
+bosaltim|Boşaltım sistemi|Systema urinarium|İnsan|İdrar üretir ve atar.|Böbrek su ve iyon dengesini düzenler.
+nefron|Nefron|Nephronum|İnsan|Böbreğin işlevsel birimidir.|Glomerulusta süzülme, tübüllerde geri emilim ve salgılama olur.
+bitki-hucresi|Bitki hücresi|Cellula plantae|Hücre|Duvar, kloroplast ve büyük koful taşıyan ökaryot hücre.|Plazmodezmalar komşu hücrelerin sitoplazmalarını bağlar.
+hayvan-hucresi|Hayvan hücresi|Cellula animalis|Hücre|Hücre duvarı olmayan ökaryot hücre.|Sentrozom mikrotübülleri düzenler; lizozomlar sindirim yapar.
+bakteri-hucresi|Bakteri hücresi (prokaryot)|Bacteria|Hücre|Zarla çevrili çekirdeği yoktur.|Ökaryottan farkı: nükleoid, 70S ribozom ve zarlı organellerin bulunmaması. Kapsül, kamçı ve pilus her bakteride bulunmaz.
+cekirdek|Çekirdek|Nucleus|Organel|Kalıtsal bilginin çoğunu saklar ve hücre etkinliklerini yönetir.|Çift zarlıdır; porlardan RNA ve proteinlerin geçişi denetlenir. Çekirdekçikte rRNA üretilir.
+mitokondri|Mitokondri|Mitochondrion|Organel|Besinlerdeki enerjiden ATP üretir.|Kristalar iç zarın yüzeyini artırır; elektron taşıma zinciri ve ATP sentaz burada bulunur.
+kloroplast|Kloroplast|Chloroplastus|Organel|Fotosentez yapar.|Işığa bağlı tepkimeler tilakoit zarında, Calvin döngüsü stromada gerçekleşir.
+golgi|Golgi aygıtı|Apparatus Golgiensis|Organel|Molekülleri düzenler, paketler ve gönderir.|Yük cis yüzden girer, trans yüzden keseciklerle ayrılır.
+ribozom|Ribozom|Ribosoma|Molekül|Protein üretir.|rRNA ve proteinden oluşur; peptit bağını rRNA katalizler.
+koful|Merkezi koful|Vacuola|Organel|Su ve çözünmüş madde depolar.|Tonoplast ile çevrilidir; turgor basıncına katkı sağlar.
+zar|Hücre zarı|Membrana plasmatica|Organel|Madde giriş çıkışını denetler.|Akıcı mozaik modeli: fosfolipit çift tabakası içinde proteinler.
+duvar|Hücre duvarı|Paries cellularis|Organel|Bitki hücresine destek ve şekil verir.|Selüloz mikrofibrilleri, hemiselüloz ve pektinden oluşan bir matriks içindedir.
+peroksizom|Peroksizom|Peroxisoma|Organel|Bazı zararlı maddeleri parçalar.|Oksidazlar H₂O₂ üretir, katalaz bunu parçalar; yağ asidi oksidasyonu da yapılır.
+lizozom|Lizozom|Lysosoma|Organel|Hücre içi sindirim yapar.|Asit hidrolazlar yaklaşık pH 5’te çalışır; hayvan hücrelerinde tipiktir.
+duzer|Düz ER|Reticulum endoplasmicum non granulosum|Organel|Lipit üretir.|Ribozom taşımaz; kas hücresinde Ca²⁺ depolar.
+granuluer|Granüllü ER|Reticulum endoplasmicum granulosum|Organel|Proteinlerin işlendiği zar ağıdır.|Sitozol yüzündeki ribozomlar salgı ve zar proteinlerini sentezler.
+dna|DNA çift sarmalı|Acidum deoxyribonucleicum|Molekül|Kalıtsal bilgiyi taşır.|Antiparalel iki zincir; A–T iki, G–C üç hidrojen bağı kurar. B-DNA’da tur başına yaklaşık 10,5 baz çifti bulunur.
+noron|Nöron|Neuron|Doku|Sinir iletisini taşır.|Miyelinli aksonda aksiyon potansiyeli Ranvier boğumları arasında sıçrayarak ilerler.`
+  .split("\n").map((s) => { const [id, ad, latince, kategori, temel, ileri] = s.split("|"); return { id, ad, latince, kategori, temel, ileri }; });

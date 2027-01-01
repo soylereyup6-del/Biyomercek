@@ -85,7 +85,9 @@ export function kur(kutu: HTMLElement) {
     boru("pilus", [V(x, ust * y, -.2), V(x - .08, ust * (y + .45), -.25), V(x - .2, ust * (y + .75), -.2)], .025, mal(0xcfd8dc));
   }
 
-  const yerler: Record<string, THREE.Vector3> = { kapsul: V(-2.6, 1.85), duvar: V(.2, 1.6), zar: V(1.9, -1.42), nukleoid: V(-.3, .5, .4), plazmit: V(1.7, -.6, .3), ribozom: V(2.6, .5, .3), kamci: V(5.3, .6), pilus: V(-2, -2.3) };
+  for (let i = 0; i < 70; i++) { const a = i * 2.4, x = -2.6 + (i % 24) * .23; boru("fimbria", [V(x, Math.sin(a) * 1.55, Math.cos(a) * -1.5), V(x + .05, Math.sin(a) * 1.9, Math.cos(a) * -1.85)], .012, mal(0xb0bec5)); }
+  if ((kutu as any).al) { cizer.forceContextLoss(); return (kutu as any).al(model, parcalar); }
+  const yerler: Record<string, THREE.Vector3> = { fimbria: V(1.2, -1.95), kapsul: V(-2.6, 1.85), duvar: V(.2, 1.6), zar: V(1.9, -1.42), nukleoid: V(-.3, .5, .4), plazmit: V(1.7, -.6, .3), ribozom: V(2.6, .5, .3), kamci: V(5.3, .6), pilus: V(-2, -2.3) };
   const dugmeler = [...bolum.querySelectorAll<HTMLButtonElement>("[data-parca]")];
   const adlar = dugmeler.map((b) => { const e = document.createElement("span"); e.textContent = b.textContent; kutu.append(e); return { e, id: b.dataset.parca! }; });
   // seçilen yapıya kamerayla yaklaş, sonra aynı kutuda moleküler animasyonu aç

@@ -209,3 +209,8 @@ Son güncelleme: 24 Aralık 2026
 | B14 | Ana sayfanın yeni tasarımı | P1 | ⬜ | B15 | çalışır, telefonda denendi, onaylandı |
 | B15 | Modül dosyalarına bölme | P0 | 🟡 | yok | çalışır, telefonda denendi, onaylandı |
 | B16 | Madde taşınımı, endositoz, ekzositoz | P1 | ⬜ | B15 | çalışır, telefonda denendi, onaylandı |
+
+## Biyolojik Atlas (1 Ocak 2027)
+- 🟡 Bölüm 1-5: modeller ve görüntüleyici; telefon testi yok
+- 🟡 Bölüm 6-12: şematik taslaklar; gerçekçi GLB modeller ve bilimsel kontrol bekliyor
+- ⬜ Karşılaştırma modu, performans ve yayın testleri (bölüm 15, 20)

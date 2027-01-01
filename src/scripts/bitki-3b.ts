@@ -44,16 +44,21 @@ export function kur(kutu: HTMLElement) {
   const serp = (g: THREE.Object3D, k: number, m: THREE.Material, n: number, yer: () => THREE.Vector3) => { const o = new THREE.InstancedMesh(new THREE.SphereGeometry(k, 8, 6), m, n), d = new THREE.Object3D(); for (let i = 0; i < n; i++) { d.position.copy(yer()); d.updateMatrix(); o.setMatrixAt(i, d.matrix); } g.add(o); };
 
   // --- duvar, orta lamel, zar, sitoplazma
+  const adla = (n: string) => hucre.children.forEach((o) => { o.name ||= n; });
   const cerceve = (w: number, h: number, k: number, yol: THREE.Path = new THREE.Shape()) => { const x = w / 2, y = h / 2; yol.moveTo(-x + k, -y); yol.lineTo(x - k, -y); yol.quadraticCurveTo(x, -y, x, -y + k); yol.lineTo(x, y - k); yol.quadraticCurveTo(x, y, x - k, y); yol.lineTo(-x + k, y); yol.quadraticCurveTo(-x, y, -x, y - k); yol.lineTo(-x, -y + k); yol.quadraticCurveTo(-x, -y, -x + k, -y); return yol; };
   const halka = (w: number, h: number, kal: number, derin: number, m: THREE.Material, z: number) => { const s = cerceve(w, h, .55) as THREE.Shape; s.holes.push(cerceve(w - 2 * kal, h - 2 * kal, .55 - kal / 2, new THREE.Path()) as THREE.Path);
     return ekle(hucre, new THREE.ExtrudeGeometry(s, { depth: derin, bevelEnabled: true, bevelSize: .025, bevelThickness: .04, bevelSegments: 3, curveSegments: 24 }), m, [0, 0, z]); };
-  halka(7, 5, .04, 2.2, mat(0xd9e8a8), -1.1); const duvarMat = mat(0x7f9f45, 1, 5); duvarMat.bumpMap = lifli; halka(6.92, 4.92, .24, 2.2, duvarMat, -1.1); halka(6.44, 4.44, .06, 2.24, mat(0xf0c46a), -1.12);
+  halka(7, 5, .04, 2.2, mat(0xd9e8a8), -1.1); const duvarMat = mat(0x7f9f45, 1, 5); duvarMat.bumpMap = lifli; halka(6.92, 4.92, .24, 2.2, duvarMat, -1.1); adla("Hücre duvarı"); halka(6.44, 4.44, .06, 2.24, mat(0xf0c46a), -1.12);
+  adla("Hücre zarı");
   ekle(hucre, new THREE.ExtrudeGeometry(cerceve(6.92, 4.92, .55) as THREE.Shape, { depth: .12, bevelEnabled: false }), mat(0x5f7f35, 1, 4), [0, 0, -1.22]);
+  adla("Hücre duvarı");
   ekle(hucre, new THREE.ShapeGeometry(cerceve(6.34, 4.34, .5) as THREE.Shape), mat(0x3f6b52, 1, 2), [0, 0, -1.08]);
+  adla("Sitoplazma");
   const lif = mat(0xb8d478);
   for (let i = 0; i < 70; i++) { const ust = i % 2, yan = i < 44; const x = yan ? r(-3, 3) : (ust ? 3.34 : -3.34), y = yan ? (ust ? 2.34 : -2.34) : r(-2, 2); boru(hucre, [V(x - (yan ? .3 : .06), y - (yan ? .06 : .3), 1.14), V(x, y, 1.16), V(x + (yan ? .3 : .06), y + (yan ? .06 : .3), 1.14)], .012, lif); }
   for (const [x, y, d] of [[-1.6, 2.33, 0], [-1.4, 2.33, 0], [1.9, -2.33, 0], [2.1, -2.33, 0], [3.33, .5, 1], [3.33, .7, 1]]) ekle(hucre, new THREE.CylinderGeometry(.045, .045, .34, 12), mat(0x2f6f7a), [x, y, .2]).rotation.z = d ? 1.571 : 0; // plazmodezm
 
+  adla("Plazmodezma");
   // --- büyük merkezi koful (tonoplast)
   const kofulGeo = new THREE.SphereGeometry(1, 96, 64), kp = kofulGeo.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < kp.count; i++) { v.fromBufferAttribute(kp, i); v.multiplyScalar(1 + .07 * Math.sin(v.x * 4 + v.y * 2) * Math.cos(v.y * 3.5) + .04 * Math.sin(v.z * 6 + v.x * 3)); kp.setXYZ(i, v.x, v.y, v.z); } kofulGeo.computeVertexNormals();
@@ -61,6 +66,7 @@ export function kur(kutu: HTMLElement) {
   ekle(koful, kofulGeo, new THREE.MeshPhysicalMaterial({ color: 0x8fd0ee, roughness: .08, clearcoat: 1, transparent: true, opacity: .34, depthWrite: false }), [0, 0, 0], [2.1, 1.48, .9]);
   ekle(koful, kofulGeo, mat(0x6fb4dc, .12, 0), [0, 0, 0], [2.02, 1.4, .85]);
 
+  adla("Merkezi koful (tonoplast)");
   // --- çekirdek: çift zar, porlar, kromatin, çekirdekçik
   const cek = grup(-2.02, .8, .05);
   ekle(cek, yarim, mat(0x8660c8, 1, 3), [0, 0, 0], .9); ekle(cek, yarim, mat(0xb79be8), [0, 0, .01], .82);
@@ -72,21 +78,25 @@ export function kur(kutu: HTMLElement) {
   for (let i = 0; i < 16; i++) { let p = V(r(-.45, .45), r(-.45, .45), r(-.4, -.05)); const n = [p]; for (let j = 0; j < 5; j++) { p = p.clone().add(V(r(-.18, .18), r(-.18, .18), r(-.08, .08))).clampLength(0, .66); p.z = Math.min(p.z, .02); n.push(p); } boru(cek, n, .022, krom); }
   ekle(cek, kure, mat(0x35206a, 1, 4), [.2, .15, -.12], .24);
 
+  adla("Çekirdek");
   // --- granüllü ER (çekirdek zarıyla bağlantılı) ve ribozomlar
   const er = mat(0x4f8fd0, 1, 2), ribo = mat(0xf4ecc8, 1, 0);
   [1.04, 1.2, 1.36].forEach((R, i) => { const bas = 3.5 + i * .15, boy = 2.5 - i * .25, nok = Array.from({ length: 14 }, (_, j) => { const a = bas + (j / 13) * boy, k = R + Math.sin(j * 1.9 + i) * .045; return V(cek.position.x + Math.cos(a) * k, cek.position.y + Math.sin(a) * k, -.12); });
     const serit = boru(hucre, nok, .05, er); serit.scale.z = 4; serit.position.z = .36;
     serp(hucre, .022, ribo, 60, () => { const q = nok[Math.floor(r(0, 13))].clone().lerp(nok[Math.floor(r(0, 13)) + 1] || nok[13], 0); const u = q.clone().sub(cek.position).setZ(0).normalize(); return q.addScaledVector(u, Math.random() < .5 ? .065 : -.065).setZ(r(-.2, .15)); }); });
   boru(hucre, [V(-2.9, .55, 0), V(-3.02, .2, 0), V(-2.8, -.15, 0)], .05, er);
+  adla("Granüllü ER");
   // --- granülsüz ER: dallanan boru ağı
   const aer = mat(0x46b89a, 1, 1);
   for (let i = 0; i < 6; i++) { const y = -.55 - i * .09; boru(hucre, [V(-2.95, y - r(0, .5), r(-.3, .2)), V(-2.5, y + r(-.2, .2), r(-.3, .2)), V(-2.1, y - r(0, .4), r(-.3, .2)), V(-1.7, y + r(-.25, .15), r(-.3, .2))], .045, aer); }
 
+  adla("Düz ER");
   // --- Golgi: kıvrık sarnıçlar ve kesecikler
   for (const [x, y, don, b] of [[-2.35, -1.55, .25, 1], [2.55, 1.6, 3.5, .75]]) { const g = grup(x, y, .15, don); g.scale.setScalar(b);
     for (let i = 0; i < 6; i++) { const w = .62 - Math.abs(i - 2) * .06, n = Array.from({ length: 9 }, (_, j) => { const t = (j / 8 - .5) * 2; return V(t * w, i * .115 - t * t * .22, 0); }); const s = boru(g, n, .038, mat(i < 2 ? 0xd8a53a : i < 4 ? 0xecc257 : 0xf6da8a)); s.scale.z = 5; for (const t of [n[0], n[8]]) ekle(g, kure, mat(0xecc257), t.toArray(), .06); }
     for (let i = 0; i < 9; i++) ekle(g, kure, mat(0xf3d67e), [r(-.85, .85), r(-.2, .85), r(-.1, .3)], r(.04, .085)); }
 
+  adla("Golgi aygıtı");
   // --- kloroplastlar: çift zar, granum yığınları, stroma lamelleri
   const kl = [mat(0x2f7d32, 1, 2), mat(0x9ed06a), mat(0x1f6b2c, 1, 1), mat(0x66ad4a)], disk = new THREE.CylinderGeometry(.075, .075, .026, 18);
   for (const [x, y, don, b] of [[-.95, 1.72, .05, 1], [.45, 1.78, -.08, 1.08], [1.75, 1.62, -.25, .9], [2.72, .55, 1.45, 1], [2.72, -.75, 1.75, .95], [1.55, -1.75, .2, 1.05], [.1, -1.82, -.05, 1], [-1.15, -1.72, -.3, .9]]) {
@@ -95,6 +105,7 @@ export function kur(kutu: HTMLElement) {
     for (const [k, m] of [[1, kl[0]], [.9, kl[3]]] as const) { const t = ekle(g, new THREE.TorusGeometry(1, .032, 8, 64), m); t.scale.set(.57 * k, .3 * k, .6); }
     [[-.33, 0], [-.14, .07], [.06, -.06], [.24, .05], [.39, -.03]].forEach(([gx, gy], i, l) => { for (let j = 0; j < 5; j++) ekle(g, disk, kl[2], [gx, gy - .07 + j * .033, -.08]); if (i) boru(g, [V(l[i - 1][0], l[i - 1][1], -.08), V((gx + l[i - 1][0]) / 2, gy, -.1), V(gx, gy, -.08)], .011, kl[3]); });
   }
+  adla("Kloroplast");
   // --- mitokondriler: dış zar, iç zarın kristaları
   const mt = [mat(0xc25f3c, 1, 2), mat(0xf4c09a), mat(0xe8855a)];
   for (const [x, y, don, b] of [[-2.65, -.55, 1.2, .9], [-1.05, 1.05, -.5, .85], [-1.25, -1.22, .5, 1], [2.45, -1.5, -.7, .85], [2.75, 1.05, .9, .65], [1.15, 1.36, .15, .7]]) {
@@ -103,13 +114,18 @@ export function kur(kutu: HTMLElement) {
     const t = ekle(g, new THREE.TorusGeometry(1, .06, 8, 64), mt[0]); t.scale.set(.41, .185, .35);
     boru(g, Array.from({ length: 17 }, (_, i) => V(-.31 + i * .039, (i % 2 ? .11 : -.11) * Math.sin((Math.PI * (i + 1)) / 18), -.04)), .02, mt[2]);
   }
+  adla("Mitokondri");
   // --- peroksizomlar, serbest ribozomlar, hücre iskeleti
   for (const [x, y] of [[-1.35, .1], [-1.75, -1.05], [2.7, -.1], [-.25, 1.38]]) { ekle(hucre, kure, mat(0xd9c25a, .55), [x, y, .45], .17); ekle(hucre, new THREE.OctahedronGeometry(.07), mat(0x8a6d1a), [x, y, .45]); }
+  adla("Peroksizom");
   serp(hucre, .011, ribo, 500, () => V(r(-3.05, 3.05), r(-2.05, 2.05), r(-1, -.4)));
+  adla("Ribozom");
   const iskelet = mat(0xbfe8d0, .1, 0);
   for (let i = 0; i < 18; i++) boru(hucre, [V(r(-3, 3), r(-2, 2), -.95), V(r(-2, 2), r(-1.5, 1.5), -.8), V(r(-3, 3), r(-2, 2), -.95)], .006, iskelet);
 
+  adla("Hücre iskeleti");
   // canlı hücre: kloroplast ve mitokondriler sitoplazmada yavaşça dolaşır, kesecikler taşınır
+  if ((kutu as any).al) { cizer.forceContextLoss(); return (kutu as any).al(hucre); }
   const gezen = hucre.children.filter((o) => o.userData.hareket).map((o, i) => ({ o: o as THREE.Group, i, x: o.position.x, y: o.position.y, z: o.rotation.z }));
   gezen.forEach((g) => birlestir(g.o));
   const bozulan = new Set<THREE.BufferGeometry>(), n3 = new THREE.Vector3();

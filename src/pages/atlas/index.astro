@@ -26,12 +26,12 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
       <div class="sira ust-satir"><p id="yol"></p><button class="d hap" id="ust">↑ Üst düzey</button><button class="d hap" id="alt">↓ Alt düzey</button></div>
       <div id="alan"><div id="etiketler"></div><p id="yukleme" role="status"></p></div>
       <div class="sira arac">
-        {[["don","⟳ Döndür"],["yaklas","＋ Yakınlaştır"],["uzaklas","－ Uzaklaştır"],["sifirla","⌂ Sıfırla"],["tam","⛶ Tam ekran"],["katman","☰ Katmanlar"],["etiket","Etiketler"],["anim","▶ Animasyon"],["bilgi","ⓘ Bilgi"],["asil","↺ Özgün görünüm"]].map(([i, t]) => <button class="d hap" data-i={i}>{t}</button>)}
+        {[["don","⟳ Döndür"],["tasi","✥ Taşı"],["yaklas","＋ Yakınlaştır"],["uzaklas","－ Uzaklaştır"],["sifirla","⌂ Sıfırla"],["tam","⛶ Tam ekran"],["katman","☰ Katmanlar"],["etiket","Etiketler"],["anim","▶ Animasyon"],["bilgi","ⓘ Bilgi"],["asil","↺ Özgün görünüm"]].map(([i, t]) => <button class="d hap" data-i={i}>{t}</button>)}
       </div>
       <label class="kesit">Kesit <input id="kesit" type="range" min="0" max="100" value="100" /></label>
-      <p id="parca" aria-live="polite"></p><div id="katman" hidden></div>
+      <p class="not">Sürükle: döndür. Sağ tuşla sürükle ya da “Taşı”: kaydır. Tekerlek: imlecin olduğu yere yaklaş. Çift tık: noktayı ortala.</p><div id="katman" hidden></div>
     </section>
-    <aside class="cam" id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
+    <aside class="cam" id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><p id="parca" aria-live="polite"></p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
       <p class="not" id="kaynak"></p><p class="not" id="sema"><b>Şematik taslak:</b> biçim ve oranlar anatomik olarak gerçekçi değildir.</p>
       <p class="not">Modeller temsilidir, ölçekli değildir; düzeyler arası geçiş de temsilidir. Başvuru kaynağı: <a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a>; metinler henüz tek tek doğrulanmadı.</p></aside>
   </div>
@@ -74,6 +74,6 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
   .arac { margin-top: 12px; } .kesit { display: flex; align-items: center; gap: 12px; margin-top: 10px; } #kesit { flex: 1; min-width: 0; accent-color: var(--scene-accent); }
   #parca { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--scene-accent); background: rgba(245,184,115,.1); } #parca:empty { display: none; }
   #katman { max-height: 180px; overflow: auto; margin-top: 10px; } #katman label { display: inline-flex; gap: 6px; min-height: 32px; align-items: center; margin-right: 14px; accent-color: var(--scene-accent); }
-  aside.cam { padding: 18px; } #ad { font-size: 30px; } #latince { font: italic 17px "Lora", Georgia, serif; color: var(--scene-accent); } .not { font-size: 12px; color: #a9a499; } summary { cursor: pointer; min-height: 32px; }
-  @media (max-width: 1000px) { .atlas { grid-template-columns: minmax(0,1fr); } .atlas section { order: -2; } aside.cam { order: -1; } #liste { max-height: 320px; } #alan { height: 58vh; } }
+  aside.cam { padding: 18px; position: sticky; top: 80px; max-height: calc(100dvh - 100px); overflow: auto; } #parca strong { display: block; font: 600 19px "Fraunces", Georgia, serif; } #ad { font-size: 30px; } #latince { font: italic 17px "Lora", Georgia, serif; color: var(--scene-accent); } .not { font-size: 12px; color: #a9a499; } summary { cursor: pointer; min-height: 32px; }
+  @media (max-width: 1000px) { .atlas { grid-template-columns: minmax(0,1fr); } .atlas section { order: -2; } aside.cam { order: -1; position: static; max-height: none; } #liste { max-height: 320px; } #alan { height: 58vh; } }
 </style>

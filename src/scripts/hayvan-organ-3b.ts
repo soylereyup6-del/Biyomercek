@@ -6,7 +6,7 @@ const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 const top = new THREE.SphereGeometry(1, 28, 18);
 type N = [number, number, number, number?, number?]; // x, y, dikey yarıçap, yanal yarıçap, z
 // değişen kalınlıkta pürüzsüz gövde
-function govde(n: N[]) {
+export function govde(n: N[]) {
   const c = new THREE.CatmullRomCurve3(n.map(([x, y, , , z]) => V(x, y, z ?? 0))), r = new THREE.CatmullRomCurve3(n.map(([, , a, b], i) => V(i, a, b ?? a)));
   const S = 90, K = 36, geo = new THREE.TubeGeometry(c, S, 1, K), p = geo.attributes.position;
   for (let i = 0; i <= S; i++) {
@@ -16,7 +16,7 @@ function govde(n: N[]) {
   geo.computeVertexNormals(); return geo;
 }
 type Mat = Parameters<(typeof organel3b)[string]>[0];
-function hayvan(mat: Mat) {
+export function hayvan(mat: Mat) {
   const a = arac(mat);
   const kabuk = (ad: string, n: N[], renk: number, o = .26) => { const m = a.ek(ad, govde(n), renk, V(0, 0), 1, o); (m.material as THREE.Material).depthWrite = false; m.raycast = () => {}; return m; };
   const organ = (ad: string, renk: number, x: number, y: number, sx: number, sy: number, sz = sy, z = 0) => a.ek(ad, top, renk, V(x, y, z), V(sx, sy, sz));

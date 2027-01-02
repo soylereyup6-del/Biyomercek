@@ -74,5 +74,18 @@ deri|Deri (tüm vücut yüzeyi)|Cutis|İnsan|Vücudu örter ve korur.|Parçayı 
 lenf|Lenf düğümü|Nodus lymphoideus|İnsan|Lenfi süzer.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
 timus|Timus|Thymus|İnsan|T lenfositlerinin olgunlaştığı organdır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
 dalak|Dalak|Splen|İnsan|Kanı süzer ve bağışıklığa katılır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
-diz|Diz eklemi|Articulatio genus|İnsan|Bacağın bükülüp açılmasını sağlar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.`
+diz|Diz eklemi|Articulatio genus|İnsan|Bacağın bükülüp açılmasını sağlar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+arke|Arke hücresi|Archaea|Mikroorganizma|Çekirdeksiz, tek hücreli prokaryottur.|Temsilî modeldir; parçaya tıklayarak incele.
+tohum|Tohum (çift çenekli)|Semen|Bitki|Embriyoyu ve besinini taşır.|Temsilî modeldir; parçaya tıklayarak incele.
+ksilem|Ksilem|Xylema|Bitki|Su ve mineralleri taşır.|Temsilî modeldir; parçaya tıklayarak incele.
+floem|Floem|Phloema|Bitki|Fotosentez ürünlerini taşır.|Temsilî modeldir; parçaya tıklayarak incele.
+kulak|İnsan kulağı|Auris|İnsan|İşitme ve denge organıdır.|Temsilî modeldir; parçaya tıklayarak incele.
+deri-katman|Deri katmanları|Cutis|İnsan|Korur, ısıyı düzenler ve duyu alır.|Temsilî modeldir; parçaya tıklayarak incele.
+orumcek|Örümcek anatomisi|Araneae|Hayvan|Sekiz bacaklı eklembacaklıdır.|Temsilî modeldir; parçaya tıklayarak incele.
+kelebek|Kelebek (dış yapı)|Lepidoptera|Hayvan|Kanatları pullarla kaplı böcektir.|Temsilî modeldir; parçaya tıklayarak incele.
+ahtapot|Ahtapot anatomisi|Octopoda|Hayvan|Sekiz kollu kafadan bacaklıdır.|Temsilî modeldir; parçaya tıklayarak incele.
+allosaurus|Allosaurus|Allosaurus fragilis|Tarih öncesi|Geç Jura döneminin etçil dinozorudur.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
+arkeopteriks|Arkeopteriks|Archaeopteryx lithographica|Tarih öncesi|Geç Jura’dan, tüylü kanatları, dişleri ve uzun kemikli kuyruğu olan canlıdır.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
+mamut|Yünlü mamut|Mammuthus primigenius|Tarih öncesi|Buzul çağının uzun tüylü filgilidir.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
+smilodon|Smilodon (kılıç dişli kedi)|Smilodon fatalis|Tarih öncesi|Pleistosen döneminde Amerika’da yaşamış yırtıcıdır.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.`
   .split("\n").map((s) => { const [id, ad, latince, kategori, temel, ileri] = s.split("|"); return { id, ad, latince, kategori, temel, ileri }; });

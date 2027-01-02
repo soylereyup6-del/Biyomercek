@@ -18,6 +18,9 @@ import { modeller } from "../data/atlas";
 import { organel3b } from "./organel-3b";
 import "./doku-3b";
 import "./hayvan-organ-3b";
+import "./eksik-3b";
+import "./tarih-3b";
+import "./ayrinti-3b";
 Object.assign(ozgun, organel3b);
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
@@ -108,7 +111,13 @@ function canlandir(t: number) {
 let kontrol: OrbitControls | null = null, grup = new THREE.Group(), noktalar: { e: HTMLButtonElement; p: THREE.Vector3 }[] = [], uzaklik = 10, secili: THREE.Mesh[] = [];
 if (r) {
   r.localClippingEnabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; sahne.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .45; isik.intensity = 1.6; dolgu.intensity = .5; r.setPixelRatio(Math.min(devicePixelRatio, 2)); alan.prepend(r.domElement);
-  kontrol = new OrbitControls(kamera, r.domElement); kontrol.enableDamping = true;
+  kontrol = new OrbitControls(kamera, r.domElement); kontrol.enableDamping = true; kontrol.screenSpacePanning = true; kontrol.zoomToCursor = true;
+  r.domElement.addEventListener("dblclick", (e) => { // çift tık: o noktayı merkeze al
+    const k = r!.domElement.getBoundingClientRect(), isin = new THREE.Raycaster();
+    isin.setFromCamera(new THREE.Vector2((e.clientX - k.left) / k.width * 2 - 1, 1 - (e.clientY - k.top) / k.height * 2), kamera);
+    const v = isin.intersectObjects(grup.children, true).find((h) => h.object.visible);
+    if (v) { kamera.position.add(v.point.clone().sub(kontrol!.target)); kontrol!.target.copy(v.point); }
+  });
   new ResizeObserver(() => { r!.setSize(alan.clientWidth, alan.clientHeight); kamera.aspect = alan.clientWidth / alan.clientHeight; kamera.updateProjectionMatrix(); }).observe(alan);
   r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); $("#parca").textContent = "3B görüntü durdu. Sayfayı yenileyin."; });
   r.setAnimationLoop((t) => { if (oynat) canlandir(t / 1000); kontrol!.update(); r!.render(sahne, kamera); for (const n of noktalar) { const p = n.p.clone().project(kamera); n.e.style.left = `${(p.x + 1) * 50}%`; n.e.style.top = `${(1 - p.y) * 50}%`; }
@@ -160,14 +169,18 @@ const gorev: Record<string, string> = {
   "Sindirim enzimi": "Asidik ortamda makromolekülleri parçalar.", "Bağlı ribozom": "Salgı ve zar proteinlerini ER’ye doğru üretir.", "Düz ER tübülü": "Lipit üretimi, zehirsizleştirme ve Ca²⁺ depolama.",
 };
 const iliski: Record<string, string> = { cekirdek: "Granüllü ER, ribozom, DNA", mitokondri: "Kloroplast, peroksizom", kloroplast: "Mitokondri, hücre duvarı olan bitki hücresi", er: "Çekirdek, Golgi, ribozom", golgi: "ER, lizozom, hücre zarı", ribozom: "Granüllü ER, çekirdek (rRNA)", koful: "Hücre duvarı (turgor)", zar: "Golgi keseleri, hücre duvarı", duvar: "Hücre zarı, koful", peroksizom: "ER, mitokondri", lizozom: "Golgi, hücre zarı", duzer: "Granüllü ER, Golgi", granuluer: "Ribozom, Golgi, çekirdek", dna: "Çekirdek, ribozom", noron: "Hücre zarı, mitokondri", "bitki-hucresi": "Kloroplast, merkezi koful, hücre duvarı", "hayvan-hucresi": "Lizozom, sentrozom", "bakteri-hucresi": "Ribozom, DNA" };
-const bilgiVer = (ad: string) => ($("#parca").textContent = ad ? `${ad}. ${gorev[ad] ?? bilgiler[ad] ?? ""}` : "");
+const bilgiVer = (ad: string) => {
+  const b = document.createElement("strong"); b.textContent = ad;
+  $("#parca").replaceChildren(...(ad ? [b, gorev[ad] ?? bilgiler[ad] ?? "Bu parça için açıklama henüz eklenmedi."] : []));
+  if (ad) $("#bilgi").hidden = false;
+};
 function sec(ad: string) {
   secili.forEach((o) => (o.material as THREE.MeshStandardMaterial).emissive?.set(0));
   secili = parcaListe().filter((o) => ad && o.name === ad);
   secili.forEach((o) => (o.material as THREE.MeshStandardMaterial).emissive?.set(0x665500));
   bilgiVer(ad);
 }
-function sigdir() { if (!kontrol) return; kamera.position.set(0, 0, uzaklik); kontrol.target.set(0, 0, 0); kontrol.minDistance = uzaklik * .35; kontrol.maxDistance = uzaklik * 2; kontrol.update(); }
+function sigdir() { if (!kontrol) return; kamera.position.set(0, 0, uzaklik); kontrol.target.set(0, 0, 0); kontrol.minDistance = uzaklik * .08; kontrol.maxDistance = uzaklik * 2; kontrol.update(); }
 const hucreler: Record<string, (k: HTMLElement) => unknown> = { "bitki-hucresi": bitkiKur, "hayvan-hucresi": hayvanKur, "bakteri-hucresi": bakteriKur };
 const bakteriAd: Record<string, string> = { kapsul: "Kapsül (her bakteride yok)", duvar: "Hücre duvarı", zar: "Hücre zarı", sitoplazma: "Sitoplazma", nukleoid: "Nükleoid", plazmit: "Plazmit", ribozom: "Ribozom", kamci: "Kamçı (her bakteride yok)", pilus: "Pilus (her bakteride yok)", fimbria: "Fimbria (her bakteride yok)" };
 const renkAd: Record<string, Record<number, string>> = {
@@ -217,6 +230,7 @@ function ac(id: string) {
 }
 const yakin = (k: number) => { if (kontrol) { kamera.position.sub(kontrol.target).multiplyScalar(k).add(kontrol.target); kontrol.update(); } };
 const islem: Record<string, () => void> = {
+  tasi: () => { if (!kontrol) return; const t = kontrol.mouseButtons.LEFT !== THREE.MOUSE.PAN; kontrol.mouseButtons.LEFT = t ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; kontrol.touches.ONE = t ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE; $('[data-i="tasi"]').setAttribute("aria-pressed", String(t)); },
   don: () => { if (kontrol) kontrol.autoRotate = !kontrol.autoRotate; }, sifirla: sigdir, yaklas: () => yakin(.8), uzaklas: () => yakin(1.25),
   tam: () => { document.fullscreenElement ? document.exitFullscreen() : alan.requestFullscreen?.(); },
   anim: () => (oynat = !oynat), asil: () => ac(location.hash.slice(1)), katman: () => ($("#katman").hidden = !$("#katman").hidden), etiket: () => (etiketler.hidden = !etiketler.hidden), bilgi: () => ($("#bilgi").hidden = !$("#bilgi").hidden),

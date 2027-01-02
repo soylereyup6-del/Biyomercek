@@ -55,3 +55,9 @@ Astro, TypeScript, Three.js. (React ve GSAP projede kurulu değil.)
 - 2 Ocak 2027: balık, sürüngen, kuş, memeli ve böcek anatomisi yeniden modellendi (src/scripts/hayvan-organ-3b.ts; temsilî, metinler doğrulanmadı). Sırada: Türkçe parça adları, Atlas tasarımı, gerçek telefon testi.
 
 - 2 Ocak 2027: Atlas sayfası Ornitoloji sayfasının koyu tasarımına uyarlandı (üst menü, hap düğmeler, cam kartlar, mobil düzen). Açık tema yok. Sırada: Türkçe parça adları, gerçek telefon testi.
+
+- 2 Ocak 2027: parça bilgisi sağ panele alındı; kaydırma (sağ tuş / Taşı), imlece yakınlaşma ve çift tıkla ortalama eklendi; 9 temsilî model (src/scripts/eksik-3b.ts). Sırada: Türkçe parça adları, tarih öncesi eksik modeller, gerçek telefon testi.
+
+- 2 Ocak 2027: organ parça adları Türkçeleştirildi (src/data/parca-tr.json, uzman kontrolü yok); Allosaurus, Arkeopteriks, yünlü mamut, Smilodon eklendi (src/scripts/tarih-3b.ts, temsilî). Bekleyen: damar, kas, iskelet, beyin adlarının bir kısmı; gerçek telefon testi; bilimsel doğrulama.
+
+- 2 Ocak 2027: çekirdek, Golgi, lizozom, nöron, paramesyum, öglena ve çiçek yeniden modellendi (src/scripts/ayrinti-3b.ts; temsilî, metinler doğrulanmadı). Sırada: ribozom, hücre zarı, hücre duvarı, koful, peroksizom, RNA, kromozom, DNA.

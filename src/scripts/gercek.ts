@@ -1,5 +1,6 @@
 // Gerçek anatomi modelleri (CC BY 4.0, bkz. public/models/atlas/KAYNAKLAR.md)
 import * as THREE from "three";
+import { cevir } from "../data/parca-tr";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
@@ -70,6 +71,7 @@ const bul = (ham: string) => sozluk.find(([d]) => d.test(ham));
 function adla(ham: string) {
   const t = ham.replace(/^(VH_[MF]_|Allen_|SBU_M_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "");
   const s = bul(t.toLowerCase()), yan = /\bleft\b/i.test(t) ? "Sol " : /\bright\b/i.test(t) ? "Sağ " : "";
+  const tr = cevir(t); if (tr) return { ad: yan + tr, bilgi: s?.[2] ?? "" };
   if (!s) return { ad: t, bilgi: "" };
   const hazir = /^(Sol|Sağ) /.test(s[1]);
   return { ad: `${hazir ? "" : yan}${s[1]} (${t})`, bilgi: s[2] ?? "" };
@@ -90,7 +92,7 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
   ic.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
     const ham = o.name || o.parent?.name || "", s = adla(ham), bilgi = s.bilgi;
-    const ad = ekModeller.includes(id) && !bul(ham.toLowerCase().replace(/_/g, " ")) ? `Bölüm: ${s.ad.replace(/^VH [FM] /, "")}` : s.ad;
+    const ad = ekModeller.includes(id) && s.ad === ham.replace(/^(VH_[MF]_|Allen_|SBU_M_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "") ? `Bölüm: ${s.ad.replace(/^VH [FM] /, "")}` : s.ad;
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
     const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : ekModeller.includes(id) ? new THREE.Color(tonlar[id] ?? 0xc98476).offsetHSL((h % 9 - 4) / 200, 0, (h % 15 - 7) / 100) : new THREE.Color().setHSL(h / 360, .4, .62);

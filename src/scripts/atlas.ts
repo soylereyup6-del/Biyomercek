@@ -21,13 +21,19 @@ import "./hayvan-organ-3b";
 import "./eksik-3b";
 import "./tarih-3b";
 import "./ayrinti-3b";
+import "./yapi-3b";
+import "./anatomi-yeni-3b";
+import "./hayvan-yeni-3b";
+import "./ince-3b";
+import "./yeni-konular-3b";
+import { yasat } from "./canli";
 Object.assign(ozgun, organel3b);
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
 const alan = $("#alan"), etiketler = $("#etiketler"), kesit = $<HTMLInputElement>("#kesit");
 const duzlem = new THREE.Plane(V(0, 0, -1), 10);
-const mat = (renk: number, saydam = 1) => new THREE.MeshStandardMaterial({ color: renk, roughness: .6, transparent: saydam < 1, opacity: saydam, side: THREE.DoubleSide, clippingPlanes: [duzlem] });
+const mat = (renk: number, saydam = 1) => new THREE.MeshPhysicalMaterial({ color: renk, roughness: .46, clearcoat: .35, clearcoatRoughness: .45, sheen: .25, sheenColor: 0xbfd8ff, transparent: saydam < 1, opacity: saydam, depthWrite: saydam >= .6, side: THREE.DoubleSide, clippingPlanes: [duzlem] });
 
 // Yeni modeller: her mesh'in adı = seçilebilir parça / katman
 function ozel(id: string) {
@@ -102,9 +108,8 @@ let oynat = false;
 // temsili hareket: organeller hafifçe salınır; DNA ve ribozom kendi ekseninde döner
 function canlandir(t: number) {
   if (location.hash === "#iskelet" || location.hash === "#beyin") return;
-  const id = location.hash.slice(1); // kalp atımı ve soluk alıp verme (temsili)
-  if (id === "kalp") return void grup.scale.setScalar(1 + .04 * Math.max(0, Math.sin(t * 7)));
-  if (id === "solunum") return grup.children.forEach((o) => { if (o.name === "Akciğerler") o.scale.x = .95 * (1 + .08 * Math.sin(t * 1.6)); });
+  const id = location.hash.slice(1); 
+  if (yasat(id, grup, t, mat)) return;
   if (["dna", "ribozom"].includes(location.hash.slice(1))) grup.rotation.y = t * .6;
   else if (!gercek[id] && !organel3b[id]) grup.children.forEach((o, i) => { if (!/zar|duvar|Sitoplazma|Matriks|Stroma|plazma/i.test(o.name)) { o.userData.y ??= o.position.y; o.position.y = o.userData.y + Math.sin(t * 1.5 + i) * .04; } });
 }
@@ -254,3 +259,11 @@ if (r) requestAnimationFrame(() => document.querySelectorAll<HTMLImageElement>("
   duzlem.constant = 10; r!.setSize(240, 150, false); r!.render(s, k); img.src = r!.domElement.toDataURL();
   r!.setSize(alan.clientWidth, alan.clientHeight);
 }));
+
+// kenar ışığı ve derinlikli arka plan: parçaları zeminden ayırır
+const kenar = new THREE.DirectionalLight(0x8fd0ff, 1.4); kenar.position.set(-5, 2, -4);
+const sicak = new THREE.DirectionalLight(0xffb890, .6); sicak.position.set(5, -3, -2); sahne.add(kenar, sicak);
+const zemin = document.createElement("canvas"); zemin.width = zemin.height = 256;
+const z2 = zemin.getContext("2d")!, gecis = z2.createRadialGradient(128, 112, 10, 128, 128, 190);
+gecis.addColorStop(0, "#243652"); gecis.addColorStop(1, "#0a0f1a"); z2.fillStyle = gecis; z2.fillRect(0, 0, 256, 256);
+const arka = new THREE.CanvasTexture(zemin); arka.colorSpace = THREE.SRGBColorSpace; sahne.background = arka;

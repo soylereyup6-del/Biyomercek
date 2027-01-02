@@ -87,5 +87,15 @@ ahtapot|Ahtapot anatomisi|Octopoda|Hayvan|Sekiz kollu kafadan bacaklıdır.|Tems
 allosaurus|Allosaurus|Allosaurus fragilis|Tarih öncesi|Geç Jura döneminin etçil dinozorudur.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
 arkeopteriks|Arkeopteriks|Archaeopteryx lithographica|Tarih öncesi|Geç Jura’dan, tüylü kanatları, dişleri ve uzun kemikli kuyruğu olan canlıdır.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
 mamut|Yünlü mamut|Mammuthus primigenius|Tarih öncesi|Buzul çağının uzun tüylü filgilidir.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
-smilodon|Smilodon (kılıç dişli kedi)|Smilodon fatalis|Tarih öncesi|Pleistosen döneminde Amerika’da yaşamış yırtıcıdır.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.`
+smilodon|Smilodon (kılıç dişli kedi)|Smilodon fatalis|Tarih öncesi|Pleistosen döneminde Amerika’da yaşamış yırtıcıdır.|Fosillerden yola çıkan temsilî bir canlandırmadır; renk ve dış görünüş ayrıntıları kesin değildir.
+alveol|Alveol ve gaz alışverişi|Alveoli pulmonis|İnsan|Oksijen kana, karbondioksit havaya geçer.|Alveol ve kılcal duvarı çok incedir; gazlar derişim farkıyla difüzyona uğrar.
+dolasim|Çift dolaşım (küçük ve büyük)|Circulatio sanguinis|İnsan|Kan kalpten iki kez geçerek dolaşır.|Küçük dolaşım akciğere, büyük dolaşım vücuda gider. Kişinin sağı ekranda soldadır.
+mitoz|Mitoz bölünme evreleri|Mitosis|Hücre|Bir hücreden iki özdeş hücre oluşur.|Üst sıra: interfaz, profaz, metafaz. Alt sıra: anafaz, telofaz. Örnek 2n=4’tür.
+sinaps|Kimyasal sinaps|Synapsis|Doku|Sinir iletisi bir hücreden diğerine aktarılır.|Ca²⁺ girişi keseciklerin zarla kaynaşmasını tetikler.
+sarkomer|Sarkomer ve kasılma|Sarcomerus|Doku|Kasın kasılma birimidir.|Filamentlerin boyu değişmez, birbirleri üzerinde kayar.
+villus|İnce bağırsak villusu|Villi intestinales|Doku|Besin emilim yüzeyini artırır.|Glikoz ve amino asitler kan kılcalına, yağlar lenf kılcalına geçer.
+replikasyon|DNA eşlenmesi|Replicatio DNA|Molekül|DNA yarı korunumlu eşlenir.|Öncü zincir kesintisiz, kesintili zincir Okazaki parçalarıyla sentezlenir.
+antikor|Antikor (IgG)|Immunoglobulinum G|Molekül|Antijene özgü bağlanan proteindir.|İki ağır ve iki hafif zincirden oluşur.
+stoma|Stoma açılıp kapanması|Stoma|Bitki|Gaz alışverişi ve terlemeyi düzenler.|Bekçi hücrelerine K⁺ ve su girince por açılır.
+gamet|Gametler: sperm ve yumurta|Gametae|İnsan|Üreme hücreleri haploittir.|Ölçekli değildir; yumurta spermden çok daha büyüktür.`
   .split("\n").map((s) => { const [id, ad, latince, kategori, temel, ileri] = s.split("|"); return { id, ad, latince, kategori, temel, ileri }; });

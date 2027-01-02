@@ -22,3 +22,17 @@
 - 2 Ocak 2027: organ parça adları Türkçeleştirildi (src/data/parca-tr.json, uzman kontrolü yok); Allosaurus, Arkeopteriks, yünlü mamut, Smilodon eklendi (src/scripts/tarih-3b.ts, temsilî). Bekleyen: damar, kas, iskelet, beyin adlarının bir kısmı; gerçek telefon testi; bilimsel doğrulama.
 
 - 2 Ocak 2027: çekirdek, Golgi, lizozom, nöron, paramesyum, öglena ve çiçek yeniden modellendi (src/scripts/ayrinti-3b.ts; temsilî, metinler doğrulanmadı). Sırada: ribozom, hücre zarı, hücre duvarı, koful, peroksizom, RNA, kromozom, DNA.
+
+- 2 Ocak 2027: ribozom, hücre zarı, hücre duvarı, koful, peroksizom, tRNA ve DNA yeniden modellendi (src/scripts/yapi-3b.ts; temsilî, metinler doğrulanmadı). Derleme başarılı; tarayıcıda görsel kontrol yapılmadı.
+
+- 2 Ocak 2027: yaprak, gövde, kök, ksilem, floem, tohum, deri katmanları ve kulak yeniden modellendi (src/scripts/anatomi-yeni-3b.ts; temsilî, doğrulanmadı). Derleme başarılı; görsel kontrol yapılmadı. Sırada: kurbağa, kelebek, örümcek, ahtapot, arke, tarih öncesi hayvanlar.
+
+- 2 Ocak 2027: kurbağa, kelebek, örümcek, ahtapot, arke, Allosaurus, Arkeopteriks, mamut, Smilodon yeniden modellendi (src/scripts/hayvan-yeni-3b.ts; temsilî, doğrulanmadı). Derleme başarılı; tarayıcıda görsel kontrol yapılmadı.
+
+- 2 Ocak 2027: kromozom, T4 fajı, ATP, protein ve bitki yeniden modellendi (src/scripts/ince-3b.ts); malzeme, kenar ışığı, arka plan ve model listesi sırası güncellendi. Temsilî, doğrulanmadı; görsel kontrol yapılmadı.
+
+- 2 Ocak 2027: beyin ve diğer gerçek tarama modellerine anatomi renk düzeni eklendi (src/scripts/renkler.ts). Renkler öğretim amaçlıdır. Derleme başarılı; tarayıcıda görsel kontrol yapılmadı.
+
+- 2 Ocak 2027: kalp, solunum, boşaltım, sindirim ve damar modellerine temsilî işleyiş animasyonu; yeni alveol ve çift dolaşım modelleri (src/scripts/canli.ts). Derleme başarılı; tarayıcıda görsel kontrol yapılmadı.
+
+- 2 Ocak 2027: yeni modeller: mitoz, sinaps, sarkomer, villus, DNA eşlenmesi, antikor, stoma, gametler (src/scripts/yeni-konular-3b.ts). Derleme başarılı; görsel kontrol ve bilimsel doğrulama yapılmadı.

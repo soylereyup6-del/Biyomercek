@@ -1,4 +1,5 @@
 // Gerçek anatomi modelleri (CC BY 4.0, bkz. public/models/atlas/KAYNAKLAR.md)
+import { parcaRenk } from "./renkler";
 import * as THREE from "three";
 import { cevir } from "../data/parca-tr";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -95,7 +96,8 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
     const ad = ekModeller.includes(id) && s.ad === ham.replace(/^(VH_[MF]_|Allen_|SBU_M_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "") ? `Bölüm: ${s.ad.replace(/^VH [FM] /, "")}` : s.ad;
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
-    const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : ekModeller.includes(id) ? new THREE.Color(tonlar[id] ?? 0xc98476).offsetHSL((h % 9 - 4) / 200, 0, (h % 15 - 7) / 100) : new THREE.Color().setHSL(h / 360, .4, .62);
+    const secilen = parcaRenk(id, ham);
+    const renk = secilen !== null ? new THREE.Color(secilen) : id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : ekModeller.includes(id) ? new THREE.Color(tonlar[id] ?? 0xc98476).offsetHSL((h % 9 - 4) / 200, 0, (h % 15 - 7) / 100) : new THREE.Color().setHSL(h / 360, .4, .62);
     if (id === "balik-dis" || id === "kurbaga-tarama") { // özgün doku korunur
       const m = (o.material as THREE.Material).clone(); m.clippingPlanes = mat(0).clippingPlanes; m.side = THREE.DoubleSide; o.material = m; o.name = id === "balik-dis" ? "Barramundi" : "Kurbağa diseksiyon modeli"; bilgiler[o.name] = id === "balik-dis" ? "Yanal çizgisiyle sudaki titreşimleri algılar; solungaçlarını operkulum örter." : "Model tek parçadır; organlar ayrı ayrı seçilemez."; return; }
     o.material = mat(renk.getHex()); o.name = ad;

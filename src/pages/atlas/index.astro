@@ -21,7 +21,7 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
     {["", ...kategoriler].map((k) => <button type="button" class="d hap" data-kat={k} aria-pressed={k ? "false" : "true"}>{k || "Tümü"}</button>)}
   </div>
   <div class="atlas">
-    <nav class="cam" id="liste" aria-label="Modeller">{modeller.map((m) => <a href={"#" + m.id} data-git data-k={m.kategori} data-ara={`${m.ad} ${m.latince}`.toLocaleLowerCase("tr")}>{m.ad}<i>{m.latince}</i></a>)}</nav>
+    <nav class="cam" id="liste" aria-label="Modeller">{[...modeller].sort((a, b) => kategoriler.indexOf(a.kategori) - kategoriler.indexOf(b.kategori) || a.ad.localeCompare(b.ad, "tr")).map((m) => <a href={"#" + m.id} data-git data-k={m.kategori} data-ara={`${m.ad} ${m.latince}`.toLocaleLowerCase("tr")}>{m.ad}<i>{m.latince}</i></a>)}</nav>
     <section class="cam">
       <div class="sira ust-satir"><p id="yol"></p><button class="d hap" id="ust">↑ Üst düzey</button><button class="d hap" id="alt">↓ Alt düzey</button></div>
       <div id="alan"><div id="etiketler"></div><p id="yukleme" role="status"></p></div>

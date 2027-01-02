@@ -4,7 +4,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const hra = "HuBMAP Human Reference Atlas, CC BY 4.0";
-export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + "", kas: "BodyParts3D © DBCLS, CC BY 4.0" };
+export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", "kurbaga-tarama": "Anatomy Frog, Brad Short (Sketchfab), CC BY 4.0", "balik-dis": "BarramundiFish, Khronos glTF Sample Assets (Microsoft), CC0 1.0", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + "", kas: "BodyParts3D © DBCLS, CC BY 4.0" };
 const onbellek: Record<string, THREE.Group> = {};
 
 const sozluk: [RegExp, string, string?][] = [
@@ -90,6 +90,8 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
     const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
+    if (id === "balik-dis" || id === "kurbaga-tarama") { // özgün doku korunur
+      const m = (o.material as THREE.Material).clone(); m.clippingPlanes = mat(0).clippingPlanes; m.side = THREE.DoubleSide; o.material = m; o.name = id === "balik-dis" ? "Barramundi" : "Kurbağa diseksiyon modeli"; bilgiler[o.name] = id === "balik-dis" ? "Yanal çizgisiyle sudaki titreşimleri algılar; solungaçlarını operkulum örter." : "Model tek parçadır; organlar ayrı ayrı seçilemez."; return; }
     o.material = mat(renk.getHex()); o.name = ad;
     // Dış kılıflar saydam: içteki parçalar görünür ve tıklanabilir.
     if (/capsule|outer_cortex|bare_area|diaphragmatic_surface/.test(ham)) { const m = o.material as THREE.Material; m.transparent = true; m.opacity = .18; m.depthWrite = false; o.raycast = () => {}; } bilgiler[ad] = bilgi;
@@ -97,5 +99,5 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
   const kutu = new THREE.Box3().setFromObject(ic), boy = kutu.getSize(new THREE.Vector3());
   ic.scale.multiplyScalar(5 / Math.max(boy.x, boy.y, boy.z));
   ic.position.multiplyScalar(5 / Math.max(boy.x, boy.y, boy.z));
-  dis.add(ic); return dis;
+  dis.add(ic); if (id === "kurbaga-tarama") ic.position.sub(new THREE.Box3().setFromObject(ic).getCenter(new THREE.Vector3())), dis.rotation.set(.65, Math.PI, 0); if (id === "balik-dis") ic.position.sub(new THREE.Box3().setFromObject(ic).getCenter(new THREE.Vector3())), dis.rotation.y = Math.PI / 2; return dis;
 }

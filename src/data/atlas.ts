@@ -1,5 +1,7 @@
 // id, ad, bilimsel ad, kategori, temel bilgi, ileri bilgi
-export const modeller = `balik|Balık anatomisi|Pisces|Hayvan|Solungaçla solunum yapar.|Kalbi iki odacıklıdır; tek dolaşım görülür. Yüzme kesesi her balıkta yoktur.
+export const modeller = `kurbaga-tarama|Kurbağa (diseksiyon modeli, 3B tarama)|Anura|Hayvan|Karnı açılmış bir kurbağa modelinin üç boyutlu taramasıdır.|Organ adları için "Kurbağa anatomisi" modeline bak.
+balik-dis|Balık (dış görünüş, gerçek doku)|Lates calcarifer|Hayvan|Barramundi, kemikli bir balıktır.|İç organlar için "Balık anatomisi" modeline bak.
+balik|Balık anatomisi|Pisces|Hayvan|Solungaçla solunum yapar.|Kalbi iki odacıklıdır; tek dolaşım görülür. Yüzme kesesi her balıkta yoktur.
 kurbaga|Kurbağa anatomisi|Anura|Hayvan|Suda ve karada yaşayan omurgalı.|Üç odacıklı kalp; deri solunumu da yapar.
 surungen|Sürüngen anatomisi|Reptilia (geleneksel grup)|Hayvan|Pullu derili omurgalı.|Çoğunda kalp üç odacıklıdır; timsahlarda dört.
 kus|Kuş anatomisi|Aves|Hayvan|Tüylü, sıcakkanlı omurgalı.|Hava keseleri akciğerde tek yönlü hava akışını sağlar.

@@ -9,3 +9,5 @@ Kaynak: https://github.com/hubmapconsortium/ccf-releases/tree/main/v1.3/models
 - bosaltim.glb: VH_M_Kidney_L, VH_M_Kidney_R, VH_M_Ureter_L, VH_M_Ureter_R, VH_M_Urinary_Bladder birleştirildi, sıkıştırıldı.
 - sindirim.glb: VH_M_Liver, VH_M_Pancreas, VH_M_Small_Intestine, SBU_M_Intestine_Large birleştirildi, sıkıştırıldı. Mide, yemek borusu ve ağız yoktur.
 - kas.glb: BodyParts3D 4.0 kas parçaları, © DBCLS, CC BY 4.0; kaynak kopya: https://github.com/ashemag/human-atlas . Değişiklik: GLB’ye çevrildi, sıkıştırıldı.
+- balik-dis.glb: BarramundiFish, Khronos glTF Sample Assets, CC0 1.0. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish . Değişiklik: doku küçültme, sıkıştırma.
+- kurbaga-tarama.glb: "Anatomy Frog", Brad Short, CC BY 4.0. https://sketchfab.com/3d-models/anatomy-frog-fb3317347dfd4587b2ca370d5aa927a6 . Değişiklik: sadeleştirme, doku küçültme, sıkıştırma.

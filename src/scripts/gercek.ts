@@ -4,10 +4,36 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const hra = "HuBMAP Human Reference Atlas, CC BY 4.0";
-export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + " (yalnızca sol böbrek)" };
+export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + "", kas: "BodyParts3D © DBCLS, CC BY 4.0" };
 const onbellek: Record<string, THREE.Group> = {};
 
 const sozluk: [RegExp, string, string?][] = [
+  [/ureter/, "Üreter (idrar borusu)", "İdrarı böbrekten idrar kesesine taşır."], [/bladder|trigone|detrusor/, "İdrar kesesi bölümü", "İdrarı atılana kadar depolar."],
+  [/pectoralis major/, "Büyük göğüs kası", "Kolu gövdeye yaklaştırır ve içe döndürür."],
+  [/pectoralis minor/, "Küçük göğüs kası", "Kürek kemiğini öne ve aşağı çeker."],
+  [/deltoid/, "Deltoid (omuz kası)", "Kolu yana kaldırır."],
+  [/trapezius/, "Trapez kası", "Kürek kemiğini hareket ettirir ve sabitler."],
+  [/latissimus dorsi/, "Sırtın geniş kası", "Kolu geriye ve gövdeye doğru çeker."],
+  [/biceps brachii/, "Pazı kası (biceps brachii)", "Dirseği büker ve ön kolu dışa döndürür."],
+  [/triceps brachii/, "Üç başlı kol kası (triceps)", "Dirseği açar."],
+  [/rectus abdominis/, "Karın düz kası", "Gövdeyi öne büker."],
+  [/external oblique/, "Dış eğik karın kası", "Gövdeyi büker ve döndürür."],
+  [/internal oblique/, "İç eğik karın kası", "Gövdeyi büker ve döndürür."],
+  [/diaphragm/, "Diyafram", "Kasılınca göğüs boşluğu genişler ve hava içeri girer."],
+  [/gluteus maximus/, "Büyük kalça kası", "Kalçayı geriye doğru açar."],
+  [/gluteus medius/, "Orta kalça kası", "Bacağı yana açar; yürürken leğen kemiğini dengeler."],
+  [/rectus femoris/, "Uyluk düz kası", "Dizi açar, kalçayı büker."],
+  [/vastus/, "Vastus (dört başlı uyluk kası parçası)", "Dizi açar."],
+  [/biceps femoris/, "İki başlı uyluk kası", "Dizi büker."],
+  [/semitendinosus/, "Yarı kirişli kas", "Dizi büker, kalçayı açar."],
+  [/semimembranosus/, "Yarı zarlı kas", "Dizi büker, kalçayı açar."],
+  [/sartorius/, "Terzi kası", "Kalça ve dizi büker."],
+  [/gastrocnemius/, "İkiz baldır kası", "Ayak bileğini aşağı büker."],
+  [/soleus/, "Soleus", "Ayakta dururken dengeye yardım eder."],
+  [/tibialis anterior/, "Ön kaval kası", "Ayağı yukarı kaldırır."],
+  [/sternocleidomastoid/, "Sternokleidomastoid", "Başı döndürür ve öne eğer."],
+  [/masseter/, "Çiğneme kası (masseter)", "Alt çeneyi kaldırır."],
+  [/intercostal/, "Kaburgalar arası kas", "Solunumda kaburgaları hareket ettirir."],
   [/trachea|tracheal cartilage/, "Soluk borusu (trakea)", "Havayı bronşlara iletir; C biçimli kıkırdaklar açık tutar."], [/carina/, "Karina", "Soluk borusunun iki ana bronşa ayrıldığı yerdeki çıkıntıdır."],
   [/bronchopulmonary/, "Akciğer segmenti", "Kendi bronşu ve atardamar dalı olan akciğer bölümüdür."], [/bronchus|bronchi/, "Bronş", "Havayı akciğer içine dağıtır."], [/epiglott/, "Epiglot (gırtlak kapağı)", "Yutkunurken besinin soluk yoluna kaçmasını önlemeye yardım eder."], [/hilum of kidney/, "Böbrek hilumu", "Damarların ve üreterin bağlandığı yerdir."], [/hilum/, "Akciğer hilusu", "Bronş ve damarların akciğere girip çıktığı yerdir."],
   [/renal column/, "Böbrek sütunu", "Piramitler arasına uzanan korteks dokusudur."], [/outer cortex/, "Böbrek korteksi", "Nefronların süzme birimleri (glomerulus) burada bulunur."], [/renal papilla/, "Böbrek papillası", "İdrar buradan küçük kalikslere akar."], [/renal pyramid/, "Böbrek piramidi", "Medulladadır; toplama kanalları ve Henle kulplarını içerir."], [/kidney capsule/, "Böbrek kapsülü"],
@@ -39,7 +65,7 @@ const sozluk: [RegExp, string, string?][] = [
 ];
 const bul = (ham: string) => sozluk.find(([d]) => d.test(ham));
 function adla(ham: string) {
-  const t = ham.replace(/^(VH_M_|Allen_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ");
+  const t = ham.replace(/^(VH_M_|Allen_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "");
   const s = bul(t.toLowerCase()), yan = /\bleft\b/i.test(t) ? "Sol " : /\bright\b/i.test(t) ? "Sağ " : "";
   if (!s) return { ad: t, bilgi: "" };
   const hazir = /^(Sol|Sağ) /.test(s[1]);
@@ -63,7 +89,7 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
     const ham = o.name || o.parent?.name || "", { ad, bilgi } = adla(ham);
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
-    const renk = id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
+    const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
     o.material = mat(renk.getHex()); o.name = ad;
     // Dış kılıflar saydam: içteki parçalar görünür ve tıklanabilir.
     if (/capsule|outer_cortex|bare_area|diaphragmatic_surface/.test(ham)) { const m = o.material as THREE.Material; m.transparent = true; m.opacity = .18; m.depthWrite = false; o.raycast = () => {}; } bilgiler[ad] = bilgi;

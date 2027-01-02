@@ -4,6 +4,11 @@ import { organelYap } from "./organel-model";
 import { kur as bitkiKur } from "./bitki-3b";
 import { kur as hayvanKur } from "./hayvan-3b";
 import { kur as bakteriKur } from "./bakteri-3b";
+import { ozgun } from "./ozgun-3b";
+import { zooloji } from "./zooloji-3b";
+Object.assign(ozgun, zooloji);
+import { bitkiAnatomi } from "./bitki-anatomi-3b";
+Object.assign(ozgun, bitkiAnatomi);
 import { gercek, gercekKur, yukle, hazir as yuklu, bilgiler } from "./gercek";
 import { semaKur } from "./sema";
 import { sema } from "../data/sema";
@@ -30,7 +35,11 @@ function ozel(id: string) {
     for (const [ad, faz] of [["Şeker-fosfat omurgası (5′→3′)", 0], ["Karşı omurga (3′→5′)", 2.4]] as const) tup(ad, Array.from({ length: 21 }, (_, i) => nokta(i, faz)), .13, faz ? 0x16301f : 0x256b29);
     const renk: Record<string, number> = { Adenin: 0xb8441a, Timin: 0xe0a826, Guanin: 0x3f6fb0, Sitozin: 0x8a4fa8 };
     const cift = [["Adenin", "Timin"], ["Guanin", "Sitozin"], ["Timin", "Adenin"], ["Sitozin", "Guanin"]];
-    for (let i = 0; i < 21; i++) { const a = nokta(i, 0), b = nokta(i, 2.4), o = a.clone().lerp(b, .5), [x, y] = cift[(i * 3) % 4]; cubuk(x, a, o, renk[x]); cubuk(y, o, b, renk[y]); }
+    for (let i = 0; i < 21; i++) { const a = nokta(i, 0), b = nokta(i, 2.4), o = a.clone().lerp(b, .5), [x, y] = cift[(i * 3) % 4]; cubuk(x, a, o, renk[x]); cubuk(y, o, b, renk[y]);
+      for (const n of [a, b]) { ekle("Fosfat grubu", kure, 0xe8862e, n).scale.setScalar(.17); ekle("Deoksiriboz şekeri", kure, 0xd9d2b0, n.clone().lerp(o, .22)).scale.setScalar(.12); }
+      // A–T arasında 2, G–C arasında 3 hidrojen bağı
+      const h = x === "Adenin" || x === "Timin" ? 2 : 3;
+      for (let k = 0; k < h; k++) ekle("Hidrojen bağı", kure, 0xffffff, o.clone().add(V(0, (k - (h - 1) / 2) * .075, 0))).scale.set(.09, .025, .09); }
   } else if (["mitokondri","kloroplast","cekirdek","lizozom","duzer","granuluer"].includes(id)) {
     const yarim = new THREE.SphereGeometry(1, 48, 30, Math.PI, Math.PI);
     const koy = (ad: string, renk: number, x: number, y: number, z: number, sx: number, sy = sx, sz = sx, geo: THREE.BufferGeometry = kure) => { const o = ekle(ad, geo, renk, V(x, y, z)); o.scale.set(sx, sy, sz); return o; };
@@ -66,6 +75,10 @@ function ozel(id: string) {
     for (const [x, y, z] of [[-1.6, 1.3, .3], [-2, 0, -.6], [-1.5, -1.4, 0], [-.4, 1.6, -.4], [-.3, -1.3, .5]]) { const u = V(-2.5 + x, y, z); tup("Dendrit", [V(-2.8, 0), V(-2.5 + x * .6, y * .5, z), u], .09, 0xc98a2a); tup("Dendrit", [V(-2.5 + x * .6, y * .5, z), u.clone().add(V(-.5, -y * .2, .3))], .05, 0xc98a2a); }
     tup("Akson", [V(-2, 0), V(2.9, 0)], .1, 0xe6b84a);
     for (let i = 0; i < 5; i++) ekle("Miyelin kılıfı", new THREE.CapsuleGeometry(.28, .45, 6, 20), 0x7fa8c9, V(-1.4 + i * .92, 0)).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 5; i++) ekle("Schwann hücresi çekirdeği", kure, 0x4a6f99, V(-1.4 + i * .92, .27)).scale.set(.14, .07, .1);
+    for (let i = 1; i < 5; i++) ekle("Ranvier boğumu", new THREE.TorusGeometry(.11, .025, 8, 20), 0xd9534f, V(-1.86 + i * .92, 0)).rotation.y = Math.PI / 2;
+    ekle("Akson tepeciği", new THREE.ConeGeometry(.3, .55, 24), 0xd8a53a, V(-1.78, 0)).rotation.z = -Math.PI / 2;
+    for (const y of [-1, 0, 1]) ekle("Sinaptik uç (bouton)", kure, 0xd9642c, V(3.8, y * .8)).scale.setScalar(.14);
     for (const y of [-1, 0, 1]) { tup("Akson terminali", [V(2.8, 0), V(3.3, y * .4), V(3.8, y * .8)], .06, 0xb8441a); ekle("Akson terminali", kure, 0xb8441a, V(3.8, y * .8)).scale.setScalar(.17); }
   }
   return g;
@@ -105,6 +118,34 @@ if (r) {
   });
 }
 const gorev: Record<string, string> = {
+  "Göz": "Işığı algılayan duyu organıdır.",
+  "Solungaç": "Sudaki çözünmüş oksijeni alır, karbondioksiti verir.",
+  "Kalp: kulakçık": "Kalbe dönen kanı alır.",
+  "Kalp: karıncık": "Kanı damarlara pompalar.",
+  "Yüzme kesesi": "Gaz miktarını değiştirerek batmazlığı ayarlar.",
+  "Akciğer": "Gaz alışverişi yapar.",
+  "Karaciğer": "Safra üretir ve besinleri işler.",
+  "Mide": "Besini depolar ve sindirime başlar.",
+  "Böbrek": "Kanı süzer; su ve iyon dengesini düzenler.",
+  "Yağ cisimciği": "Kış uykusu ve üreme için enerji depolar.",
+  "Kloaka": "Sindirim, boşaltım ve üreme kanallarının ortak açıklığıdır.",
+  "Ön hava keseleri": "Akciğerden tek yönlü hava akışını sağlar.",
+  "Arka hava keseleri": "Alınan temiz havayı depolar ve akciğere gönderir.",
+  "Kursak": "Besini geçici olarak depolar.",
+  "Taşlık": "Kaslı duvarıyla besini öğütür.",
+  "Sirinks (ses organı)": "Kuşların ses çıkarma organıdır.",
+  "Diyafram": "Kasılarak soluk almayı sağlar.",
+  "Kalp (4 odacıklı)": "Oksijenli ve oksijensiz kanı ayrı tutar.",
+  "Malpighi tüpleri": "Böceklerde boşaltım organıdır.",
+  "Trake": "Havayı doğrudan dokulara taşır.",
+  "Stigma (solunum deliği)": "Trake sisteminin dışa açılan deliğidir.",
+  "Kalp (sırt damarı)": "Açık dolaşımda hemolenfi pompalar.",
+  "Kütikula": "Su kaybını azaltan mumsu tabakadır.", "Üst epidermis": "Yaprağın üst yüzünü örter ve korur.", "Alt epidermis": "Yaprağın alt yüzünü örter; stomalar bu örnekte buradadır.", "Palizat parankiması": "Bol kloroplastlıdır; fotosentezin büyük bölümü burada olur.", "Sünger parankiması": "Hava boşlukları gaz alışverişini kolaylaştırır.", "Demet kını": "İletim demetini saran hücre tabakasıdır.", "Ksilem": "Su ve mineralleri taşır.", "Floem": "Fotosentez ürünlerini taşır.", "Stoma bekçi hücresi": "Stomayı açıp kapatarak gaz alışverişini ve terlemeyi düzenler.",
+  "Kollenkima": "Büyüyen organlara esnek destek sağlar.", "Sklerenkima (demet lifleri)": "Kalın duvarlı destek hücreleridir.", "Kambiyum": "Bölünerek yeni ksilem ve floem oluşturur.", "Öz": "Gövde merkezindeki depo parankimasıdır.", "Emici tüy": "Su ve mineral emme yüzeyini artırır.", "Endodermis (Kaspari şeridi)": "Kaspari şeridi, maddeleri hücre zarından geçmeye zorlar.", "Periskl": "Yan kökler bu tabakadan gelişir.",
+  "Taç yaprak (petal)": "Tozlaştırıcıları çekmeye yardım eder.", "Çanak yaprak (sepal)": "Tomurcuğu korur.", "Yumurtalık (ovaryum)": "Döllenmeden sonra meyveye gelişir.", "Tohum taslağı (ovül)": "Döllenmeden sonra tohuma gelişir.", "Dişicik borusu (stilus)": "Polen tüpü bunun içinden yumurtalığa uzanır.", "Tepecik (stigma)": "Polenin tutunduğu yüzeydir.", "Sapçık (filament)": "Başçığı taşır.", "Başçık (anter)": "Polen üretir.",
+  "Dendritik diken": "Sinapsların çoğunun kurulduğu küçük çıkıntılardır.", "Telomer": "Kromozom ucunu koruyan tekrarlı DNA dizisidir.", "Sentromer": "Kardeş kromatitlerin en sıkı bağlandığı bölgedir.", "Kinetokor": "İğ ipliklerinin tutunduğu protein yapıdır.", "Histon sekizlisi": "DNA’nın sarıldığı sekiz histon proteinidir; DNA ile birlikte nükleozomu oluşturur.", "DNA": "Histonların çevresine sarılarak paketlenir.",
+  "Fosfat grubu": "Şekerleri birbirine bağlayarak omurgayı oluşturur.", "Deoksiriboz şekeri": "Bir baz ve fosfat taşıyan beş karbonlu şekerdir.", "Hidrojen bağı": "Karşılıklı bazları tutar: A–T arasında iki, G–C arasında üç.",
+  "Ranvier boğumu": "Miyelinsiz aralıktır; uyarı boğumdan boğuma sıçrayarak hızlanır.", "Schwann hücresi çekirdeği": "Çevresel sinirlerde miyelini Schwann hücreleri yapar.", "Akson tepeciği": "Aksiyon potansiyeli aksonun bu başlangıç bölgesinde doğar.", "Sinaptik uç (bouton)": "Nörotransmitteri sinaps aralığına salar.",
   "Dış zar": "Organeli sitoplazmadan ayırır ve madde geçişini düzenler.", "İç zar": "Geçirgenliği seçicidir; taşıyıcı proteinler içerir.",
   "Krista": "İç zar kıvrımıdır; yüzey alanını artırarak ATP üretim kapasitesini yükseltir.", "Granum (tilakoit)": "Tilakoit yığınıdır; ışığa bağlı tepkimeler burada olur.",
   "Stroma lameli": "Granumları birbirine bağlar.", "Plastoglobül": "Lipit damlacığıdır.", "Nükleer por": "Çekirdek ile sitoplazma arasındaki geçiş kapısıdır.",
@@ -140,6 +181,7 @@ function yap(id: string): { g: THREE.Group; adlar: [string, number, number, numb
     for (const c of g.children) c.traverse((o) => { o.name = c.name; if (o instanceof THREE.Mesh) { o.material = (o.material as THREE.Material).clone(); o.material.clippingPlanes = /^(Kamçı|Pilus|Fimbria)/.test(o.name) ? [] : [duzlem]; } });
     return { g, adlar: [] };
   }
+  if (ozgun[id]) return { g: ozgun[id](mat), adlar: [] };
   if (gercek[id]) return { g: gercekKur(id, mat), adlar: [] };
   if (sema[id]) return { g: semaKur(id, mat), adlar: [] };
   if (["dna", "noron", "mitokondri", "kloroplast", "cekirdek", "lizozom", "duzer", "granuluer"].includes(id)) return { g: ozel(id), adlar: [] };
@@ -155,7 +197,7 @@ function ac(id: string) {
   grup.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } });
   sahne.remove(grup); etiketler.textContent = ""; noktalar = []; sec("");
   const hazir = yap(m.id);
-  grup = hazir.g; grup.scale.setScalar(1); $("#sema").hidden = !sema[m.id] || !!gercek[m.id]; sahne.add(grup);
+  grup = hazir.g; grup.scale.setScalar(1); $("#sema").hidden = !sema[m.id] || !!gercek[m.id] || !!ozgun[m.id]; sahne.add(grup);
   const kutu = new THREE.Box3().setFromObject(grup), orta = kutu.getCenter(V(0, 0)), boy = kutu.getSize(V(0, 0));
   grup.position.sub(orta);
   uzaklik = Math.max(boy.y, boy.x / Math.max(kamera.aspect, .6)) * 1.8; sigdir();

@@ -6,5 +6,6 @@
 ## Eklenenler (2 Ocak 2027), CC BY 4.0, HuBMAP Human Reference Atlas v1.3
 Kaynak: https://github.com/hubmapconsortium/ccf-releases/tree/main/v1.3/models
 - solunum.glb: VH_M_Lung. Değişiklik: meshopt sıkıştırma.
-- bosaltim.glb: VH_M_Kidney_L. Değişiklik: meshopt sıkıştırma.
+- bosaltim.glb: VH_M_Kidney_L, VH_M_Kidney_R, VH_M_Ureter_L, VH_M_Ureter_R, VH_M_Urinary_Bladder birleştirildi, sıkıştırıldı.
 - sindirim.glb: VH_M_Liver, VH_M_Pancreas, VH_M_Small_Intestine, SBU_M_Intestine_Large birleştirildi, sıkıştırıldı. Mide, yemek borusu ve ağız yoktur.
+- kas.glb: BodyParts3D 4.0 kas parçaları, © DBCLS, CC BY 4.0; kaynak kopya: https://github.com/ashemag/human-atlas . Değişiklik: GLB’ye çevrildi, sıkıştırıldı.

@@ -1,0 +1,106 @@
+---
+import "../styles/genel.css";
+import Ortak from "../components/Ortak.astro";
+import EvrimMenu from "../components/EvrimMenu.astro";
+import { existsSync } from "node:fs";
+import { MODELLER } from "../data/modeller";
+const liste = MODELLER.map((m) => ({ ...m, mevcut: existsSync("public" + m.assetPath) && !(import.meta.env.PROD && m.license === "pending-license") }));
+const donemler = [...new Set(liste.map((m) => m.period))];
+---
+<html lang="tr">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Biyolojik Atlas · BiyoMercek</title><link rel="icon" type="image/svg+xml" href="/favicon.svg" /></head>
+<body>
+<Ortak /><EvrimMenu etkin="/atlas" />
+<main id="icerik-basi">
+  <h1>Biyolojik Atlas</h1>
+  <p>Tarih öncesi canlıları Latince adlarıyla arayın, modeli olanları üç boyutlu inceleyin. Modeller rekonstrüksiyondur; renkleri temsilidir.</p>
+  <div class="arac-cubugu">
+    <input id="ara" type="search" placeholder="Türkçe veya Latince ad" aria-label="Atlas'ta ara" />
+    <select id="donem" aria-label="Jeolojik dönem"><option value="">Tüm dönemler</option>{donemler.map((d) => <option>{d}</option>)}</select>
+  </div>
+  <section id="goruntule" hidden>
+    <div id="sahne-kutu"><canvas tabindex="0" aria-label="3B model"></canvas><p id="durum" role="status"></p></div>
+    <aside><h2 id="ad"></h2><p><i id="latince"></i></p><p id="bilgi"></p><p id="kaynak"></p>
+      <button type="button" id="sifirla">Kamerayı sıfırla</button> <button type="button" id="tam">Tam ekran</button></aside>
+  </section>
+  <ul id="kartlar">{liste.map((m, i) => <li data-donem={m.period} data-ara={`${m.commonNameTR} ${m.scientificName}`}>
+    <h3>{m.commonNameTR}</h3><i>{m.scientificName}</i><p>{m.period}, {m.ageRange}. {m.note}</p>
+    <button type="button" data-i={i} disabled={!m.mevcut}>{m.mevcut ? "İncele" : "Model henüz yok"}</button></li>)}</ul>
+  <p id="bos" hidden>Sonuç yok. Başka bir ad veya dönem deneyin.</p>
+</main>
+<script is:inline define:vars={{ liste }}>window.ATLAS = liste;</script>
+<script>
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/examples/jsm/loaders/DRACOLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+const $ = (s: string) => document.querySelector(s) as any;
+const sade = (s: string) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const suz = () => {
+  let n = 0;
+  document.querySelectorAll<HTMLElement>("#kartlar li").forEach((k) => {
+    k.hidden = !sade(k.dataset.ara!).includes(sade($("#ara").value)) || ($("#donem").value !== "" && k.dataset.donem !== $("#donem").value);
+    if (!k.hidden) n++;
+  });
+  $("#bos").hidden = n > 0;
+};
+$("#ara").oninput = $("#donem").onchange = suz;
+
+let v: any, istek = 0;
+function kur() {
+  const tuval = $("canvas"), cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: true, alpha: true });
+  cizer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  const sahne = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(35, 1, 0.01, 100), kontrol = new OrbitControls(kamera, tuval);
+  const gunes = new THREE.DirectionalLight(0xffffff, 2); gunes.position.set(3, 5, 4);
+  sahne.add(new THREE.HemisphereLight(0xffffff, 0x445544, 2), gunes);
+  kamera.position.set(3, 1.5, 4); kontrol.saveState(); kontrol.listenToKeyEvents(tuval);
+  new ResizeObserver(() => { const { clientWidth: g, clientHeight: y } = tuval; if (!g || !y) return; cizer.setSize(g, y, false); kamera.aspect = g / y; kamera.updateProjectionMatrix(); }).observe(tuval);
+  cizer.setAnimationLoop(() => cizer.render(sahne, kamera));
+  const yukleyici = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setDRACOLoader(new DRACOLoader().setDecoderPath("/draco/"));
+  return { sahne, kontrol, yukleyici, model: null as THREE.Object3D | null };
+}
+function bosalt(o: THREE.Object3D) {
+  o.traverse((p: any) => { p.geometry?.dispose(); [p.material].flat().forEach((m: any) => { if (!m) return; Object.values(m).forEach((d: any) => d?.isTexture && d.dispose()); m.dispose(); }); });
+}
+$("#kartlar").onclick = async (e: Event) => {
+  const b = (e.target as HTMLElement).closest("button");
+  if (!b) return;
+  const m = (window as any).ATLAS[b.dataset.i!], sira = ++istek;
+  $("#goruntule").hidden = false;
+  $("#ad").textContent = m.commonNameTR; $("#latince").textContent = m.scientificName;
+  $("#bilgi").textContent = `${m.period}, ${m.ageRange}. Bölge: ${m.region}. ${m.note}`;
+  $("#kaynak").textContent = `Lisans: ${m.license}. ${m.attribution}`;
+  $("#durum").textContent = "Yükleniyor…";
+  $("#goruntule").scrollIntoView();
+  try {
+    v ??= kur();
+    if (v.model) { v.sahne.remove(v.model); bosalt(v.model); v.model = null; }
+    const { scene } = await v.yukleyici.loadAsync(m.assetPath);
+    if (sira !== istek) return bosalt(scene);
+    const kutu = new THREE.Box3().setFromObject(scene), olcek = 2.5 / Math.max(...kutu.getSize(new THREE.Vector3()).toArray());
+    scene.scale.multiplyScalar(olcek); scene.position.sub(kutu.getCenter(new THREE.Vector3()).multiplyScalar(olcek));
+    v.model = scene; v.sahne.add(scene); v.kontrol.reset(); $("#durum").textContent = "";
+  } catch { if (sira === istek) $("#durum").textContent = "Model açılamadı. Dosyayı ve tarayıcının WebGL desteğini kontrol edin."; }
+};
+$("#sifirla").onclick = () => v?.kontrol.reset();
+$("#tam").onclick = () => $("#sahne-kutu").requestFullscreen?.();
+</script>
+<style>
+main{max-width:1100px;margin:auto;padding:6rem 1rem 3rem}
+[hidden]{display:none!important}
+.arac-cubugu{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.5rem 0}
+input,select,button{font:inherit;padding:.55rem .9rem;border-radius:10px;border:1px solid var(--cizgi);background:var(--yuzey);color:var(--metin)}
+button:not(:disabled){cursor:pointer;border-color:var(--vurgu)}
+button:disabled{color:var(--soluk)}
+#goruntule{display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-bottom:2rem;scroll-margin-top:5rem}
+#sahne-kutu{position:relative;height:min(70vh,560px);border-radius:16px;background:radial-gradient(var(--yuzey),var(--zemin));border:1px solid var(--cizgi)}
+canvas{width:100%;height:100%;touch-action:none}
+#durum{position:absolute;inset:auto 1rem 1rem}
+#kartlar{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+li{display:flex;flex-direction:column;align-items:flex-start;background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;padding:1rem}
+li h3{margin:0}li button{margin-top:auto}
+@media(max-width:800px){#goruntule{grid-template-columns:1fr}}
+</style>
+</body>
+</html>

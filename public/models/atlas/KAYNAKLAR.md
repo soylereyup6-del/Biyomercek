@@ -2,3 +2,9 @@
 - kalp.glb: VH_M_Heart v1.2, HuBMAP Human Reference Atlas. https://github.com/hubmapconsortium/ccf-3d-reference-object-library (değişiklik: yalnızca ad/renk, görüntüleyicide)
 - beyin.glb: Allen_M_Brain v1.2, aynı kaynak. Değişiklik: meshopt sıkıştırma.
 - iskelet.glb: BodyParts3D 4.0, © The Database Center for Life Science. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html ; sadeleştirilmiş kopya: https://github.com/ashemag/human-atlas . Değişiklik: iskelet parçaları seçildi (diş ve diş eti hariç), GLB'ye çevrildi, sıkıştırıldı.
+
+## Eklenenler (2 Ocak 2027), CC BY 4.0, HuBMAP Human Reference Atlas v1.3
+Kaynak: https://github.com/hubmapconsortium/ccf-releases/tree/main/v1.3/models
+- solunum.glb: VH_M_Lung. Değişiklik: meshopt sıkıştırma.
+- bosaltim.glb: VH_M_Kidney_L. Değişiklik: meshopt sıkıştırma.
+- sindirim.glb: VH_M_Liver, VH_M_Pancreas, VH_M_Small_Intestine, SBU_M_Intestine_Large birleştirildi, sıkıştırıldı. Mide, yemek borusu ve ağız yoktur.

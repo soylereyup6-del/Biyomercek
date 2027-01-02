@@ -4,10 +4,16 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const hra = "HuBMAP Human Reference Atlas, CC BY 4.0";
-export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0" };
+export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + " (yalnızca sol böbrek)" };
 const onbellek: Record<string, THREE.Group> = {};
 
 const sozluk: [RegExp, string, string?][] = [
+  [/trachea|tracheal cartilage/, "Soluk borusu (trakea)", "Havayı bronşlara iletir; C biçimli kıkırdaklar açık tutar."], [/carina/, "Karina", "Soluk borusunun iki ana bronşa ayrıldığı yerdeki çıkıntıdır."],
+  [/bronchopulmonary/, "Akciğer segmenti", "Kendi bronşu ve atardamar dalı olan akciğer bölümüdür."], [/bronchus|bronchi/, "Bronş", "Havayı akciğer içine dağıtır."], [/epiglott/, "Epiglot (gırtlak kapağı)", "Yutkunurken besinin soluk yoluna kaçmasını önlemeye yardım eder."], [/hilum of kidney/, "Böbrek hilumu", "Damarların ve üreterin bağlandığı yerdir."], [/hilum/, "Akciğer hilusu", "Bronş ve damarların akciğere girip çıktığı yerdir."],
+  [/renal column/, "Böbrek sütunu", "Piramitler arasına uzanan korteks dokusudur."], [/outer cortex/, "Böbrek korteksi", "Nefronların süzme birimleri (glomerulus) burada bulunur."], [/renal papilla/, "Böbrek papillası", "İdrar buradan küçük kalikslere akar."], [/renal pyramid/, "Böbrek piramidi", "Medulladadır; toplama kanalları ve Henle kulplarını içerir."], [/kidney capsule/, "Böbrek kapsülü"],
+  [/liver|hepat|porta/, "Karaciğer bölümü", "Karaciğer safra üretir ve besinleri işler."], [/pancreas/, "Pankreas bölümü", "Sindirim enzimleri ve insülin gibi hormonlar salgılar."],
+  [/duodenum|duodenal/, "Onikiparmak bağırsağı", "Safra ve pankreas salgısı buraya açılır."], [/jejunum/, "Jejunum (boş bağırsak)", "Besin emiliminin büyük bölümü ince bağırsakta olur."], [/ileocecal/, "İleoçekal kapak", "İnce bağırsaktan kalın bağırsağa geçişi denetler."], [/ileum/, "İleum (kıvrım bağırsak)", "B12 vitamini ve safra tuzları özellikle burada emilir."],
+  [/appendix/, "Apandis"], [/c?aecum/, "Çekum (kör bağırsak)"], [/rectum/, "Rektum", "Dışkıyı atılmadan önce tutar."], [/colon/, "Kolon (kalın bağırsak)", "Su ve elektrolitleri emer."],
   [/mitral valve/, "Mitral kapak", "Sol kulakçıktan sol karıncığa tek yönlü geçiş sağlar."],
   [/tricuspid valve/, "Triküspit kapak", "Sağ kulakçıktan sağ karıncığa tek yönlü geçiş sağlar."],
   [/aortic valve/, "Aort kapağı", "Kanın aorttan sol karıncığa geri dönmesini önler."],
@@ -58,7 +64,9 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
     const renk = id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
-    o.material = mat(renk.getHex()); o.name = ad; bilgiler[ad] = bilgi;
+    o.material = mat(renk.getHex()); o.name = ad;
+    // Dış kılıflar saydam: içteki parçalar görünür ve tıklanabilir.
+    if (/capsule|outer_cortex|bare_area|diaphragmatic_surface/.test(ham)) { const m = o.material as THREE.Material; m.transparent = true; m.opacity = .18; m.depthWrite = false; o.raycast = () => {}; } bilgiler[ad] = bilgi;
   });
   const kutu = new THREE.Box3().setFromObject(ic), boy = kutu.getSize(new THREE.Vector3());
   ic.scale.multiplyScalar(5 / Math.max(boy.x, boy.y, boy.z));

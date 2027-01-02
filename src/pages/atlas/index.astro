@@ -1,45 +1,79 @@
 ---
 import "../../styles/gecis.css";
-import "../../styles/genel.css";
+import UstCubuk from "../../components/UstCubuk.astro";
 import { modeller } from "../../data/atlas";
 const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
 ---
 <html lang="tr">
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Biyolojik Atlas | BiyoMercek</title></head>
-<body><main class="atlas">
-  <header><a href="/">← Ana sayfa</a><h1>Biyolojik Atlas</h1><p>Yaşamın yapı taşlarını üç boyutlu incele. <a href="/tarih-oncesi">Tarih öncesi canlılar</a></p></header>
-  <ul class="kartlar">{[["◉","Hücre ve organeller","#mitokondri"],["⌬","Moleküler yapılar","#dna"],["❦","Bitki anatomisi","#yaprak"],["♞","Hayvan anatomisi","#balik"],["♡","İnsan anatomisi","#kalp"],["▦","Dokular","#noron"],["⚙","Organ sistemleri","#sindirim"],["⊙","Mikroorganizmalar","#bakteri-hucresi"]].map(([s, ad, h]) => <li>{h ? <a href={h}><img data-onizle={h.slice(1)} alt="" />{ad}</a> : <span><b aria-hidden="true">{s}</b>{ad}<small>Hazırlanıyor</small></span>}</li>)}</ul>
-  <nav aria-label="Modeller">
-    <input id="ara" type="search" placeholder="Türkçe ya da bilimsel ad" aria-label="Model ara" />
-    <select id="kat" aria-label="Kategori"><option value="">Tüm kategoriler</option>{kategoriler.map((k) => <option>{k}</option>)}</select>
-    <div id="liste">{modeller.map((m) => <a href={"#" + m.id} data-k={m.kategori} data-ara={`${m.ad} ${m.latince}`.toLocaleLowerCase("tr")}>{m.ad}</a>)}</div>
-  </nav>
-  <section>
-    <p id="yol"></p><p><button id="ust">↑ Üst düzey</button> <button id="alt">↓ Alt düzey</button> <small>Düzeyler arası geçiş temsilidir.</small></p>
-    <div id="alan"><div id="etiketler"></div><p id="yukleme" role="status"></p></div>
-    <div class="arac">
-      {[["don","Döndür / durdur"],["sifirla","Sıfırla"],["yaklas","Yakınlaştır"],["uzaklas","Uzaklaştır"],["tam","Tam ekran"],["etiket","Etiketler"],["bilgi","Bilgi"],["katman","Katmanlar"],["anim","Animasyon başlat / durdur"],["asil","Özgün görünüm"]].map(([i, t]) => <button data-i={i}>{t}</button>)}
-      <label>Kesit <input id="kesit" type="range" min="0" max="100" value="100" /></label>
-    </div>
-    <div id="katman"></div><p id="parca" aria-live="polite"></p>
-  </section>
-  <aside id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><h3>Temel bilgi</h3><p id="kaynak"></p><p id="sema"><b>Şematik taslak:</b> biçim ve oranlar anatomik olarak gerçekçi değildir.</p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
-    <p><small>Modeller temsilidir, ölçekli değildir. Başvuru kaynağı: <a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a>; metinler henüz tek tek doğrulanmadı.</small></p></aside>
-</main><script>import "../../scripts/atlas.ts";</script></body></html>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Biyolojik Atlas | BiyoMercek</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" /></head>
+<body><UstCubuk /><main>
+<header class="giris">
+  <p class="ust">ANATOMİ · HÜCRE · CANLILAR</p><h1>Biyolojik Atlas</h1>
+  <p class="spot">Bir organı çevir, kesitini aç, parçasına dokun. Hücreden insan vücuduna {modeller.length} modeli incele.</p>
+  <p class="sira"><a class="d ana" href="#incele">Modelleri keşfet</a><a class="d" href="/tarih-oncesi">Tarih öncesi canlılar</a></p>
+</header>
+<ul class="kartlar">{[["mitokondri","Hücre ve organeller"],["dna","Moleküler yapılar"],["yaprak","Bitki anatomisi"],["balik","Hayvan anatomisi"],["bagdoku","Dokular"],["virus","Mikroorganizmalar"]].map(([h, ad]) => <li><a href={"#" + h} data-git><img data-onizle={h} alt="" />{ad}</a></li>)}</ul>
+<div id="incele">
+  <div class="sira suz">
+    <input id="ara" type="search" placeholder="Türkçe ya da Latince ad" aria-label="Model ara" />
+    <select id="kat" hidden><option value="">Tümü</option>{kategoriler.map((k) => <option>{k}</option>)}</select>
+    {["", ...kategoriler].map((k) => <button type="button" class="d hap" data-kat={k} aria-pressed={k ? "false" : "true"}>{k || "Tümü"}</button>)}
+  </div>
+  <div class="atlas">
+    <nav class="cam" id="liste" aria-label="Modeller">{modeller.map((m) => <a href={"#" + m.id} data-git data-k={m.kategori} data-ara={`${m.ad} ${m.latince}`.toLocaleLowerCase("tr")}>{m.ad}<i>{m.latince}</i></a>)}</nav>
+    <section class="cam">
+      <div class="sira ust-satir"><p id="yol"></p><button class="d hap" id="ust">↑ Üst düzey</button><button class="d hap" id="alt">↓ Alt düzey</button></div>
+      <div id="alan"><div id="etiketler"></div><p id="yukleme" role="status"></p></div>
+      <div class="sira arac">
+        {[["don","⟳ Döndür"],["yaklas","＋ Yakınlaştır"],["uzaklas","－ Uzaklaştır"],["sifirla","⌂ Sıfırla"],["tam","⛶ Tam ekran"],["katman","☰ Katmanlar"],["etiket","Etiketler"],["anim","▶ Animasyon"],["bilgi","ⓘ Bilgi"],["asil","↺ Özgün görünüm"]].map(([i, t]) => <button class="d hap" data-i={i}>{t}</button>)}
+      </div>
+      <label class="kesit">Kesit <input id="kesit" type="range" min="0" max="100" value="100" /></label>
+      <p id="parca" aria-live="polite"></p><div id="katman" hidden></div>
+    </section>
+    <aside class="cam" id="bilgi"><h2 id="ad"></h2><p><i id="latince"></i></p><p id="temel"></p><h3>İlişkili yapılar</h3><p id="iliski"></p><details><summary>İleri düzey</summary><p id="ileri"></p></details>
+      <p class="not" id="kaynak"></p><p class="not" id="sema"><b>Şematik taslak:</b> biçim ve oranlar anatomik olarak gerçekçi değildir.</p>
+      <p class="not">Modeller temsilidir, ölçekli değildir; düzeyler arası geçiş de temsilidir. Başvuru kaynağı: <a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a>; metinler henüz tek tek doğrulanmadı.</p></aside>
+  </div>
+</div>
+</main>
+<script>import "../../scripts/atlas.ts";</script>
+<script>
+  const kat = document.querySelector<HTMLSelectElement>("#kat")!, haplar = document.querySelectorAll<HTMLButtonElement>("[data-kat]");
+  haplar.forEach((b) => (b.onclick = () => { kat.value = b.dataset.kat!; kat.dispatchEvent(new Event("change")); haplar.forEach((h) => h.setAttribute("aria-pressed", String(h === b))); }));
+  document.querySelectorAll("[data-git]").forEach((a) => a.addEventListener("click", () => document.querySelector("#alan")!.scrollIntoView({ block: "center" })));
+</script>
+</body></html>
 <style is:global>
-  body { background: #f3f7ec; color: #16301f; margin: 0; }
-  .atlas { display: grid; grid-template-columns: 210px minmax(0,1fr) 270px; gap: 16px; padding: 16px; }
-  .atlas header { grid-column: 1 / -1; } .atlas h1 { margin: 4px 0; color: #256b29; } .atlas a { color: #256b29; }
-  .atlas input, .atlas select, .atlas button { font: inherit; padding: 6px 10px; max-width: 100%; }
-  .atlas nav { display: block; position: static; background: none; padding: 0; height: auto; }
-  #liste a { display: block; padding: 7px 10px; } #liste a[aria-current] { background: #256b29; color: #fff; } .atlas [hidden] { display: none; }
-  #alan { position: relative; height: 68vh; overflow: hidden; background: #e6eedb; } #alan canvas { display: block; touch-action: none; }
-  #etiketler button { position: absolute; transform: translate(-50%,-50%); font-size: 12px; padding: 2px 6px; background: #fff; color: #16301f; border: 1px solid #b8441a; border-radius: 3px; }
-  .kartlar, .hucreler { grid-column: 1 / -1; margin: 0; padding: 0; } .hucreler a { margin-right: 12px; }
-  .kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px,1fr)); gap: 8px; list-style: none; }
-  .kartlar li > * { display: block; height: 100%; box-sizing: border-box; background: #fff; padding: 10px; border-bottom: 3px solid #256b29; } .kartlar span { opacity: .6; border-color: #bbb; } .kartlar img { display: block; width: 100%; aspect-ratio: 8/5; } .kartlar b { display: block; font-size: 28px; } .kartlar small { display: block; }
-  #yukleme { position: absolute; inset: 45% 0 auto; text-align: center; margin: 0; pointer-events: none; } #katman { max-height: 160px; overflow: auto; }
-  .arac { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } #katman label { display: inline-block; margin: 8px 12px 0 0; }
-  #bilgi { background: #fff; padding: 16px; align-self: start; }
-  @media (max-width: 900px) { .atlas { grid-template-columns: 1fr; } #alan { height: 60vh; } #etiketler button { font-size: 10px; } }
+  :root { --scene-accent: #f5b873; --cizgi: rgba(255,255,255,.11); color-scheme: dark; }
+  html { background: #070b12; scroll-padding-top: 84px; }
+  body { margin: 0; color: #e2dcd1; font: 15px/1.6 "Inter", system-ui, sans-serif; }
+  main h1, main h2, main h3 { font-family: "Fraunces", Georgia, serif; color: #f1ede6; line-height: 1.15; margin: 0 0 8px; }
+  main a { color: var(--scene-accent); } :focus-visible { outline: 2px solid var(--scene-accent); outline-offset: 3px; }
+  .giris { padding: 120px clamp(18px,6vw,90px) 56px; background: linear-gradient(180deg, transparent 55%, #070b12), radial-gradient(ellipse at 75% 60%, rgba(214,142,104,.5), transparent 55%), linear-gradient(180deg, #151c2b, #3a3038); }
+  .giris h1 { font-size: clamp(46px,8vw,84px); } .spot { max-width: 32rem; font: 400 18px/1.7 "Lora", Georgia, serif; }
+  .ust { letter-spacing: .24em; font-size: 12px; font-weight: 600; color: var(--scene-accent); margin: 0; }
+  .sira { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .d, #ara { min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); background: rgba(11,17,27,.72); color: #f1ede6; font: 500 14px "Inter", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+  .d:hover { border-color: var(--scene-accent); } main a.d { color: #f1ede6; } main a.d.ana { background: var(--scene-accent); color: #070b12; border-color: transparent; }
+  .hap { padding: 0 14px; font-size: 13px; } .hap[aria-pressed="true"] { border-color: var(--scene-accent); box-shadow: inset 0 -2px var(--scene-accent); }
+  .kartlar, #incele { max-width: 1320px; margin: 0 auto; padding: 0 18px; }
+  .kartlar { list-style: none; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); }
+  .cam, .kartlar a { border: 1px solid var(--cizgi); border-radius: 16px; background: rgba(15,22,35,.82); }
+  .kartlar a { display: block; padding: 10px; text-decoration: none; font: 600 16px "Fraunces", Georgia, serif; color: #f1ede6; transition: translate .25s, box-shadow .25s; }
+  .kartlar a:hover { translate: 0 -4px; box-shadow: 0 0 0 1px var(--scene-accent), 0 10px 30px rgba(0,0,0,.4); } .kartlar img { display: block; width: 100%; aspect-ratio: 8/5; border-radius: 10px; margin-bottom: 8px; }
+  #incele { padding-top: 40px; padding-bottom: 60px; scroll-margin-top: 80px; } .suz { margin-bottom: 14px; } #ara { flex: 1; min-width: 220px; cursor: text; }
+  .atlas { display: grid; grid-template-columns: 220px minmax(0,1fr) 290px; gap: 14px; align-items: start; } .atlas > * { min-width: 0; padding: 12px; } main [hidden] { display: none !important; }
+  #liste { display: block; position: static; height: auto; max-height: 82vh; overflow: auto; box-sizing: border-box; }
+  #liste a { display: block; padding: 8px 10px; border-radius: 10px; color: #e2dcd1; text-decoration: none; line-height: 1.3; } #liste a i { display: block; font: italic 13px "Lora", Georgia, serif; color: #a9a499; }
+  #liste a:hover { background: rgba(255,255,255,.06); } #liste a[aria-current] { background: rgba(245,184,115,.16); box-shadow: inset 3px 0 var(--scene-accent); }
+  .ust-satir { margin-bottom: 10px; } #yol { flex: 1; margin: 0; color: #a9a499; font-size: 13px; }
+  #alan { position: relative; height: 66vh; min-height: 360px; overflow: hidden; background: #121a28; border-radius: 12px; } #alan canvas { display: block; touch-action: none; }
+  #etiketler button { position: absolute; transform: translate(-50%,-50%); font-size: 12px; padding: 3px 10px; border-radius: 99px; background: rgba(11,17,27,.88); color: #f1ede6; border: 1px solid var(--scene-accent); }
+  #yukleme { position: absolute; inset: 45% 0 auto; text-align: center; margin: 0; pointer-events: none; }
+  .arac { margin-top: 12px; } .kesit { display: flex; align-items: center; gap: 12px; margin-top: 10px; } #kesit { flex: 1; min-width: 0; accent-color: var(--scene-accent); }
+  #parca { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; border-left: 3px solid var(--scene-accent); background: rgba(245,184,115,.1); } #parca:empty { display: none; }
+  #katman { max-height: 180px; overflow: auto; margin-top: 10px; } #katman label { display: inline-flex; gap: 6px; min-height: 32px; align-items: center; margin-right: 14px; accent-color: var(--scene-accent); }
+  aside.cam { padding: 18px; } #ad { font-size: 30px; } #latince { font: italic 17px "Lora", Georgia, serif; color: var(--scene-accent); } .not { font-size: 12px; color: #a9a499; } summary { cursor: pointer; min-height: 32px; }
+  @media (max-width: 1000px) { .atlas { grid-template-columns: minmax(0,1fr); } .atlas section { order: -2; } aside.cam { order: -1; } #liste { max-height: 320px; } #alan { height: 58vh; } }
 </style>

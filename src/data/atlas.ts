@@ -49,5 +49,30 @@ lizozom|Lizozom|Lysosoma|Organel|Hücre içi sindirim yapar.|Asit hidrolazlar ya
 duzer|Düz ER|Reticulum endoplasmicum non granulosum|Organel|Lipit üretir.|Ribozom taşımaz; kas hücresinde Ca²⁺ depolar.
 granuluer|Granüllü ER|Reticulum endoplasmicum granulosum|Organel|Proteinlerin işlendiği zar ağıdır.|Sitozol yüzündeki ribozomlar salgı ve zar proteinlerini sentezler.
 dna|DNA çift sarmalı|Acidum deoxyribonucleicum|Molekül|Kalıtsal bilgiyi taşır.|Antiparalel iki zincir; A–T iki, G–C üç hidrojen bağı kurar. B-DNA’da tur başına yaklaşık 10,5 baz çifti bulunur.
-noron|Nöron|Neuron|Doku|Sinir iletisini taşır.|Miyelinli aksonda aksiyon potansiyeli Ranvier boğumları arasında sıçrayarak ilerler.`
+noron|Nöron|Neuron|Doku|Sinir iletisini taşır.|Miyelinli aksonda aksiyon potansiyeli Ranvier boğumları arasında sıçrayarak ilerler.
+karaciger|Karaciğer|Hepar|İnsan|Safra üretir ve besinleri işler.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+pankreas|Pankreas|Pancreas|İnsan|Sindirim enzimi ve insülin gibi hormonlar salgılar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+bobrek|Böbrek|Ren|İnsan|Kanı süzerek idrar oluşturur.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+ince-bagirsak|İnce bağırsak|Intestinum tenue|İnsan|Besin emiliminin çoğu burada olur.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+kalin-bagirsak|Kalın bağırsak|Intestinum crassum|İnsan|Su ve elektrolit emer.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+idrar-kesesi|İdrar kesesi|Vesica urinaria|İnsan|İdrarı depolar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+soluk-borusu|Soluk borusu|Trachea|İnsan|Havayı bronşlara iletir.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+bronslar|Ana bronşlar|Bronchi principales|İnsan|Havayı akciğerlere taşır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+girtlak|Gırtlak|Larynx|İnsan|Soluk yolunu korur ve ses üretimini sağlar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+bademcik|Damak bademciği|Tonsilla palatina|İnsan|Bağışıklık savunmasına katılan lenf dokusudur.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+omurilik|Omurilik|Medulla spinalis|İnsan|Beyin ile vücut arasında sinir iletisini taşır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+legen|Leğen kemiği|Pelvis|İnsan|Gövde ağırlığını bacaklara aktarır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+rahim|Rahim|Uterus|İnsan|Gebelikte embriyo ve fetüsün geliştiği organdır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+yumurtalik|Yumurtalık|Ovarium|İnsan|Yumurta hücresi ve hormon üretir.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+fallop-tupu|Yumurta kanalı|Tuba uterina|İnsan|Döllenme çoğunlukla burada olur.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+plasenta|Plasenta|Placenta|İnsan|Anne ile fetüs arasında madde alışverişi sağlar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+prostat|Prostat|Prostata|İnsan|Meni sıvısının bir bölümünü salgılar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+meme-bezi|Meme bezi|Glandula mammaria|İnsan|Süt üretir.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+damarlar|Damar sistemi|Systema vasorum|İnsan|Kanı vücutta dolaştırır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+goz|İnsan gözü|Oculus|İnsan|Işığı algılar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+deri|Deri (tüm vücut yüzeyi)|Cutis|İnsan|Vücudu örter ve korur.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+lenf|Lenf düğümü|Nodus lymphoideus|İnsan|Lenfi süzer.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+timus|Timus|Thymus|İnsan|T lenfositlerinin olgunlaştığı organdır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+dalak|Dalak|Splen|İnsan|Kanı süzer ve bağışıklığa katılır.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.
+diz|Diz eklemi|Articulatio genus|İnsan|Bacağın bükülüp açılmasını sağlar.|Parçayı seçmek için modele dokun; Katmanlar ile gizleyebilirsin. Bazı parça adları henüz İngilizcedir.`
   .split("\n").map((s) => { const [id, ad, latince, kategori, temel, ileri] = s.split("|"); return { id, ad, latince, kategori, temel, ileri }; });

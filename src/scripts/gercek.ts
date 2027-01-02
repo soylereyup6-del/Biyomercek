@@ -5,6 +5,8 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 
 const hra = "HuBMAP Human Reference Atlas, CC BY 4.0";
 export const gercek: Record<string, string> = { kalp: hra, beyin: hra + " (Allen Institute beyin atlası)", "kurbaga-tarama": "Anatomy Frog, Brad Short (Sketchfab), CC BY 4.0", "balik-dis": "BarramundiFish, Khronos glTF Sample Assets (Microsoft), CC0 1.0", iskelet: "BodyParts3D © DBCLS, CC BY 4.0", solunum: hra, sindirim: hra, bosaltim: hra + "", kas: "BodyParts3D © DBCLS, CC BY 4.0" };
+const ekModeller = "karaciger pankreas bobrek ince-bagirsak kalin-bagirsak idrar-kesesi soluk-borusu bronslar girtlak bademcik omurilik legen rahim yumurtalik fallop-tupu plasenta prostat meme-bezi damarlar goz deri lenf timus dalak diz".split(" ");
+for (const id of ekModeller) gercek[id] = hra;
 const onbellek: Record<string, THREE.Group> = {};
 
 const sozluk: [RegExp, string, string?][] = [
@@ -63,9 +65,10 @@ const sozluk: [RegExp, string, string?][] = [
   [/medulla/, "Omurilik soğanı", "Solunum ve dolaşımın düzenlenmesine katılır."], [/\bpons/, "Pons"], [/midbrain/, "Orta beyin"],
   [/caudate|putamen|pallid/, "Bazal çekirdek", "Hareket kontrolüne katılır."], [/gyrus|cortex|lobule/, "Beyin korteksi bölgesi"],
 ];
+const tonlar: Record<string, number> = { karaciger: 0x8e4436, pankreas: 0xd9ab6c, bobrek: 0x9c4a42, "idrar-kesesi": 0xd8a08a, legen: 0xe6dabc, diz: 0xe6dabc, omurilik: 0xe3cf94, dalak: 0x7a3b55, lenf: 0x8fa36a, timus: 0xcf9a8e, deri: 0xd6a184, damarlar: 0xa83232, "soluk-borusu": 0xc9b8a6, bronslar: 0xc9b8a6, girtlak: 0xcdb59c, goz: 0xd8d2c8 };
 const bul = (ham: string) => sozluk.find(([d]) => d.test(ham));
 function adla(ham: string) {
-  const t = ham.replace(/^(VH_M_|Allen_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "");
+  const t = ham.replace(/^(VH_[MF]_|Allen_|SBU_M_)/, "").replace(/_[LR]$/, (y) => (y === "_L" ? " left" : " right")).replace(/_/g, " ").replace(/ \d+$/, "");
   const s = bul(t.toLowerCase()), yan = /\bleft\b/i.test(t) ? "Sol " : /\bright\b/i.test(t) ? "Sağ " : "";
   if (!s) return { ad: t, bilgi: "" };
   const hazir = /^(Sol|Sağ) /.test(s[1]);
@@ -86,10 +89,11 @@ export function gercekKur(id: string, mat: (renk: number) => THREE.Material) {
   const ic = onbellek[id].clone(true), dis = new THREE.Group();
   ic.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    const ham = o.name || o.parent?.name || "", { ad, bilgi } = adla(ham);
+    const ham = o.name || o.parent?.name || "", s = adla(ham), bilgi = s.bilgi;
+    const ad = ekModeller.includes(id) && !bul(ham.toLowerCase().replace(/_/g, " ")) ? `Bölüm: ${s.ad.replace(/^VH [FM] /, "")}` : s.ad;
     o.geometry = o.geometry.clone(); if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
     const h = [...ham.replace(/_[LR]$/, "")].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
-    const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : new THREE.Color().setHSL(h / 360, .4, .62);
+    const renk = id === "kas" ? new THREE.Color().setHSL(.015, .45, .38 + (h % 20) / 100) : id === "iskelet" ? new THREE.Color(0xe9dfc4) : id === "kalp" ? new THREE.Color(/valve/.test(ham) ? 0xf0e6d0 : /left/.test(ham) ? 0xb8503a : /right/.test(ham) ? 0x4a74b0 : 0xa8605a) : ekModeller.includes(id) ? new THREE.Color(tonlar[id] ?? 0xc98476).offsetHSL((h % 9 - 4) / 200, 0, (h % 15 - 7) / 100) : new THREE.Color().setHSL(h / 360, .4, .62);
     if (id === "balik-dis" || id === "kurbaga-tarama") { // özgün doku korunur
       const m = (o.material as THREE.Material).clone(); m.clippingPlanes = mat(0).clippingPlanes; m.side = THREE.DoubleSide; o.material = m; o.name = id === "balik-dis" ? "Barramundi" : "Kurbağa diseksiyon modeli"; bilgiler[o.name] = id === "balik-dis" ? "Yanal çizgisiyle sudaki titreşimleri algılar; solungaçlarını operkulum örter." : "Model tek parçadır; organlar ayrı ayrı seçilemez."; return; }
     o.material = mat(renk.getHex()); o.name = ad;

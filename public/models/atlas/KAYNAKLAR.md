@@ -11,3 +11,6 @@ Kaynak: https://github.com/hubmapconsortium/ccf-releases/tree/main/v1.3/models
 - kas.glb: BodyParts3D 4.0 kas parçaları, © DBCLS, CC BY 4.0; kaynak kopya: https://github.com/ashemag/human-atlas . Değişiklik: GLB’ye çevrildi, sıkıştırıldı.
 - balik-dis.glb: BarramundiFish, Khronos glTF Sample Assets, CC0 1.0. https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BarramundiFish . Değişiklik: doku küçültme, sıkıştırma.
 - kurbaga-tarama.glb: "Anatomy Frog", Brad Short, CC BY 4.0. https://sketchfab.com/3d-models/anatomy-frog-fb3317347dfd4587b2ca370d5aa927a6 . Değişiklik: sadeleştirme, doku küçültme, sıkıştırma.
+
+## Eklenenler (2 Ocak 2027): HuBMAP organları, CC BY 4.0
+Adres, lisans, boyut ve durum: katalog.json. Betik: scripts/atlas-indir.mjs (sadeleştirme + meshopt sıkıştırma). goz, deri, lenf, timus, dalak, diz: depodaki dosyalar Atlas’a bağlandı.

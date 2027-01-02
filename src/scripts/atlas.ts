@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { organelYap } from "./organel-model";
 import { kur as bitkiKur } from "./bitki-3b";
@@ -13,6 +14,11 @@ import { gercek, gercekKur, yukle, hazir as yuklu, bilgiler } from "./gercek";
 import { semaKur } from "./sema";
 import { sema } from "../data/sema";
 import { modeller } from "../data/atlas";
+
+import { organel3b } from "./organel-3b";
+import "./doku-3b";
+import "./hayvan-organ-3b";
+Object.assign(ozgun, organel3b);
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const V = (x: number, y: number, z = 0) => new THREE.Vector3(x, y, z);
@@ -87,8 +93,8 @@ function ozel(id: string) {
 let r: THREE.WebGLRenderer | null = null;
 try { r = new THREE.WebGLRenderer({ antialias: true }); } catch { alan.textContent = "Tarayıcınız WebGL desteklemiyor. Model bilgileri sağdaki panelden okunabilir."; }
 const sahne = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(40, 1, .1, 100);
-sahne.background = new THREE.Color(0xe6eedb);
-const isik = new THREE.DirectionalLight(0xffffff, 2); isik.position.set(3, 4, 6); sahne.add(isik, new THREE.HemisphereLight(0xffffff, 0x556644, 1.6));
+sahne.background = new THREE.Color(0x121a28);
+const isik = new THREE.DirectionalLight(0xffffff, 2); isik.position.set(3, 4, 6); const dolgu = new THREE.HemisphereLight(0xffffff, 0x556644, 1.6); sahne.add(isik, dolgu);
 let oynat = false;
 // temsili hareket: organeller hafifçe salınır; DNA ve ribozom kendi ekseninde döner
 function canlandir(t: number) {
@@ -97,11 +103,11 @@ function canlandir(t: number) {
   if (id === "kalp") return void grup.scale.setScalar(1 + .04 * Math.max(0, Math.sin(t * 7)));
   if (id === "solunum") return grup.children.forEach((o) => { if (o.name === "Akciğerler") o.scale.x = .95 * (1 + .08 * Math.sin(t * 1.6)); });
   if (["dna", "ribozom"].includes(location.hash.slice(1))) grup.rotation.y = t * .6;
-  else grup.children.forEach((o, i) => { if (!/zar|duvar|Sitoplazma|Matriks|Stroma|plazma/i.test(o.name)) { o.userData.y ??= o.position.y; o.position.y = o.userData.y + Math.sin(t * 1.5 + i) * .04; } });
+  else if (!gercek[id] && !organel3b[id]) grup.children.forEach((o, i) => { if (!/zar|duvar|Sitoplazma|Matriks|Stroma|plazma/i.test(o.name)) { o.userData.y ??= o.position.y; o.position.y = o.userData.y + Math.sin(t * 1.5 + i) * .04; } });
 }
 let kontrol: OrbitControls | null = null, grup = new THREE.Group(), noktalar: { e: HTMLButtonElement; p: THREE.Vector3 }[] = [], uzaklik = 10, secili: THREE.Mesh[] = [];
 if (r) {
-  r.localClippingEnabled = true; r.setPixelRatio(Math.min(devicePixelRatio, 2)); alan.prepend(r.domElement);
+  r.localClippingEnabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; sahne.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; sahne.environmentIntensity = .45; isik.intensity = 1.6; dolgu.intensity = .5; r.setPixelRatio(Math.min(devicePixelRatio, 2)); alan.prepend(r.domElement);
   kontrol = new OrbitControls(kamera, r.domElement); kontrol.enableDamping = true;
   new ResizeObserver(() => { r!.setSize(alan.clientWidth, alan.clientHeight); kamera.aspect = alan.clientWidth / alan.clientHeight; kamera.updateProjectionMatrix(); }).observe(alan);
   r.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); $("#parca").textContent = "3B görüntü durdu. Sayfayı yenileyin."; });
@@ -200,7 +206,7 @@ function ac(id: string) {
   grup = hazir.g; grup.scale.setScalar(1); $("#sema").hidden = !sema[m.id] || !!gercek[m.id] || !!ozgun[m.id]; sahne.add(grup);
   const kutu = new THREE.Box3().setFromObject(grup), orta = kutu.getCenter(V(0, 0)), boy = kutu.getSize(V(0, 0));
   grup.position.sub(orta);
-  uzaklik = Math.max(boy.y, boy.x / Math.max(kamera.aspect, .6)) * 1.8; sigdir();
+  uzaklik = Math.max(boy.y, boy.x / Math.max(kamera.aspect, .6)) * 1.8 + boy.z * .6; sigdir();
   kesit.value = m.id === "bakteri-hucresi" ? "51" : "100"; duzlem.constant = m.id === "bakteri-hucresi" ? .06 : 10;
   for (const [ad, x, y, z] of hazir.adlar) { const e = document.createElement("button"); e.textContent = ad; e.onclick = () => bilgiVer(ad); etiketler.append(e); noktalar.push({ e, p: V(x, y, z).sub(orta) }); }
   const adlar = [...new Set(parcaListe().map((o) => o.name).filter(Boolean))];

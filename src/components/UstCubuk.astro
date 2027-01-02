@@ -23,7 +23,7 @@ const gruplar: [string, [string, string][]][] = [
   </div>
   <div class="sag">
     {evde && <button class="btn" id="tema" type="button" aria-label="Açık veya koyu tema" title="Tema"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button>}
-    {evde ? <a class="btn" id="ara-git" href="/#ana">Ara</a> : yol === "/siniflandirma" ? <a class="btn" href="#ara">Takson ara</a> : <a class="btn" href="/kuslar#ara">Kuş ara</a>}
+    {evde ? <a class="btn" id="ara-git" href="/#ana">Ara</a> : yol.startsWith("/atlas") ? <a class="btn" href="#incele">Model ara</a> : yol === "/siniflandirma" ? <a class="btn" href="#ara">Takson ara</a> : <a class="btn" href="/kuslar#ara">Kuş ara</a>}
     <button class="btn ac" type="button" aria-expanded="false" aria-controls="uc-menu" aria-label="Menü">☰</button>
   </div>
 </div>

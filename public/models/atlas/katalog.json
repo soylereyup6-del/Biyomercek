@@ -1,0 +1,192 @@
+[
+ {
+  "id": "karaciger",
+  "dosya": "public/models/atlas/karaciger.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Liver.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 146176
+ },
+ {
+  "id": "pankreas",
+  "dosya": "public/models/atlas/pankreas.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Pancreas.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 49168
+ },
+ {
+  "id": "bobrek",
+  "dosya": "public/models/atlas/bobrek.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Kidney_L.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 233524
+ },
+ {
+  "id": "ince-bagirsak",
+  "dosya": "public/models/atlas/ince-bagirsak.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Small_Intestine.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 174728
+ },
+ {
+  "id": "kalin-bagirsak",
+  "dosya": "public/models/atlas/kalin-bagirsak.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/SBU_M_Intestine_Large.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 170172
+ },
+ {
+  "id": "idrar-kesesi",
+  "dosya": "public/models/atlas/idrar-kesesi.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Urinary_Bladder.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 37420
+ },
+ {
+  "id": "soluk-borusu",
+  "dosya": "public/models/atlas/soluk-borusu.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/../../v1.4/models/3d-vh-f-trachea.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 68228
+ },
+ {
+  "id": "bronslar",
+  "dosya": "public/models/atlas/bronslar.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/../../v1.4/models/3d-vh-f-main-bronchus.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 528164
+ },
+ {
+  "id": "girtlak",
+  "dosya": "public/models/atlas/girtlak.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/../../v1.4/models/3d-vh-f-larynx.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 77152
+ },
+ {
+  "id": "bademcik",
+  "dosya": "public/models/atlas/bademcik.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/../../v1.4/models/3d-vh-f-palatine-tonsil-l.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 233664
+ },
+ {
+  "id": "omurilik",
+  "dosya": "public/models/atlas/omurilik.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Spinal_Cord.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 157304
+ },
+ {
+  "id": "legen",
+  "dosya": "public/models/atlas/legen.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Pelvis.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 304244
+ },
+ {
+  "id": "rahim",
+  "dosya": "public/models/atlas/rahim.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Uterus.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 72592
+ },
+ {
+  "id": "yumurtalik",
+  "dosya": "public/models/atlas/yumurtalik.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Ovary_L.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 4412
+ },
+ {
+  "id": "fallop-tupu",
+  "dosya": "public/models/atlas/fallop-tupu.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Fallopian_Tube_L.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 40472
+ },
+ {
+  "id": "plasenta",
+  "dosya": "public/models/atlas/plasenta.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Placenta.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 175076
+ },
+ {
+  "id": "prostat",
+  "dosya": "public/models/atlas/prostat.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_M_Prostate.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 182756
+ },
+ {
+  "id": "meme-bezi",
+  "dosya": "public/models/atlas/meme-bezi.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/3d-vh-f-mammary-gland-l.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 2478424
+ },
+ {
+  "id": "damarlar",
+  "dosya": "public/models/atlas/damarlar.glb",
+  "url": "https://raw.githubusercontent.com/hubmapconsortium/ccf-releases/main/v1.3/models/VH_F_Blood_Vasculature.glb",
+  "uretici": "HuBMAP Human Reference Atlas v1.3",
+  "lisans": "CC BY 4.0",
+  "kategori": "İnsan",
+  "durum": "hazır",
+  "bayt": 724644
+ }
+]

@@ -8,14 +8,14 @@ const liste = MODELLER.map((m) => ({ ...m, mevcut: existsSync("public" + m.asset
 const donemler = [...new Set(liste.map((m) => m.period))];
 ---
 <html lang="tr">
-<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Biyolojik Atlas · BiyoMercek</title><link rel="icon" type="image/svg+xml" href="/favicon.svg" /></head>
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Tarih Öncesi Canlılar · BiyoMercek</title><link rel="icon" type="image/svg+xml" href="/favicon.svg" /></head>
 <body>
-<Ortak /><EvrimMenu etkin="/atlas" />
+<Ortak /><EvrimMenu etkin="/tarih-oncesi" />
 <main id="icerik-basi">
-  <h1>Biyolojik Atlas</h1>
+  <h1>Tarih Öncesi Canlılar</h1>
   <p>Tarih öncesi canlıları Latince adlarıyla arayın, modeli olanları üç boyutlu inceleyin. Modeller rekonstrüksiyondur; renkleri temsilidir.</p>
   <div class="arac-cubugu">
-    <input id="ara" type="search" placeholder="Türkçe veya Latince ad" aria-label="Atlas'ta ara" />
+    <input id="ara" type="search" placeholder="Türkçe veya Latince ad" aria-label="Canlı ara" />
     <select id="donem" aria-label="Jeolojik dönem"><option value="">Tüm dönemler</option>{donemler.map((d) => <option>{d}</option>)}</select>
   </div>
   <section id="goruntule" hidden>

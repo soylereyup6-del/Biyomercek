@@ -7,7 +7,7 @@ const kategoriler = [...new Set(modeller.map((m) => m.kategori))];
 <html lang="tr">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Biyolojik Atlas | BiyoMercek</title></head>
 <body><main class="atlas">
-  <header><a href="/">← Ana sayfa</a><h1>Biyolojik Atlas</h1><p>Yaşamın yapı taşlarını üç boyutlu incele.</p></header>
+  <header><a href="/">← Ana sayfa</a><h1>Biyolojik Atlas</h1><p>Yaşamın yapı taşlarını üç boyutlu incele. <a href="/tarih-oncesi">Tarih öncesi canlılar</a></p></header>
   <ul class="kartlar">{[["◉","Hücre ve organeller","#mitokondri"],["⌬","Moleküler yapılar","#dna"],["❦","Bitki anatomisi","#yaprak"],["♞","Hayvan anatomisi","#balik"],["♡","İnsan anatomisi","#kalp"],["▦","Dokular","#noron"],["⚙","Organ sistemleri","#sindirim"],["⊙","Mikroorganizmalar","#bakteri-hucresi"]].map(([s, ad, h]) => <li>{h ? <a href={h}><img data-onizle={h.slice(1)} alt="" />{ad}</a> : <span><b aria-hidden="true">{s}</b>{ad}<small>Hazırlanıyor</small></span>}</li>)}</ul>
   <nav aria-label="Modeller">
     <input id="ara" type="search" placeholder="Türkçe ya da bilimsel ad" aria-label="Model ara" />

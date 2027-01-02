@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "kus-verisi": "node scripts/enrichBirdData.mjs"
+    "kus-verisi": "node scripts/enrichBirdData.mjs",
+    "kus-galeri": "node scripts/fetchBirdGalleries.mjs"
   },
   "dependencies": {
     "@types/three": "^0.188.0",

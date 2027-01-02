@@ -7,6 +7,9 @@ import ozellik from "../data/birdTraits.json";
 const gocVar = Object.values(ozellik.birds as Record<string, { traits: { migration?: unknown } }>).some((b) => b.traits.migration);
 const takimlar = [...new Set(veri.map((k) => k.takim))].sort();
 const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtıcılar"],["gece","Gece Kuşları"],["otucu","Ötücüler"]];
+// Ek süzgeçler: [anahtar, görünen ad]. Eşleşmeler aşağıdaki script'te.
+const alanlar = [["sulak","Sulak alan"],["orman","Orman"],["acik","Açık arazi ve çalılık"],["deniz","Deniz ve kıyı"],["kaya","Kayalık"],["insan","Şehir ve tarım alanı"]];
+const besinler = [["bocek","Böcek ve omurgasız"],["su","Balık ve su canlıları"],["bitki","Tohum, bitki, meyve"],["hepcil","Hepçil"],["et","Et ve leş"]];
 ---
 <html lang="tr">
 <head>
@@ -35,6 +38,8 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
     <div id="ara" class="sira">
       <input type="search" placeholder="Türkçe ya da Latince ad, familya" aria-label="Kuş ara" />
       <select aria-label="Takıma göre süz"><option value="">Bütün takımlar</option>{takimlar.map((t) => <option>{t}</option>)}</select>
+      <select id="alan" aria-label="Yaşam alanına göre süz"><option value="">Bütün yaşam alanları</option>{alanlar.map(([v,a]) => <option value={v}>{a}</option>)}</select>
+      <select id="besin" aria-label="Beslenmeye göre süz"><option value="">Bütün beslenme tipleri</option>{besinler.map(([v,a]) => <option value={v}>{a}</option>)}</select>
     </div>
     <p id="sayi" class="not" role="status"></p>
     <ul id="liste"></ul>
@@ -77,6 +82,18 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
   #detay article { max-width: 65ch; margin: auto; font: 400 17px/1.8 var(--font-editorial); } #detay h2 { font-size: 40px; margin-top: 12px; } #detay article p { margin: 0 0 1.25em; }
   #detay h3 { border-top: 1px solid rgba(255,255,255,.12); padding-top: 14px; margin: 24px 0 8px; } #detay h3::before { content: "◆ "; font-size: 12px; color: var(--scene-accent); }
   #detay h3 + p::first-letter { float: left; font: 600 3.2em/1 var(--font-display); padding-right: 8px; color: var(--scene-accent); }
+  .galeri .ana { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .serit { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px; }
+  .serit button { flex: 0 0 76px; height: 57px; padding: 0; border: 2px solid transparent; border-radius: 9px; overflow: hidden; background: none; cursor: pointer; }
+  .serit [aria-pressed="true"] { border-color: var(--scene-accent); } .serit img { width: 100%; height: 100%; object-fit: cover; }
+  #buyuk { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 60px 64px 12px; box-sizing: border-box; border: 0; background: #03060c; color: #f1ede6; text-align: center; overflow: hidden; }
+  #buyuk[open] { display: flex; flex-direction: column; gap: 8px; }
+  #buyuk .sahne { flex: 1; min-height: 0; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; }
+  #buyuk .sahne img { max-width: 100%; max-height: 100%; }
+  #buyuk .yazi { min-height: 36px; overflow-wrap: anywhere; }
+  #buyuk button { position: absolute; width: 44px; height: 44px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 50%; font-size: 26px; line-height: 1; }
+  #buyuk .x { top: 10px; right: 10px; font-size: 18px; } #buyuk .ok { top: calc(50% - 22px); } #buyuk .geri { left: 10px; } #buyuk .ileri { right: 10px; }
+  @media (max-width: 700px) { #buyuk { padding: 60px 8px 68px; } #buyuk .ok { top: auto; bottom: 12px; } #buyuk .geri { left: 24px; } #buyuk .ileri { right: 24px; } }
   blockquote { margin: 20px 0; padding-left: 16px; border-left: 2px solid var(--scene-accent); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .metin, .kaydir { animation: none; } #liste li { transition: none; } }
 </style>
@@ -116,6 +133,9 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
   const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
   const ara = $<HTMLInputElement>("#ara input"), sec = $<HTMLSelectElement>("#ara select"), liste = $("#liste"), daha = $<HTMLButtonElement>("#daha"), detay = $<HTMLDialogElement>("#detay");
   let filtre = "", adet = 24;
+  const alan = $<HTMLSelectElement>("#alan"), besin = $<HTMLSelectElement>("#besin");
+  const alanGrup: Record<string, string[]> = { sulak: ["Wetland", "Riverine"], orman: ["Forest", "Woodland"], acik: ["Grassland", "Shrubland", "Desert"], deniz: ["Marine", "Coastal"], kaya: ["Rock"], insan: ["Human Modified"] };
+  const besinGrup: Record<string, string[]> = { bocek: ["Invertivore"], su: ["Aquatic predator"], bitki: ["Granivore", "Herbivore terrestrial", "Herbivore aquatic", "Frugivore", "Nectarivore"], hepcil: ["Omnivore"], et: ["Vertivore", "Scavenger"] };
   const el = (etiket: string, metin = "", sinif = "") => { const e = document.createElement(etiket); e.textContent = metin; e.className = sinif; return e; };
   const govde = (k: Kus, baslik: string) => {
     const b = (bilgi as Record<string, Bilgi>)[k.latince], parca: Element[] = [];
@@ -125,25 +145,67 @@ const filtreler = [["","Tüm Türler"],["su","Su Kuşları"],["yirtici","Yırtı
     return { parca, b };
   };
   const kredi = (k: Kus) => { const s = el("small"); if (k.gorsel) { const a = el("a", k.gorsel.lisans) as HTMLAnchorElement; a.href = k.gorsel.sayfa; s.append(`Fotoğraf: ${k.gorsel.sahip}, `, a); } return s; };
-  const ac = (k: Kus) => {
+  type Foto = { url: string; thumbUrl: string; fullUrl?: string; alt: string; tag?: string; photographer: string; licenseCode: string; licenseUrl: string; source: string; sourcePageUrl: string };
+  const galeriler = import("../data/birdGalleries.json").then((m) => m.default as unknown as Record<string, Foto[]>);
+  const buyuk = document.createElement("dialog"); buyuk.id = "buyuk"; document.body.append(buyuk);
+  const bag = (metin: string, adres: string) => { const a = el("a", metin) as HTMLAnchorElement; a.href = adres; a.target = "_blank"; a.rel = "noopener"; return a; };
+  buyuk.onclick = (e) => { const t = e.target as HTMLElement; if (t === buyuk || t.className === "sahne") buyuk.close(); };
+  const galeri = (k: Kus, ekler: Foto[]) => {
+    const kapak = k.gorsel ? [{ url: k.gorsel.url.replace("/500px-", "/960px-"), thumbUrl: k.gorsel.url, fullUrl: k.gorsel.url.replace("/500px-", "/1920px-"), alt: `${k.turkce ?? k.latince} (${k.latince})`, photographer: k.gorsel.sahip, licenseCode: k.gorsel.lisans, licenseUrl: k.gorsel.sayfa, source: "Wikimedia Commons", sourcePageUrl: k.gorsel.sayfa }] : [];
+    const f: Foto[] = [...kapak, ...ekler], kutu = el("div", "", "galeri"), ana = el("img", "", "foto") as HTMLImageElement;
+    const ac = el("button", "", "ana") as HTMLButtonElement, atif = el("small"), serit = el("div", "", "serit");
+    let n = 0;
+    // Büyük boyut yoksa (küçük özgün dosya) kart görseline dön
+    const yukle = (i: HTMLImageElement, adres: string, yedek: string) => { i.onerror = () => { i.onerror = null; i.src = yedek; }; i.src = adres; };
+    const goster = (i: number) => {
+      n = (i + f.length) % f.length; const x = f[n];
+      yukle(ana, x.url, x.thumbUrl); ana.alt = x.alt; ac.setAttribute("aria-label", `Büyüt: ${x.alt}`);
+      atif.replaceChildren(`${n + 1}/${f.length}${x.tag ? " · " + x.tag : ""} · ${x.photographer}, `, bag(x.licenseCode, x.licenseUrl), " · ", bag(x.source, x.sourcePageUrl));
+      [...serit.children].forEach((d, j) => d.setAttribute("aria-pressed", String(j === n)));
+      if (buyuk.open) ciz2();
+    };
+    const dugme = (metin: string, is: () => void) => { const d = el("button", metin, "d") as HTMLButtonElement; d.type = "button"; d.onclick = is; return d; };
+    const resim = el("img") as HTMLImageElement, yazi = el("div", "", "yazi"), sahne = el("div", "", "sahne");
+    const ciz2 = () => { const x = f[n]; yukle(resim, x.fullUrl ?? x.url, x.url); resim.alt = x.alt; yazi.replaceChildren(atif.cloneNode(true)); };
+    const kur = () => {
+      const geri = dugme("‹", () => goster(n - 1)), ileri = dugme("›", () => goster(n + 1)), kapat = dugme("✕", () => buyuk.close());
+      geri.className = "ok geri"; ileri.className = "ok ileri"; kapat.className = "x";
+      geri.setAttribute("aria-label", "Önceki fotoğraf"); ileri.setAttribute("aria-label", "Sonraki fotoğraf"); kapat.setAttribute("aria-label", "Kapat");
+      sahne.replaceChildren(resim); buyuk.replaceChildren(sahne, yazi, kapat, ...(f.length > 1 ? [geri, ileri] : [])); ciz2();
+    };
+    f.forEach((x, i) => { const d = el("button") as HTMLButtonElement, k2 = el("img") as HTMLImageElement; d.type = "button"; d.setAttribute("aria-label", `${i + 1}. fotoğraf`); k2.src = x.thumbUrl; k2.alt = ""; k2.loading = "lazy"; d.onclick = () => goster(i); d.append(k2); serit.append(d); });
+    ac.type = "button"; ac.append(ana); ac.onclick = () => { kur(); buyuk.showModal(); };
+    kutu.append(ac, atif); if (f.length > 1) kutu.append(serit);
+    kutu.onkeydown = buyuk.onkeydown = (e: KeyboardEvent) => { if (e.key === "ArrowLeft") goster(n - 1); if (e.key === "ArrowRight") goster(n + 1); };
+    goster(0); return kutu;
+  };
+  const ac = async (k: Kus) => {
+    const ekler = (await galeriler.catch(() => ({} as Record<string, Foto[]>)))[k.id] ?? [];
     const { parca, b } = govde(k, "h2");
     if (b?.sahaNotu) { const q = el("blockquote"); q.append(el("b", "Saha Notu"), el("p", b.sahaNotu)); parca.push(q); }
     for (const [ad, m] of Object.entries(b?.bolumler ?? {})) parca.push(el("h3", ad), el("p", m));
     const kullanilan = [...new Set(Object.values(oz(k)).map((x) => x.s))];
     for (const id of kullanilan) { const y = veriler.sources[id], p = el("small"), l = el("a", `${y.source}, ${y.license}`) as HTMLAnchorElement; l.href = y.urlOrDoi; p.append("Veri: ", l); parca.push(p); }
+    if (k.gorsel) parca.shift();
+    if (k.gorsel || ekler.length) parca.unshift(galeri(k, ekler));
     $("#detay article").replaceChildren(...parca, kredi(k)); detay.showModal();
   };
   const ciz = () => {
     const q = ara.value.trim().toLocaleLowerCase("tr");
-    const s = kuslar.filter((k) => (!filtre || (filtre === "gocmen" ? oz(k).migration?.value >= 2 : gruplar[filtre].includes(k.takim))) && (!sec.value || k.takim === sec.value) && `${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr").includes(q));
+    const s = kuslar.filter((k) => (!filtre || (filtre === "gocmen" ? oz(k).migration?.value >= 2 : gruplar[filtre].includes(k.takim))) && (!sec.value || k.takim === sec.value) && (!alan.value || alanGrup[alan.value].includes(String(oz(k).habitat?.value))) && (!besin.value || besinGrup[besin.value].includes(String(oz(k).niche?.value))) && `${k.turkce ?? ""} ${k.latince} ${k.familya} ${k.takim}`.toLocaleLowerCase("tr").includes(q));
     liste.replaceChildren(...s.slice(0, adet).map((k) => { const li = el("li"), d = el("button", "Ayrıntıları aç", "d") as HTMLButtonElement; d.type = "button"; d.onclick = () => ac(k); li.append(...govde(k, "h3").parca, el("br"), d, kredi(k)); return li; }));
     $("#sayi").textContent = s.length ? `${s.length} tür` : "Eşleşen tür yok. Aramayı ya da filtreyi değiştir."; daha.hidden = s.length <= adet;
   };
   const yeni = () => { adet = 24; ciz(); };
-  ara.oninput = yeni; sec.onchange = yeni; daha.onclick = () => { adet += 24; ciz(); };
+  ara.oninput = yeni; sec.onchange = yeni; alan.onchange = yeni; besin.onchange = yeni; daha.onclick = () => { adet += 24; ciz(); };
   document.querySelectorAll<HTMLButtonElement>("[data-f]").forEach((d) => (d.onclick = () => {
     filtre = d.dataset.f!; document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === d))); yeni(); $("#turler").scrollIntoView();
   }));
   $<HTMLButtonElement>("#detay .kapat").onclick = () => detay.close();
+  // Pencerenin dışına (karartılmış alana) tıklayınca kapat. Basma da dışarıda başlamalı.
+  const disarida = (e: MouseEvent) => { const r = detay.getBoundingClientRect(); return e.target === detay && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  let basildi = false;
+  detay.onpointerdown = (e) => { basildi = disarida(e); };
+  detay.onclick = (e) => { if (basildi && disarida(e)) detay.close(); };
   ciz();
 </script>

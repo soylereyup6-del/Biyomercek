@@ -5,6 +5,9 @@ const s = [
   ["gol-martilar","Göl Kıyısı Gün Batımı","Laridae · Açık Su Ekosistemi","#82b9ec","center 56%","42% 56%","◓","Gün batımında gölde yüzen martılar"],
   ["gece-baykus","Dolunayda Gece Ormanı","Tyto alba & Strigiformes · Nokturnal Yaşam","#9bb8f0","center 44%","26% 42%","☾","Dolunayda peçeli baykuş, ağaçkakan ve dere"],
   ["kus-cesitliligi","Kuş Çeşitliliği","Temsilî kompozisyon · farklı bölgelerin türleri","#f2a7a0","center 50%","12% 50%","✦","Ağaçta, gökyüzünde ve göl kıyısında farklı kuş türleri"],
+  ["sulak-gunbatimi","Sulak Alanda Gün Batımı","Temsilî görsel · sulak alan kuşları","#ffb45c","center 60%","22% 60%","❂","Gün batımında flamingolar, ördekler, kuğular ve balıkçıl"],
+  ["kargalar","Alacakaranlıkta Kargalar","Temsilî görsel · Corvidae","#d9a0b8","center 50%","45% 50%","☁","Alacakaranlıkta uçan karga sürüsü"],
+  ["kizilgerdan-yuva","Yuvada Kızılgerdan","Temsilî görsel · Erithacus rubecula","#f0a860","center 45%","36% 45%","❀","Yuvadaki yavrularının yanında kızılgerdan"],
 ];
 ---
 <div id="arka" aria-hidden="true">
@@ -33,7 +36,7 @@ const s = [
   #arka .perde { background: #070b12; opacity: var(--po, 0); backdrop-filter: blur(var(--bl, 0px)); transition: none; }
   .cubuk { position: absolute; z-index: 5; right: clamp(12px,3vw,36px); bottom: 64px; max-width: calc(100% - 24px); font: 500 12px var(--font-ui); color: #f1ede6; }
   .cubuk p { margin: 0 0 8px; text-align: right; text-shadow: 0 1px 8px #000; } .cubuk p span { display: block; color: #e2dcd1; }
-  .cubuk > div { display: flex; gap: 2px; padding: 5px; border-radius: 16px; background: rgba(11,17,27,.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); }
+  .cubuk > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; padding: 5px; border-radius: 16px; background: rgba(11,17,27,.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.1); }
   .cubuk button { position: relative; min-width: 44px; min-height: 44px; padding: 0 9px; border: 0; border-radius: 11px; background: none; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; }
   .cubuk em { display: none; font-style: normal; margin-left: 6px; }
   .cubuk [aria-pressed="true"] { background: rgba(255,255,255,.1); } .cubuk [aria-pressed="true"] em { display: inline; }
